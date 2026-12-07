@@ -1,0 +1,32 @@
+<h2>[Name]</h2>
+<p>The [Name] section places the characters' names on the fight screen in single matches, one character against one. Each name is drawn with a font from fight.def's [Files], and it can have a background behind it. In the key names, N is the player number, 1 or 2.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pn.pos"></a><b>pN.pos</b></td><td>2 floats</td><td>The base position of player N's name, as x, y from the top left of the screen. The name and its background are placed from here, each moved by its own offset.</td></tr>
+<tr><td><a name="param-pn.bg.anim"></a><b>pN.bg.anim</b></td><td>integer</td><td>The animation for the background behind player N's name, as an action number. The action has to be a [Begin Action] in fight.def itself, and its sprites come from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.bg.spr"></a><b>pN.bg.spr</b></td><td>2 integers</td><td>The sprite for the background behind player N's name, as group, number from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.bg.font"></a><b>pN.bg.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for the background behind player N's name when it's drawn as text, as font number, color bank, alignment. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.bg.text"></a><b>pN.bg.text</b></td><td>text</td><td>The text shown for the background behind player N's name when it uses a font.</td></tr>
+<tr><td><a name="param-pn.bg.offset"></a><b>pN.bg.offset</b></td><td>2 floats</td><td>Moves the background behind player N's name by x, y from pN.pos. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.bg.displaytime"></a><b>pN.bg.displaytime</b></td><td>integer</td><td>How many ticks the background behind player N's name is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-pn.bg.facing"></a><b>pN.bg.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the background behind player N's name left to right. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.bg.vfacing"></a><b>pN.bg.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the background behind player N's name upside down. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.bg.layerno"></a><b>pN.bg.layerno</b></td><td>integer, 0 to 2</td><td>The layer the background behind player N's name is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-pn.bg.scale"></a><b>pN.bg.scale</b></td><td>2 floats</td><td>Scales the background behind player N's name by x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.name.anim"></a><b>pN.name.anim</b></td><td>integer</td><td>An animation for player N's name element, as an action number. The name itself needs name.font, because only a font can draw it. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.name.spr"></a><b>pN.name.spr</b></td><td>2 integers</td><td>A sprite for player N's name element, as group, number from the sff file in [Files]. The name itself needs name.font, because only a font can draw it. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.name.font"></a><b>pN.name.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for player N's name, as font number, color bank, alignment. The name shown is the character's displayname, or its name when there's no displayname. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are. Player 2's name usually gets -1, so it ends at its position near the right edge.</td></tr>
+<tr><td><a name="param-pn.name.text"></a><b>pN.name.text</b></td><td>text</td><td>Text for player N's name element. The name element shows the character's name by itself, so the stock fight.def leaves this out.</td></tr>
+<tr><td><a name="param-pn.name.offset"></a><b>pN.name.offset</b></td><td>2 floats</td><td>Moves player N's name by x, y from pN.pos. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.name.displaytime"></a><b>pN.name.displaytime</b></td><td>integer</td><td>How many ticks player N's name is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-pn.name.facing"></a><b>pN.name.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip player N's name left to right when it's drawn with anim or spr. It has no effect on text drawn with a font. Default 1.</td></tr>
+<tr><td><a name="param-pn.name.vfacing"></a><b>pN.name.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip player N's name upside down when it's drawn with anim or spr. It has no effect on text drawn with a font. Default 1.</td></tr>
+<tr><td><a name="param-pn.name.layerno"></a><b>pN.name.layerno</b></td><td>integer, 0 to 2</td><td>The layer player N's name is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-pn.name.scale"></a><b>pN.name.scale</b></td><td>2 floats</td><td>Scales player N's name by x, y. Default 1,1. In 1.0 and later it scales fonts too, so .5,.5 draws the text at half size.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Name]
+p1.pos = 16,9
+p1.name.font = 3,0,1
+p2.pos = 304,9
+p2.name.font = 3,0,-1</pre>

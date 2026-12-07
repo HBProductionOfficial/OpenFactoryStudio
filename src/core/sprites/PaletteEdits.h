@@ -9,6 +9,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+
 namespace OFS::PaletteEdits {
 
 // Palettes panel operations, used like SpriteEdits. Palettes are shared records, so a color edit
@@ -24,9 +26,10 @@ OFS_CORE_EXPORT int insert(SpriteDocument& doc, int after, int group, int number
 OFS_CORE_EXPORT Formats::Palette emptyColors();
 
 OFS_CORE_EXPORT void remove(SpriteDocument& doc, int index, int replacement);
-OFS_CORE_EXPORT int removeDuplicates(SpriteDocument& doc);
-// Keeps character palettes (group 1) even when unused.
-OFS_CORE_EXPORT int removeUnused(SpriteDocument& doc);
+// The palettes `kept` names (by group and number) stay, and no sprite moves to them.
+OFS_CORE_EXPORT int removeDuplicates(SpriteDocument& doc, const std::function<bool(int, int)>& kept = {});
+// Keeps character palettes (group 1) even when unused, and the palettes `kept` names.
+OFS_CORE_EXPORT int removeUnused(SpriteDocument& doc, const std::function<bool(int, int)>& kept = {});
 OFS_CORE_EXPORT void clear(SpriteDocument& doc);
 
 OFS_CORE_EXPORT void switchCount(SpriteDocument& doc, int index);

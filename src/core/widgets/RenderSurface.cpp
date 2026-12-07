@@ -16,6 +16,7 @@ namespace OFS::Rendering {
 namespace {
 
 Backend g_backend = Backend::Native;
+bool g_openGLFailed = false;
 QString g_guard; // exists until an OpenGL start draws its first frame
 
 bool hasOpenGL2()
@@ -84,10 +85,13 @@ void choose(const Config& config, const QString& userDir)
     if (QFile::exists(guard)) {
         // The last start with OpenGL ended before its first frame.
         QFile::remove(guard);
+        g_openGLFailed = true;
         return;
     }
-    if (!hasOpenGL2())
+    if (!hasOpenGL2()) {
+        g_openGLFailed = true;
         return;
+    }
     QFile mark(guard);
     if (mark.open(QIODevice::WriteOnly)) {
         mark.write("OpenGL\n");
@@ -107,6 +111,11 @@ void finish()
 Backend backend()
 {
     return g_backend;
+}
+
+bool openGLFailed()
+{
+    return g_openGLFailed;
 }
 
 QString backendName()

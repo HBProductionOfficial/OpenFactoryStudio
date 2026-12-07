@@ -1,6 +1,5 @@
 #include "core/code/CodeEditor.h"
 
-#include "core/app/Messages.h"
 #include "core/settings/Config.h"
 
 #include "core/code/CodeBlockData.h"
@@ -13,8 +12,8 @@
 #include <QAbstractItemView>
 #include <QAbstractTextDocumentLayout>
 #include <QCompleter>
-#include <QContextMenuEvent>
-#include <QHelpEvent>
+#include <QCursor>
+#include <QLabel>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
@@ -22,7 +21,6 @@
 #include <QScrollBar>
 #include <QStringListModel>
 #include <QTextBlock>
-#include <QToolTip>
 #include <QWheelEvent>
 
 namespace OFS {
@@ -238,21 +236,6 @@ QString CodeEditor::markerMessageAt(const QPoint& pos, QRect* area) const
     return {};
 }
 
-bool CodeEditor::viewportEvent(QEvent* event)
-{
-    if (event->type() == QEvent::ToolTip) {
-        const auto* help = static_cast<QHelpEvent*>(event);
-        QRect area;
-        const QString message = markerMessageAt(help->pos(), &area);
-        if (message.isEmpty())
-            QToolTip::hideText();
-        else
-            QToolTip::showText(help->globalPos(), asPlainText(message), viewport(), area);
-        return true;
-    }
-    return QPlainTextEdit::viewportEvent(event);
-}
-
 int CodeEditor::cursorLine() const
 {
     return textCursor().blockNumber() + 1;
@@ -305,7 +288,8 @@ void CodeEditor::autoFormatSelection()
 
 void CodeEditor::formatSelection(bool format)
 {
-    if (isReadOnly())
+    if (isReadOnly() || m_fileType == QLatin1String("lua") || m_fileType == QLatin1String("glsl") ||
+        m_fileType == QLatin1String("movelist"))
         return;
     const QTextCursor cursor = textCursor();
     const QTextBlock firstBlock = document()->findBlock(cursor.selectionStart());
@@ -314,9 +298,11 @@ void CodeEditor::formatSelection(bool format)
     for (QTextBlock b = document()->firstBlock(); b.isValid(); b = b.next())
         lines << b.text();
     const QStringList result =
-        CodeFormatter::process(lines, firstBlock.blockNumber(), lastBlock.blockNumber(),
-                               format ? CodeFormatter::Mode::Format : CodeFormatter::Mode::Indent,
-                               CodeFormatter::syntaxPredicate(m_syntax, m_fileType));
+        m_fileType == QLatin1String("zss")
+            ? CodeFormatter::processZss(lines, firstBlock.blockNumber(), lastBlock.blockNumber())
+            : CodeFormatter::process(lines, firstBlock.blockNumber(), lastBlock.blockNumber(),
+                                     format ? CodeFormatter::Mode::Format : CodeFormatter::Mode::Indent,
+                                     CodeFormatter::syntaxPredicate(m_syntax, m_fileType));
     QTextCursor edit(document());
     edit.setPosition(firstBlock.position());
     edit.setPosition(lastBlock.position() + lastBlock.length() - 1, QTextCursor::KeepAnchor);
@@ -544,10 +530,14 @@ void CodeEditor::updateCompletion(bool typed)
             m_completer->setMaxVisibleItems(7);
             connect(m_completer, qOverload<const QString&>(&QCompleter::activated), this,
                     &CodeEditor::insertCompletion);
+            connect(m_completer, qOverload<const QString&>(&QCompleter::highlighted), this,
+                    &CodeEditor::showCompletionDetail);
             m_completer->popup()->installEventFilter(this); // after the completer's own filter: runs first
         }
         m_completionList->setStringList(request.words);
         m_completionStart = request.start;
+        m_completionDocKind = request.docKind;
+        m_completionDocName = request.docName;
     }
 
     const int length = cursor.position() - m_completionStart;
@@ -584,10 +574,54 @@ void CodeEditor::updateCompletion(bool typed)
         // Current so Enter takes it, but not highlighted. Same as Fighter Factory.
         popup->selectionModel()->setCurrentIndex(popup->model()->index(current, 0), QItemSelectionModel::Clear);
         popup->scrollTo(popup->currentIndex(), QAbstractItemView::PositionAtTop);
+        showCompletionDetail(popup->currentIndex().data().toString());
     } else {
         popup->setCurrentIndex(QModelIndex());
         popup->scrollToTop();
+        showCompletionDetail({});
     }
+}
+
+void CodeEditor::showCompletionDetail(const QString& word)
+{
+    QString summary;
+    if (m_docLookup && m_docTooltips && !word.isEmpty() && !m_completionDocKind.isEmpty()) {
+        DocTopic topic;
+        topic.forTooltip = true;
+        if (m_completionDocKind == QLatin1String("param")) {
+            topic.kind = QStringLiteral("sctrl");
+            topic.name = m_completionDocName;
+            topic.param = word.toLower();
+        } else {
+            topic.kind = m_completionDocKind;
+            topic.name = m_completionDocKind == QLatin1String("statedef") ? word.toLower() : word;
+        }
+        const DocPage page = m_docLookup(topic);
+        // A parameter without its own description would only repeat the controller's.
+        if (topic.param.isEmpty() || !page.anchor.isEmpty())
+            summary = page.summary;
+    }
+    if (summary.isEmpty() || !isCompleting()) {
+        if (m_completionDetail)
+            m_completionDetail->hide();
+        return;
+    }
+    if (!m_completionDetail) {
+        m_completionDetail = new QLabel(this, Qt::ToolTip);
+        m_completionDetail->setObjectName(QStringLiteral("completionDetail"));
+        m_completionDetail->setWordWrap(true);
+        m_completionDetail->setMargin(4);
+        m_completionDetail->setForegroundRole(QPalette::ToolTipText);
+        m_completionDetail->setBackgroundRole(QPalette::ToolTipBase);
+        m_completionDetail->setAutoFillBackground(true);
+        m_completionDetail->setFrameShape(QFrame::Box);
+    }
+    m_completionDetail->setText(summary);
+    m_completionDetail->setFixedWidth(320);
+    m_completionDetail->adjustSize();
+    const QRect list = m_completer->popup()->geometry();
+    m_completionDetail->move(list.topRight() + QPoint(2, 0));
+    m_completionDetail->show();
 }
 
 void CodeEditor::insertCompletion(const QString& word)
@@ -610,50 +644,6 @@ void CodeEditor::insertCompletion(const QString& word)
     setTextCursor(range);
 }
 
-std::pair<QString, QString> CodeEditor::documentationTarget(int position) const
-{
-    const QTextBlock block = document()->findBlock(position);
-    const QString text = block.text();
-    const int at = position - block.position();
-    if (!m_syntax || at < 0 || at > text.size())
-        return {};
-    auto isWordChar = [](QChar c) {
-        return c.isLetterOrNumber() || c == QLatin1Char('_');
-    };
-    int start = at;
-    int end = at;
-    while (start > 0 && isWordChar(text.at(start - 1)))
-        --start;
-    while (end < text.size() && isWordChar(text.at(end)))
-        ++end;
-    if (start == end)
-        return {};
-    const CodeLine line = CodeLine::parse(text);
-    if (line.kind != CodeLine::Kind::KeyValue || start < line.valueStart ||
-        (line.commentStart >= 0 && start >= line.commentStart))
-        return {};
-    const QString word = text.mid(start, end - start);
-
-    // "type = ChangeState" inside a [State ...] section names a controller.
-    if (line.key.compare(QLatin1String("type"), Qt::CaseInsensitive) == 0) {
-        for (QTextBlock b = block.previous(); b.isValid(); b = b.previous()) {
-            const CodeLine header = CodeLine::parse(b.text());
-            if (header.kind != CodeLine::Kind::Section)
-                continue;
-            const QString name = header.header.section(QLatin1Char(' '), 0, 0).section(QLatin1Char(','), 0, 0);
-            if (name.compare(QLatin1String("State"), Qt::CaseInsensitive) == 0)
-                return {QStringLiteral("sctrl"), word};
-            break;
-        }
-    }
-    if (const SyntaxTrigger* trigger = m_syntax->trigger(word)) {
-        QString name = trigger->name;
-        name.remove(QLatin1Char('*')); // "ProjHit*" covers "ProjHit1000"
-        return {QStringLiteral("trigger"), name};
-    }
-    return {};
-}
-
 void CodeEditor::setCodeMenu(QMenu* menu)
 {
     m_codeMenu = menu;
@@ -667,62 +657,10 @@ QFont CodeEditor::configuredFont(const Config* config)
     return font;
 }
 
-QMenu* CodeEditor::createContextMenu(const QPoint& position)
-{
-    QMenu* menu = createStandardContextMenu(position);
-    for (QAction* action : menu->actions())
-        action->setText(action->text().section(QLatin1Char('\t'), 0, 0));
-    if (m_codeMenu) {
-        menu->addSeparator();
-        menu->addMenu(m_codeMenu); // shared with Edit > Code: added without taking ownership
-    }
-    return menu;
-}
-
-void CodeEditor::releaseContextMenu(QMenu* menu)
-{
-    if (m_codeMenu)
-        menu->removeAction(m_codeMenu->menuAction());
-    delete menu;
-}
-
-void CodeEditor::contextMenuEvent(QContextMenuEvent* event)
-{
-    QMenu* menu = createContextMenu(event->pos());
-    menu->exec(event->globalPos());
-    releaseContextMenu(menu);
-}
-
-void CodeEditor::mouseMoveEvent(QMouseEvent* event)
-{
-    // A pointing hand over the words Ctrl+click opens the documentation for. Moving also brings
-    // back the pointer hidden while typing.
-    if (event->buttons() == Qt::NoButton) {
-        Qt::CursorShape shape = textInteractionFlags() & Qt::TextSelectableByMouse ? Qt::IBeamCursor : Qt::ArrowCursor;
-        if ((event->modifiers() & Qt::ControlModifier) &&
-            !documentationTarget(cursorForPosition(event->position().toPoint()).position()).first.isEmpty())
-            shape = Qt::PointingHandCursor;
-        if (viewport()->cursor().shape() != shape)
-            viewport()->setCursor(shape);
-    }
-    QPlainTextEdit::mouseMoveEvent(event);
-}
-
-void CodeEditor::mouseReleaseEvent(QMouseEvent* event)
-{
-    if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::ControlModifier)) {
-        const auto [kind, name] = documentationTarget(cursorForPosition(event->position().toPoint()).position());
-        if (!kind.isEmpty()) {
-            Q_EMIT documentationRequested(kind, name, event->globalPosition().toPoint());
-            event->accept();
-            return;
-        }
-    }
-    QPlainTextEdit::mouseReleaseEvent(event);
-}
-
 bool CodeEditor::eventFilter(QObject* watched, QEvent* event)
 {
+    if (m_completer && watched == m_completer->popup() && event->type() == QEvent::Hide && m_completionDetail)
+        m_completionDetail->hide();
     // The first Down or Up in the popup only selects the current word; the next ones move on.
     if (m_completer && watched == m_completer->popup() && event->type() == QEvent::KeyPress) {
         const auto* key = static_cast<QKeyEvent*>(event);
@@ -739,8 +677,12 @@ bool CodeEditor::eventFilter(QObject* watched, QEvent* event)
 
 void CodeEditor::keyPressEvent(QKeyEvent* event)
 {
+    const bool modifierOnly = event->key() == Qt::Key_Control || event->key() == Qt::Key_Shift ||
+                              event->key() == Qt::Key_Alt || event->key() == Qt::Key_Meta;
+    if (event->key() == Qt::Key_Control && viewport()->underMouse())
+        updateLink(viewport()->mapFromGlobal(QCursor::pos()), true);
     // Same as Fighter Factory: the pointer hides while typing over the text.
-    if (viewport()->underMouse())
+    if (viewport()->underMouse() && !modifierOnly)
         viewport()->setCursor(Qt::BlankCursor);
     if (isCompleting()) {
         switch (event->key()) {
@@ -760,6 +702,14 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
     if (event->key() == Qt::Key_Backtab && !isReadOnly()) {
         textCursor().insertText(QStringLiteral("\t"));
         ensureCursorVisible();
+        return;
+    }
+    // Qt puts a line separator inside the line for Shift+Enter. Game files have only real line breaks.
+    if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) &&
+        event->modifiers().testFlag(Qt::ShiftModifier) && !isReadOnly()) {
+        QKeyEvent plain(event->type(), event->key(), event->modifiers() & ~Qt::ShiftModifier, event->text(),
+                        event->isAutoRepeat(), ushort(event->count()));
+        QPlainTextEdit::keyPressEvent(&plain);
         return;
     }
     const bool typed = !event->text().isEmpty() && event->text().at(0).isPrint();
@@ -820,6 +770,11 @@ void CodeEditor::paintGutter(QPaintEvent* event)
                         painter.restore();
                     }
                 }
+            }
+            if (const auto* blockData = CodeBlockData::get(block); blockData && blockData->bookmark) {
+                QColor mark = m_colors.color(QStringLiteral("bookmark"), palette().color(QPalette::Highlight));
+                mark.setAlpha(110);
+                painter.fillRect(QRect(numberLeft, int(top), numberWidth + 3, lineHeight), mark);
             }
             if (m_options.lineNumbers) {
                 painter.setPen(number == textCursor().blockNumber() ? foreground : foreground.darker(140));
@@ -970,6 +925,16 @@ void CodeEditor::updateExtraSelections()
                 selections << range;
             }
         }
+    }
+
+    if (m_link.isValid() && m_link.end <= document()->characterCount()) {
+        QTextEdit::ExtraSelection link;
+        link.format.setFontUnderline(true);
+        link.format.setUnderlineColor(palette().color(QPalette::Link));
+        link.cursor = QTextCursor(document());
+        link.cursor.setPosition(m_link.start);
+        link.cursor.setPosition(m_link.end, QTextCursor::KeepAnchor);
+        selections << link;
     }
 
     for (const Marker& m : std::as_const(m_markers)) {

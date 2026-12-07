@@ -1,6 +1,7 @@
 #include "core/syntax/SyntaxValidator.h"
 
 #include "core/code/CodeLine.h"
+#include "core/code/Suggestions.h"
 #include "core/syntax/SyntaxDatabase.h"
 
 #include <QCoreApplication>
@@ -18,7 +19,8 @@ struct SyntaxValidatorTexts
     Q_DECLARE_TR_FUNCTIONS(OFS::SyntaxValidatorTexts)
 };
 
-Issue makeIssue(Issue::Severity severity, int line, int column, int length, const QString& message)
+Issue makeIssue(Issue::Severity severity, int line, int column, int length, const QString& message,
+                const QString& fix = {})
 {
     Issue issue;
     issue.severity = severity;
@@ -26,6 +28,7 @@ Issue makeIssue(Issue::Severity severity, int line, int column, int length, cons
     issue.column = column;
     issue.length = length;
     issue.message = message;
+    issue.fix = fix;
     return issue;
 }
 
@@ -110,7 +113,12 @@ void SyntaxValidator::checkValue(const SyntaxParam& param, const QString& value,
 {
     const QString type = param.type.toLower();
     const QString v = value.trimmed();
-    if (v.isEmpty()) {
+    // Ikemen GO's parameters come without value types, so any value goes.
+    if (type == QLatin1String("any"))
+        return;
+    // Whether a blank command is allowed depends on the engine, so the checker decides.
+    const bool blankCommand = v.isEmpty() && type == QLatin1String("keyseq") && m_checker;
+    if (v.isEmpty() && !blankCommand) {
         if (param.required && !param.nil)
             issues << makeIssue(Issue::Severity::Error, line, offset, 1,
                                 SyntaxValidatorTexts::tr("Missing value for parameter '%1'").arg(param.name));
@@ -200,7 +208,8 @@ void SyntaxValidator::checkValue(const SyntaxParam& param, const QString& value,
             if (!SyntaxDatabase::keywordMatches(param.list, word)) {
                 const int pos = int(value.indexOf(word));
                 issues << makeIssue(Issue::Severity::Error, line, offset + qMax(0, pos), int(word.size()),
-                                    SyntaxValidatorTexts::tr("Unknown keyword '%1'").arg(word));
+                                    SyntaxValidatorTexts::tr("Unknown keyword '%1'").arg(word),
+                                    closestName(word, param.list));
             }
         }
     }
@@ -268,7 +277,8 @@ IssueList SyntaxValidator::validate(const QString& text) const
             if (typeLine)
                 issues << makeIssue(Issue::Severity::Error, typeLine->number, typeLine->code.valueStart,
                                     int(typeLine->code.value.size()),
-                                    SyntaxValidatorTexts::tr("Unknown type '%1'").arg(typeValue));
+                                    SyntaxValidatorTexts::tr("Unknown type '%1'").arg(typeValue),
+                                    closestName(typeValue, m_syntax.sectionTypes(m_fileType, header)));
             else if (!isBuiltIn(header))
                 issues << makeIssue(Issue::Severity::Error, s.headerLine, s.header.headerStart, s.header.headerLength,
                                     SyntaxValidatorTexts::tr("Unknown block header"));
@@ -285,9 +295,15 @@ IssueList SyntaxValidator::validate(const QString& text) const
             typeLine = nullptr;
         }
         const QString blockName = block->typeName.isEmpty() ? block->section : block->typeName;
-        if (!SyntaxDatabase::availableIn(block->minver, m_version))
-            issues << makeIssue(Issue::Severity::Warning, s.headerLine, s.header.headerStart, s.header.headerLength,
-                                SyntaxValidatorTexts::tr("Invalid block for current project version"));
+        const bool blockAvailable = SyntaxDatabase::availableIn(block->minver, m_version);
+        if (!blockAvailable)
+            issues << makeIssue(
+                Issue::Severity::Warning, s.headerLine, s.header.headerStart, s.header.headerLength,
+                block->minver == QLatin1String("ikemen")
+                    ? SyntaxValidatorTexts::tr("Only Ikemen GO has '%1'").arg(blockName)
+                : block->minver == QLatin1String("ikemendev")
+                    ? SyntaxValidatorTexts::tr("Only Ikemen GO builds newer than 1.0 have '%1'").arg(blockName)
+                    : SyntaxValidatorTexts::tr("Invalid block for current project version"));
         if (SyntaxDatabase::deprecatedIn(block->deprecated, m_version))
             issues << makeIssue(Issue::Severity::Deprecation, s.headerLine, s.header.headerStart, s.header.headerLength,
                                 SyntaxValidatorTexts::tr("Block deprecated in %1")
@@ -318,9 +334,15 @@ IssueList SyntaxValidator::validate(const QString& text) const
                 }
             }
             if (!param) {
+                QStringList known;
+                for (const SyntaxParam& p : m_syntax.params(m_fileType, *block)) {
+                    if (!p.name.contains(QLatin1Char('*')))
+                        known << p.name;
+                }
                 issues << makeIssue(
                     Issue::Severity::Error, l.number, l.code.keyStart, l.code.keyLength,
-                    SyntaxValidatorTexts::tr("Unknown parameter '%1' for '%2' block").arg(key, blockName));
+                    SyntaxValidatorTexts::tr("Unknown parameter '%1' for '%2' block").arg(key, blockName),
+                    closestName(key, known));
                 continue;
             }
             bool repeatable = param->indexed;
@@ -337,14 +359,21 @@ IssueList SyntaxValidator::validate(const QString& text) const
                     SyntaxValidatorTexts::tr("Duplicate parameter '%1' on group '%2'").arg(key, header));
             }
             seen.insert(seenKey);
-            if (!SyntaxDatabase::availableIn(param->minver, m_version))
+            if (blockAvailable && !SyntaxDatabase::availableIn(param->minver, m_version))
                 issues << makeIssue(Issue::Severity::Warning, l.number, l.code.keyStart, l.code.keyLength,
-                                    SyntaxValidatorTexts::tr("Invalid parameter for current project version"));
+                                    param->minver == QLatin1String("ikemen")
+                                        ? SyntaxValidatorTexts::tr("Only Ikemen GO has the parameter '%1'").arg(key)
+                                    : param->minver == QLatin1String("ikemendev")
+                                        ? SyntaxValidatorTexts::tr("Only Ikemen GO builds newer than 1.0 have the "
+                                                                   "parameter '%1'")
+                                              .arg(key)
+                                        : SyntaxValidatorTexts::tr("Invalid parameter for current project version"));
             if (SyntaxDatabase::deprecatedIn(param->deprecated, m_version))
                 issues << makeIssue(Issue::Severity::Deprecation, l.number, l.code.keyStart, l.code.keyLength,
                                     SyntaxValidatorTexts::tr("Parameter deprecated in %1")
                                         .arg(m_versionNamer ? m_versionNamer(param->deprecated) : param->deprecated));
-            checkValue(*param, l.code.value, l.code.valueStart, l.number, header, block->typeName, issues);
+            checkValue(SyntaxDatabase::forVersion(*param, m_version), l.code.value, l.code.valueStart, l.number, header,
+                       block->typeName, issues);
         }
 
         for (const SyntaxParam& p : m_syntax.params(m_fileType, *block)) {

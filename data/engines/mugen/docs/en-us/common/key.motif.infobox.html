@@ -1,0 +1,20 @@
+<h2>[Infobox]</h2>
+<p>The [Infobox] section of system.def sets how the text of the info box looks. That's the box F1 brings up on the title screen, and its text comes from [Infobox Text].</p>
+<p><i>Available from M.U.G.E.N 1.0.</i></p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-text.anim"></a><b>text.anim</b></td><td>integer</td><td>An animation for the info box element, by its action number in system.def. Stock screenpacks draw the text with text.font.</td></tr>
+<tr><td><a name="param-text.spr"></a><b>text.spr</b></td><td>sprite: group, number</td><td>A sprite for the info box element, as group, number. Stock screenpacks draw the text with text.font.</td></tr>
+<tr><td><a name="param-text.font"></a><b>text.font</b></td><td>font: number, bank, alignment</td><td>The font for the info box text, as font number, color bank, alignment. Stock screenpacks use left alignment.</td></tr>
+<tr><td><a name="param-text.text"></a><b>text.text</b></td><td>text</td><td>Text for the info box element. The box shows the lines of [Infobox Text], so stock screenpacks leave it out.</td></tr>
+<tr><td><a name="param-text.offset"></a><b>text.offset</b></td><td>2 numbers</td><td>Moves the info box text, as x, y.</td></tr>
+<tr><td><a name="param-text.displaytime"></a><b>text.displaytime</b></td><td>integer</td><td>How many ticks the info box element stays on screen.</td></tr>
+<tr><td><a name="param-text.facing"></a><b>text.facing</b></td><td>1 or -1</td><td>-1 flips the info box element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-text.vfacing"></a><b>text.vfacing</b></td><td>1 or -1</td><td>-1 flips the info box element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-text.layerno"></a><b>text.layerno</b></td><td>integer</td><td>The layer the info box element is drawn on.</td></tr>
+<tr><td><a name="param-text.scale"></a><b>text.scale</b></td><td>2 numbers</td><td>Scales the info box element, as x, y. Default 1,1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Infobox]
+text.font = 6,0,1
+text.scale = 1,1</pre>

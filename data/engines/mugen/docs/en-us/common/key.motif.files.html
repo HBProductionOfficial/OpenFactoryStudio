@@ -1,0 +1,28 @@
+<h2>[Files]</h2>
+<p>The [Files] section of system.def lists the files the screenpack is built from: its sprites and sounds, the startup storyboards, select.def, fight.def and its fonts. M.U.G.E.N looks for each file in the folder system.def is in first, then in data, then in the M.U.G.E.N folder. So a screenpack in data/mymotif can leave out a file and use the one in data.</p>
+<p>Fonts are searched for in the folder of system.def, then the M.U.G.E.N folder, then data, then font. The font numbers set here are only for system.def. fight.def has its own list.</p>
+<p>A screenpack can also have a [ja.Files] section, or one for another language code, that M.U.G.E.N reads in place of [Files] when that language is picked in mugen.cfg. It's how a screenpack swaps in a font that has Japanese characters.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-spr"></a><b>spr</b></td><td>file name, <b>required</b></td><td>The sprite file (.sff) with the graphics of the system screens. Every .spr key in system.def picks a sprite from it, except the character portraits.</td></tr>
+<tr><td><a name="param-snd"></a><b>snd</b></td><td>file name, <b>required</b></td><td>The sound file (.snd) with the sounds of the system screens, like the cursor sounds. The .snd keys in system.def pick sounds from it by group, number.</td></tr>
+<tr><td><a name="param-logo.storyboard"></a><b>logo.storyboard</b></td><td>file name</td><td>A storyboard played when the game starts, usually to show a logo. Leave it blank for none.</td></tr>
+<tr><td><a name="param-intro.storyboard"></a><b>intro.storyboard</b></td><td>file name</td><td>A storyboard played as the game's intro, after the logo. Leave it blank for none. In demo mode it can play again, and intro.waitcycles in [Demo Mode] sets how many demo cycles pass first.</td></tr>
+<tr><td><a name="param-select"></a><b>select</b></td><td>file name</td><td>The file that lists the characters and stages players can pick, usually select.def.</td></tr>
+<tr><td><a name="param-fight"></a><b>fight</b></td><td>file name</td><td>The file that sets up the fight screen, like the life bars and round messages, usually fight.def.</td></tr>
+<tr><td><a name="param-fontn"></a><b>font1, font2, ...</b></td><td>file name</td><td>A font for the system screens, from font1 up to font10. The number is the first value of the .font keys in system.def, so title.font = 3,0,0 uses font3. 1.0 and later read both .def fonts (FNT v2) and the older .fnt fonts.</td></tr>
+<tr><td><a name="param-fontn.height"></a><b>font1.height, font2.height, ...</b></td><td>integer <i>(1.0 and later)</i></td><td>Sets the height of a TrueType font in pixels, in place of the size in its .def file. It only works for TrueType fonts. font5.height goes with font5, and so on.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Files]
+spr = system.sff
+snd = system.snd
+logo.storyboard = logo.def
+intro.storyboard = intro.def
+select = select.def
+fight = fight.def
+font1 = f-4x6.def
+font2 = f-6x9.def
+font3 = jg.fnt
+font4 = mssansserif-tt36.def
+font4.height = 24</pre>

@@ -192,6 +192,7 @@ QList<BgDrawItem> BgRenderer::render(const BgSimulator& simulator, const BgView&
                     std::tie(mode, opacity) = blend(frameTransparency.source, frameTransparency.dest);
                     break;
                 case AirTransparency::Mode::Addition50:
+                case AirTransparency::Mode::SubAdd: // shown as its added part
                     mode = QPainter::CompositionMode_Plus;
                     break;
                 case AirTransparency::Mode::Subtraction:

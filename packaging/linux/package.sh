@@ -19,10 +19,12 @@ appdir="$root/build/AppDir"
 rm -rf "$appdir"
 DESTDIR="$appdir" cmake --install "$build" --prefix /usr
 install -Dm644 packaging/linux/openfactorystudio.desktop "$appdir/usr/share/applications/openfactorystudio.desktop"
-install -Dm644 packaging/linux/openfactorystudio.svg "$appdir/usr/share/icons/hicolor/scalable/apps/openfactorystudio.svg"
+for icon in packaging/linux/icons/*.png; do
+    size="$(basename "$icon" .png)"
+    install -Dm644 "$icon" "$appdir/usr/share/icons/hicolor/${size}x$size/apps/openfactorystudio.png"
+done
 # appimagetool wants a PNG icon at the top of the AppDir as well.
-install -Dm644 data/icons/ofs.png "$appdir/usr/share/icons/hicolor/256x256/apps/openfactorystudio.png"
-install -Dm644 data/icons/ofs.png "$appdir/openfactorystudio.png"
+install -Dm644 packaging/linux/icons/256.png "$appdir/openfactorystudio.png"
 
 # linuxdeploy finds libraries through LD_LIBRARY_PATH, so add Qt's lib folder to it.
 qtlibs="$("${QMAKE:-qmake6}" -query QT_INSTALL_LIBS 2>/dev/null || true)"

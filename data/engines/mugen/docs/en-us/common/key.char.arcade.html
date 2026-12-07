@@ -1,0 +1,11 @@
+<h2>[Arcade]</h2>
+<p>The [Arcade] section of a character's .def file names the storyboards the character plays in arcade mode, an intro before its first fight and an ending after it beats the game. Each one is a storyboard .def file, with a path relative to the character's folder.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-intro.storyboard"></a><b>intro.storyboard</b></td><td>file name</td><td>The storyboard shown in arcade mode between picking the character and its first fight.</td></tr>
+<tr><td><a name="param-ending.storyboard"></a><b>ending.storyboard</b></td><td>file name</td><td>The storyboard that plays after the character beats arcade mode. It takes the place of the motif's default ending.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Arcade]
+intro.storyboard = intro.def
+ending.storyboard = ending.def</pre>

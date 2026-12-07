@@ -67,6 +67,10 @@ public:
     {
         m_image->setFloat(at(player, field, index), value);
     }
+    void setDouble(std::uint32_t player, const char* field, double value)
+    {
+        m_image->write(at(player, field, 0), &value, sizeof value);
+    }
     std::int32_t get(std::uint32_t player, const char* field, int index = 0) const
     {
         return m_image->readInt(at(player, field, index)).value_or(-1);

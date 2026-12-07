@@ -56,6 +56,7 @@ SpriteFile::SpriteFile(const QString& path, const QString& editorId, QObject* pa
 {
     m_undo->setUndoLimit(undoLimit());
     connect(m_undo, &QUndoStack::cleanChanged, this, [this](bool clean) { Q_EMIT modifiedChanged(!clean); });
+    connect(this, &SpriteFile::documentChanged, this, &SpriteFile::changeRevision);
 }
 
 SpriteFile::~SpriteFile() = default;

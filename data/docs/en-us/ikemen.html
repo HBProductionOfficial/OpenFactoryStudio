@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ikemen GO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">Contents</a></nav>
+<h1>Ikemen GO</h1>
+
+<p>Ikemen GO runs M.U.G.E.N content and adds a lot of its own. Open Factory Studio treats it as a version
+of M.U.G.E.N, so everything on the other pages works for Ikemen GO projects too. This page covers what's
+different.</p>
+
+<h2>Ikemen GO projects</h2>
+<p>A character with <code>ikemenversion</code> in its [Info] section opens as an Ikemen GO project. So does
+a character with ZSS state files, whatever its <code>mugenversion</code> says.</p>
+<p>To start a new one, pick <b>Project &gt; New</b>, then Empty project and <b>Ikemen GO character</b>. It
+starts out with <code>ikemenversion = 1.0</code>, the d and w buttons in the commands and a [Constants]
+section.</p>
+
+<h2>Writing code</h2>
+<ul>
+  <li>The code editors know what Ikemen GO adds: new state controllers and triggers, new parameters for the
+  old controllers, and new keys in character, constants, command and stage files. In Ikemen GO projects
+  they're highlighted and completed like everything else.</li>
+  <li>In a M.U.G.E.N project, the checker tells you when you use something only Ikemen GO has.</li>
+  <li>Redirections like Player(2) and StateOwner work, and Helper and Target can take an index after the
+  ID.</li>
+  <li>Const(...) can use the character's own constants, from its [Constants] section or from the engine's
+  <code>data/common.const</code>.</li>
+  <li>Commands can use the extra keys (the d, w and m buttons and the L, R and N directions), <code>|</code>
+  between keys, the <code>*</code> prefix and an empty command.</li>
+  <li>The keys of Ikemen GO's screenpacks, lifebars, select files and storyboards are known to the checker
+  and to completion.</li>
+  <li>Values that Ikemen GO reads differently, like positions with a Z part or the extra AssertSpecial
+  flags, are checked the Ikemen GO way.</li>
+  <li>An <code>ikemenversion</code> above 1.0 lets you use what Ikemen GO's development builds added. With
+  1.0 or less, the checker tells you which names only the newer builds have.</li>
+</ul>
+
+<h2>Documentation from the wiki</h2>
+<p>Ctrl+click on an Ikemen GO name, and the documentation window shows its entry from the Ikemen GO wiki.
+The program downloads the wiki page from GitHub the first time you ask for it, and gets a fresh copy once
+the saved one is a week old.</p>
+
+<h2>ZSS files</h2>
+<p>ZSS is Ikemen GO's other way of writing states. It reads more like a programming language, with braces,
+if and else, and loops. ZSS files get highlighting of their own, and the checker finds unknown controllers
+and parameters in them.</p>
+<ul>
+  <li>The outline lists the [StateDef] and [Function] headers, with the controllers below them.</li>
+  <li>Completion, Ctrl+click documentation, Go to definition (F12) and Find references all work. F12 on a
+  <code>call</code> opens its [Function].</li>
+  <li>The checker reads ZSS expressions too: conditions, assignments, <code>let</code> values, loop heads
+  and switch cases. A <code>$variable</code> that no <code>let</code> declares gets a warning.</li>
+  <li>Toggle comment uses <code>#</code>, controller templates go in written the ZSS way, colors show
+  swatches, and Auto-format indents by the braces.</li>
+</ul>
+
+<h2>In the editors</h2>
+<p>The Animations editor reads Ikemen GO's Copy Action and its SS, SA and SAS transparencies, and writes
+them back unchanged. An action that copies another shows that action's frames. To change them, change the
+action it copies.</p>
+<p>Inside an Ikemen GO folder, Go to and the warnings also know what the engine loads for every character:
+<code>common1.cns.zss</code>, the common commands, animations and constants, and the state files listed in
+<code>save/config.ini</code>.</p>
+
+<h2>3D stage models</h2>
+<p>An Ikemen GO stage can have a 3D model, named in [BGdef] like <code>model = stage.glb</code>. Press F12
+on that line to look at it.</p>
+<p>The view starts the way the engine's camera sees the model when a round
+begins, with the [Model] offset and scale and the camera's fov. Pick <b>Free view</b> to turn the model by dragging it and zoom with the wheel.</p>
+<p>glTF and GLB files are read. Their animations don't play, and the 3D view needs OpenGL.</p>
+
+<h2>Running and debugging</h2>
+<ul>
+  <li><b>Run in engine</b> has presets for Ikemen GO, which name the players with <code>-p1</code> and
+  <code>-p2</code> and the stage with <code>-s</code>. Picking an Ikemen GO program as the engine in a run
+  configuration switches to them.</li>
+  <li><b>Debug &gt; Start on Engine</b> works with Ikemen GO on Windows and Linux, as the
+  <a href="emulator.html">Emulator</a> page explains.</li>
+  <li>The Emulator runs Ikemen GO characters, ZSS states included. It follows Ikemen GO's rules for if and
+  else, switch, loops, let, functions, persistent and ignorehitpause. Of Ikemen GO's own controllers and
+  triggers it knows maps (MapSet, MapAdd and Map) and MugenVersion, Float and AILevelF, and it skips the
+  others.</li>
+</ul>
+
+<h2>Other Ikemen GO files</h2>
+<p>Ikemen GO's Lua scripts, shaders (<code>.frag</code>, <code>.vert</code>, <code>.glsl</code>) and move
+lists (<code>movelist.dat</code>) open with <b>Project &gt; Open single file</b>, each with highlighting
+of its own. So do ZSS files and <code>.const</code> files.</p>
+</body>
+</html>

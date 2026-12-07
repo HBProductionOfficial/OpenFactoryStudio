@@ -122,6 +122,15 @@ private Q_SLOTS:
         QCOMPARE(data.state(200)->controllers.size(), std::size_t(2));
         data.addStates("[Statedef 200]\nanim = 7\n", "kfm2.cns", true);
         QCOMPARE(data.state(200)->controllers.size(), std::size_t(0));
+
+        // In one file too, the first [Statedef] with a number is the one that runs, as in M.U.G.E.N 1.0.
+        CharacterData twice;
+        twice.addStates("[Statedef 300]\n[State 300, a]\ntype = Null\ntrigger1 = 1\n"
+                        "[Statedef 300]\n[State 300, b]\ntype = Null\ntrigger1 = 1\n"
+                        "[State 300, c]\ntype = Null\ntrigger1 = 1\n",
+                        "twice.cns", false);
+        QCOMPARE(twice.state(300)->controllers.size(), std::size_t(1));
+        QCOMPARE(twice.state(300)->controllers.front().label, QStringLiteral("a"));
     }
 };
 

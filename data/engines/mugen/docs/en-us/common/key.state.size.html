@@ -1,0 +1,37 @@
+<h2>[Size]</h2>
+<p>The [Size] group holds the character's body measurements, such as how wide and how tall the character is.</p>
+<p>It also sets the default guard distances and a few drawing offsets. Distances are in pixels of the character's own coordinate space (localcoord in the DEF file), so a character made for 1280x720 uses numbers four times larger than one made for 320x240. Code reads the values with Const, as in Const(size.height) or Const(size.head.pos.y).</p>
+<p>A helper takes these values from its parent unless the Helper controller gives it its own, with keys like size.height.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-xscale"></a><b>xscale</b></td><td>float</td><td>Horizontal scale for drawing the character's sprites; 1 is normal size. It saves resizing every sprite by hand.</td></tr>
+<tr><td><a name="param-yscale"></a><b>yscale</b></td><td>float</td><td>Vertical scale for drawing the character's sprites; 1 is normal size.</td></tr>
+<tr><td><a name="param-ground.back"></a><b>ground.back</b></td><td>integer</td><td>Width of the body behind the player's axis while on the ground, in pixels. Other players can't get closer than this, so it sets how the players push each other.</td></tr>
+<tr><td><a name="param-ground.front"></a><b>ground.front</b></td><td>integer</td><td>Width of the body in front of the player's axis while on the ground, in pixels. It works like ground.back for the front side.</td></tr>
+<tr><td><a name="param-air.back"></a><b>air.back</b></td><td>integer</td><td>Width of the body behind the axis while the player is in the air, in pixels.</td></tr>
+<tr><td><a name="param-air.front"></a><b>air.front</b></td><td>integer</td><td>Width of the body in front of the axis while the player is in the air, in pixels.</td></tr>
+<tr><td><a name="param-height"></a><b>height</b></td><td>integer</td><td>Height of the player in pixels, used when an opponent jumps over the player.</td></tr>
+<tr><td><a name="param-attack.dist"></a><b>attack.dist</b></td><td>integer</td><td>Default guard distance of the character's HitDefs, in pixels. An opponent closer than this who holds back goes into a guard. A HitDef's guard.dist or the AttackDist controller can change it for one attack.</td></tr>
+<tr><td><a name="param-proj.attack.dist"></a><b>proj.attack.dist</b></td><td>integer</td><td>Default guard distance of the character's projectiles, in pixels.</td></tr>
+<tr><td><a name="param-proj.doscale"></a><b>proj.doscale</b></td><td>integer, 0 or 1</td><td>1 applies xscale and yscale to the character's projectiles too. With 0 they are left unscaled, though a Projectile's own projscale still works.</td></tr>
+<tr><td><a name="param-head.pos"></a><b>head.pos</b></td><td>2 integers</td><td>Rough x, y position of the head, measured from the player's axis. When another character binds to this one with BindToTarget and Head, it uses this point, so it only needs to be close.</td></tr>
+<tr><td><a name="param-mid.pos"></a><b>mid.pos</b></td><td>2 integers</td><td>Rough x, y position of the middle of the body, measured from the axis. BindToTarget with Mid uses it.</td></tr>
+<tr><td><a name="param-shadowoffset"></a><b>shadowoffset</b></td><td>integer</td><td>Moves the character's shadow up or down by this many pixels. KFM uses 0.</td></tr>
+<tr><td><a name="param-draw.offset"></a><b>draw.offset</b></td><td>2 integers</td><td>Shifts where the character is drawn by x, y pixels, without moving the player's position. Most characters keep it at 0, 0.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Size]
+xscale = 1
+yscale = 1
+ground.back = 16
+ground.front = 17
+air.back = 13
+air.front = 13
+height = 62
+attack.dist = 150
+proj.attack.dist = 90
+proj.doscale = 0
+head.pos = -4, -88
+mid.pos = -4, -58
+shadowoffset = 0
+draw.offset = 0, 0</pre>

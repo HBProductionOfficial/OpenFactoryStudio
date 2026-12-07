@@ -1,0 +1,77 @@
+<h2>[Continue Screen]</h2>
+<p>The [Continue Screen] section of system.def sets up the screen that asks the player whether to keep going after losing in arcade mode. Choosing no ends the game, and the game over storyboard from [Game Over Screen] plays if there is one.</p>
+<p>Before 1.0 the section only had enabled. 1.0 added the text on the screen: the continue question, and the YES and NO choices, each with one look for when it isn't selected and an active look for when it is. Elecbyte's own screenpacks mention a known bug with these elements: they take their fonts and sprites from fight.def, so font numbers follow the [Files] list of fight.def.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 shows the continue screen and 0 skips it.</td></tr>
+<tr><td><a name="param-pos"></a><b>pos</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>The base position of the text on the continue screen, as x, y. The offsets of the continue, yes and no elements count from here.</td></tr>
+<tr><td><a name="param-continue.anim"></a><b>continue.anim</b></td><td>integer <i>(1.0 and later)</i></td><td>An animation for the continue element, by its action number.</td></tr>
+<tr><td><a name="param-continue.spr"></a><b>continue.spr</b></td><td>sprite: group, number <i>(1.0 and later)</i></td><td>A sprite for the continue element, as group, number.</td></tr>
+<tr><td><a name="param-continue.font"></a><b>continue.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the continue question, as font number, color bank, alignment.</td></tr>
+<tr><td><a name="param-continue.text"></a><b>continue.text</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>The question the screen asks, like "CONTINUE?".</td></tr>
+<tr><td><a name="param-continue.offset"></a><b>continue.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the continue element is drawn, as x, y from pos.</td></tr>
+<tr><td><a name="param-continue.displaytime"></a><b>continue.displaytime</b></td><td>integer <i>(1.0 and later)</i></td><td>How many ticks the continue element stays on screen.</td></tr>
+<tr><td><a name="param-continue.facing"></a><b>continue.facing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the continue element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-continue.vfacing"></a><b>continue.vfacing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the continue element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-continue.layerno"></a><b>continue.layerno</b></td><td>integer <i>(1.0 and later)</i></td><td>The layer the continue element is drawn on.</td></tr>
+<tr><td><a name="param-continue.scale"></a><b>continue.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the continue element, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-yes.anim"></a><b>yes.anim</b></td><td>integer <i>(1.0 and later)</i></td><td>An animation for the unselected YES, by its action number.</td></tr>
+<tr><td><a name="param-yes.spr"></a><b>yes.spr</b></td><td>sprite: group, number <i>(1.0 and later)</i></td><td>A sprite for the unselected YES, as group, number.</td></tr>
+<tr><td><a name="param-yes.font"></a><b>yes.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the YES choice while it isn't selected, as font number, color bank, alignment. Stock screenpacks end it with 128,128,128 to make it darker.</td></tr>
+<tr><td><a name="param-yes.text"></a><b>yes.text</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>What the YES choice says while it isn't selected.</td></tr>
+<tr><td><a name="param-yes.offset"></a><b>yes.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the YES choice is drawn while it isn't selected, as x, y from pos. It's usually the same as yes.active.offset.</td></tr>
+<tr><td><a name="param-yes.displaytime"></a><b>yes.displaytime</b></td><td>integer <i>(1.0 and later)</i></td><td>How many ticks the unselected YES stays on screen.</td></tr>
+<tr><td><a name="param-yes.facing"></a><b>yes.facing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the unselected YES left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-yes.vfacing"></a><b>yes.vfacing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the unselected YES upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-yes.layerno"></a><b>yes.layerno</b></td><td>integer <i>(1.0 and later)</i></td><td>The layer the unselected YES is drawn on.</td></tr>
+<tr><td><a name="param-yes.scale"></a><b>yes.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the unselected YES, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-yes.active.anim"></a><b>yes.active.anim</b></td><td>integer <i>(1.0 and later)</i></td><td>An animation for the selected YES, by its action number.</td></tr>
+<tr><td><a name="param-yes.active.spr"></a><b>yes.active.spr</b></td><td>sprite: group, number <i>(1.0 and later)</i></td><td>A sprite for the selected YES, as group, number.</td></tr>
+<tr><td><a name="param-yes.active.font"></a><b>yes.active.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the YES choice while it's selected, as font number, color bank, alignment. Stock screenpacks use another color bank here, so the selected choice stands out.</td></tr>
+<tr><td><a name="param-yes.active.text"></a><b>yes.active.text</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>What the YES choice says while it's selected.</td></tr>
+<tr><td><a name="param-yes.active.offset"></a><b>yes.active.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the YES choice is drawn while it's selected, as x, y from pos.</td></tr>
+<tr><td><a name="param-yes.active.displaytime"></a><b>yes.active.displaytime</b></td><td>integer <i>(1.0 and later)</i></td><td>How many ticks the selected YES stays on screen.</td></tr>
+<tr><td><a name="param-yes.active.facing"></a><b>yes.active.facing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the selected YES left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-yes.active.vfacing"></a><b>yes.active.vfacing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the selected YES upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-yes.active.layerno"></a><b>yes.active.layerno</b></td><td>integer <i>(1.0 and later)</i></td><td>The layer the selected YES is drawn on.</td></tr>
+<tr><td><a name="param-yes.active.scale"></a><b>yes.active.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the selected YES, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-no.anim"></a><b>no.anim</b></td><td>integer <i>(1.0 and later)</i></td><td>An animation for the unselected NO, by its action number.</td></tr>
+<tr><td><a name="param-no.spr"></a><b>no.spr</b></td><td>sprite: group, number <i>(1.0 and later)</i></td><td>A sprite for the unselected NO, as group, number.</td></tr>
+<tr><td><a name="param-no.font"></a><b>no.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the NO choice while it isn't selected, as font number, color bank, alignment. Stock screenpacks end it with 128,128,128 to make it darker.</td></tr>
+<tr><td><a name="param-no.text"></a><b>no.text</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>What the NO choice says while it isn't selected.</td></tr>
+<tr><td><a name="param-no.offset"></a><b>no.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the NO choice is drawn while it isn't selected, as x, y from pos. It's usually the same as no.active.offset.</td></tr>
+<tr><td><a name="param-no.displaytime"></a><b>no.displaytime</b></td><td>integer <i>(1.0 and later)</i></td><td>How many ticks the unselected NO stays on screen.</td></tr>
+<tr><td><a name="param-no.facing"></a><b>no.facing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the unselected NO left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-no.vfacing"></a><b>no.vfacing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the unselected NO upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-no.layerno"></a><b>no.layerno</b></td><td>integer <i>(1.0 and later)</i></td><td>The layer the unselected NO is drawn on.</td></tr>
+<tr><td><a name="param-no.scale"></a><b>no.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the unselected NO, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-no.active.anim"></a><b>no.active.anim</b></td><td>integer <i>(1.0 and later)</i></td><td>An animation for the selected NO, by its action number.</td></tr>
+<tr><td><a name="param-no.active.spr"></a><b>no.active.spr</b></td><td>sprite: group, number <i>(1.0 and later)</i></td><td>A sprite for the selected NO, as group, number.</td></tr>
+<tr><td><a name="param-no.active.font"></a><b>no.active.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the NO choice while it's selected, as font number, color bank, alignment. Stock screenpacks use another color bank here, so the selected choice stands out.</td></tr>
+<tr><td><a name="param-no.active.text"></a><b>no.active.text</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>What the NO choice says while it's selected.</td></tr>
+<tr><td><a name="param-no.active.offset"></a><b>no.active.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the NO choice is drawn while it's selected, as x, y from pos.</td></tr>
+<tr><td><a name="param-no.active.displaytime"></a><b>no.active.displaytime</b></td><td>integer <i>(1.0 and later)</i></td><td>How many ticks the selected NO stays on screen.</td></tr>
+<tr><td><a name="param-no.active.facing"></a><b>no.active.facing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the selected NO left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-no.active.vfacing"></a><b>no.active.vfacing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the selected NO upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-no.active.layerno"></a><b>no.active.layerno</b></td><td>integer <i>(1.0 and later)</i></td><td>The layer the selected NO is drawn on.</td></tr>
+<tr><td><a name="param-no.active.scale"></a><b>no.active.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the selected NO, as x, y. Default 1,1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Continue Screen]
+enabled = 1
+pos = 160,100
+continue.text = "CONTINUE?"
+continue.font = 1,0,0
+continue.offset = 0,0
+yes.text = "YES"
+yes.font = 1,0,0, 128,128,128
+yes.offset = -40,40
+yes.active.text = "YES"
+yes.active.font = 1,3,0
+yes.active.offset = -40,40
+no.text = "NO"
+no.font = 1,0,0, 128,128,128
+no.offset = 40,40
+no.active.text = "NO"
+no.active.font = 1,3,0
+no.active.offset = 40,40</pre>

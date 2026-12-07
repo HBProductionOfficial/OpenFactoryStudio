@@ -17,9 +17,15 @@ const AirAnimation* animationAt(const AirDocument& doc, int animation)
     return animation >= 0 && animation < doc.count() ? &doc.animations().at(animation) : nullptr;
 }
 
-const AirFrame* frameAt(const AirDocument& doc, int animation, int frame)
+const AirAnimation* editableAnimation(const AirDocument& doc, int animation)
 {
     const AirAnimation* anim = animationAt(doc, animation);
+    return anim && !anim->isCopy() ? anim : nullptr;
+}
+
+const AirFrame* frameAt(const AirDocument& doc, int animation, int frame)
+{
+    const AirAnimation* anim = editableAnimation(doc, animation);
     return anim && frame >= 0 && frame < anim->frames.size() ? &anim->frames.at(frame) : nullptr;
 }
 
@@ -131,6 +137,19 @@ QStringList lines(const QTextDocument* document)
     return document->toPlainText().split(QLatin1Char('\n'));
 }
 
+QStringList comparable(const QStringList& lines)
+{
+    QStringList out;
+    out.reserve(lines.size());
+    for (const QString& line : lines) {
+        QString text = line.section(QLatin1Char(';'), 0, 0);
+        while (!text.isEmpty() && (text.back().isSpace() || text.back() == QLatin1Char(',')))
+            text.chop(1);
+        out << text;
+    }
+    return out;
+}
+
 bool apply(QTextDocument* document, const QStringList& after)
 {
     const QStringList before = lines(document);
@@ -222,7 +241,7 @@ void setFrame(QStringList& lines, int animation, int frame, const AirFrame& valu
 void setLoopStart(QStringList& lines, int animation, int frame, bool on)
 {
     AirDocument doc = AirDocument::parse(lines);
-    const AirAnimation* anim = animationAt(doc, animation);
+    const AirAnimation* anim = editableAnimation(doc, animation);
     if (!anim || frame < 0 || frame >= anim->frames.size())
         return;
     if (!on) {
@@ -270,7 +289,7 @@ void setInterpolation(QStringList& lines, int animation, int frame, int flag, bo
 void applyToNext(QStringList& lines, int animation, int frame, Field field)
 {
     const AirDocument doc = AirDocument::parse(lines);
-    const AirAnimation* anim = animationAt(doc, animation);
+    const AirAnimation* anim = editableAnimation(doc, animation);
     if (!anim || frame < 0 || frame >= anim->frames.size())
         return;
     const AirFrame& source = anim->frames.at(frame);
@@ -446,7 +465,7 @@ AirFrame blankFrame(int time)
 int insertFrames(QStringList& lines, int animation, int after, const QList<AirFrame>& frames)
 {
     const AirDocument doc = AirDocument::parse(lines);
-    const AirAnimation* anim = animationAt(doc, animation);
+    const AirAnimation* anim = editableAnimation(doc, animation);
     if (!anim || frames.isEmpty())
         return -1;
     after = std::clamp(after, -1, int(anim->frames.size()) - 1);
@@ -556,7 +575,7 @@ void deleteFrameBoxes(QStringList& lines, int animation, int frame)
 void deleteAnimationBoxes(QStringList& lines, int animation)
 {
     const AirDocument doc = AirDocument::parse(lines);
-    const AirAnimation* anim = animationAt(doc, animation);
+    const AirAnimation* anim = editableAnimation(doc, animation);
     if (!anim)
         return;
     QList<int> numbers;
@@ -591,7 +610,7 @@ void switchBoxDefault(QStringList& lines, int animation, int frame, BoxRef ref)
 void copyPreviousBoxes(QStringList& lines, int animation, int frame)
 {
     AirDocument doc = AirDocument::parse(lines);
-    const AirAnimation* anim = animationAt(doc, animation);
+    const AirAnimation* anim = editableAnimation(doc, animation);
     if (!anim || frame <= 0 || frame >= anim->frames.size())
         return;
     const AirFrame& previous = anim->frames.at(frame - 1);
@@ -652,7 +671,7 @@ void align(QStringList& lines, const QList<int>& animations, AlignOperation oper
 {
     const AirDocument doc = AirDocument::parse(lines);
     for (int a : animations) {
-        const AirAnimation* anim = animationAt(doc, a);
+        const AirAnimation* anim = editableAnimation(doc, a);
         if (!anim)
             continue;
         for (const AirFrame& frame : anim->frames) {
@@ -700,32 +719,38 @@ void align(QStringList& lines, const QList<int>& animations, AlignOperation oper
     }
 }
 
-int optimize(QStringList& lines)
+QList<OptimizeChange> optimizeChanges(const QStringList& lines)
 {
-    const qsizetype before = lines.size();
-    // 1. Commented-out animations: the header, the name above it and their commented lines.
-    static const QRegularExpression commented(QStringLiteral("^\\s*;+\\s*\\[\\s*begin\\s+action\\s+-?\\d+\\s*\\]"),
+    // 1. Commented-out animations, from the last, so each stops where the one after it starts.
+    static const QRegularExpression commented(QStringLiteral("^\\s*;+\\s*\\[\\s*begin\\s+action\\s+(-?\\d+)\\s*\\]"),
                                               QRegularExpression::CaseInsensitiveOption);
+    QList<OptimizeChange> changes;
+    int limit = int(lines.size());
     for (int i = int(lines.size()) - 1; i >= 0; --i) {
-        if (!commented.match(lines.at(i)).hasMatch())
+        const QRegularExpressionMatch m = commented.match(lines.at(i));
+        if (!m.hasMatch())
             continue;
         int first = i;
         if (i > 0 && lines.at(i - 1).trimmed().startsWith(QLatin1Char(';')) && !isCommentedCode(lines.at(i - 1)) &&
             !commented.match(lines.at(i - 1)).hasMatch())
             first = i - 1;
         int last = i;
-        while (last + 1 < lines.size() && isCommentedCode(lines.at(last + 1)))
+        while (last + 1 < limit && isCommentedCode(lines.at(last + 1)))
             ++last;
-        lines.erase(lines.begin() + first, lines.begin() + last + 1);
-        if (first > 0 && first < lines.size() && lines.at(first - 1).trimmed().isEmpty() &&
-            lines.at(first).trimmed().isEmpty())
-            lines.removeAt(first);
+        OptimizeChange change;
+        change.kind = OptimizeChange::Kind::CommentedAnimation;
+        change.animation = m.captured(1).toInt();
+        for (int line = first; line <= last; ++line)
+            change.removed << line;
+        if (first > 0 && last + 1 < lines.size() && lines.at(first - 1).trimmed().isEmpty() &&
+            lines.at(last + 1).trimmed().isEmpty())
+            change.removed << last + 1;
+        changes.prepend(change);
+        limit = first;
         i = first;
     }
     // 2. Runs of identical regular blocks of one type -> one default block, where safe.
     const AirDocument doc = AirDocument::parse(lines);
-    std::map<int, QString> headers;
-    QList<int> removed;
     for (const AirAnimation& anim : doc.animations()) {
         const int count = int(anim.frames.size());
         for (int type : {1, 2}) {
@@ -773,22 +798,49 @@ int optimize(QStringList& lines)
                     ++g;
                 }
                 if (g > f && safeAfter(g)) {
-                    headers[first->line] = blockHeaderText(type, true, int(first->boxes.size()));
+                    OptimizeChange change;
+                    change.kind = OptimizeChange::Kind::DefaultBoxes;
+                    change.animation = anim.number;
+                    change.boxType = type;
+                    change.firstFrame = f;
+                    change.lastFrame = g;
+                    change.replaced.append({first->line, blockHeaderText(type, true, int(first->boxes.size()))});
                     for (int k = f + 1; k <= g; ++k) {
                         const AirBoxBlock* block = single(k);
-                        removed << block->line;
+                        change.removed << block->line;
                         for (const AirBox& box : block->boxes)
-                            removed << box.line;
+                            change.removed << box.line;
                     }
+                    changes << change;
                 }
                 f = g + 1;
             }
         }
     }
-    for (const auto& [line, text] : headers)
-        lines[line] = text;
+    return changes;
+}
+
+int applyOptimize(QStringList& lines, const QList<OptimizeChange>& changes)
+{
+    const qsizetype before = lines.size();
+    QList<int> removed;
+    for (const OptimizeChange& change : changes) {
+        for (const auto& [line, text] : change.replaced) {
+            if (line >= 0 && line < lines.size())
+                lines[line] = text;
+        }
+        for (int line : change.removed) {
+            if (line >= 0 && line < lines.size())
+                removed << line;
+        }
+    }
     removeLines(lines, removed);
     return int(before - lines.size());
+}
+
+int optimize(QStringList& lines)
+{
+    return applyOptimize(lines, optimizeChanges(lines));
 }
 
 } // namespace OFS::AirEdits

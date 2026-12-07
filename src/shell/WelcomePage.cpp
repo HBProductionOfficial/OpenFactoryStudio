@@ -119,6 +119,8 @@ WelcomePage::WelcomePage(History& history, QWidget* parent)
     , m_remove(new QToolButton(this))
 {
     setObjectName(QStringLiteral("welcomePage"));
+    // A style can give the page a background, like the sky of the Aero style.
+    setAttribute(Qt::WA_StyledBackground, true);
 
     // Left column: introduction and project links.
     auto* left = new QWidget(this);

@@ -13,6 +13,7 @@
 namespace OFS {
 
 class SyntaxDatabase;
+class CodeBlockData;
 
 class OFS_CORE_EXPORT CodeHighlighter : public QSyntaxHighlighter
 {
@@ -40,6 +41,11 @@ private:
     };
     const SectionInfo& sectionInfo(const QString& header);
     bool isKnownParam(const SectionInfo& info, const QString& key) const;
+    void highlightZss(const QString& text);
+    void highlightLua(const QString& text);
+    void highlightGlsl(const QString& text);
+    void highlightMovelist(const QString& text);
+    CodeBlockData* blockData();
 
     enum Role
     {
@@ -64,6 +70,7 @@ private:
     QHash<QString, QString> m_sectionKeys;
     QSet<QString> m_triggers;
     QSet<QString> m_consts;
+    QSet<QString> m_controllers;
 };
 
 } // namespace OFS

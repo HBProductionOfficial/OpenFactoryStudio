@@ -5,6 +5,7 @@
 #include "core/settings/Config.h"
 #include "core/settings/SettingsFiles.h"
 #include "core/widgets/RenderSurface.h"
+#include "shell/AppIcon.h"
 #include "shell/BusyWindow.h"
 #include "shell/MainWindow.h"
 #include "shell/dialogs/FirstRunDialog.h"
@@ -29,6 +30,8 @@ int main(int argc, char* argv[])
     }
 
     QApplication app(argc, argv);
+    // Every window, the first-run one included, and the macOS Dock.
+    QApplication::setWindowIcon(OFS::AppIcon::icon());
     OFS::installDialogHelpButtons(app);
     OFS::showPlainTextMessages(app);
 #if defined(Q_OS_WIN)

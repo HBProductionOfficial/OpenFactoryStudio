@@ -33,6 +33,7 @@
 #include "shell/BackgroundsEditor.h"
 #include "shell/BackgroundsPage.h"
 #include "shell/BottomDock.h"
+#include "shell/CodeNavigator.h"
 #include "shell/CodePage.h"
 #include "shell/ControllerTemplatesWidget.h"
 #include "shell/DocumentationPopup.h"
@@ -62,6 +63,7 @@
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeView>
+#include <QUndoStack>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -135,6 +137,8 @@ ProjectView::ProjectView(Project* project, AppContext& context, QWidget* parent,
     setObjectName(QStringLiteral("projectView"));
     m_project->setParent(this);
     connect(&m_context.theme(), &ThemeManager::iconSetChanged, this, &ProjectView::refreshPanelIcons);
+    // Before any code editor is made: they all report to it.
+    m_navigator = new CodeNavigator(this);
 
     // Left panel: the editor panels and the project explorer, switched by the bottom tabs.
     m_left->setObjectName(QStringLiteral("leftPanel"));
@@ -441,7 +445,9 @@ QWidget* ProjectView::createFilePage(const EditorInfo& info, const QString& file
         if (!templateDirs.isEmpty()) {
             // Put it in the page before it shows, because a widget shown on its own becomes a window.
             auto* templates = new ControllerTemplatesWidget(m_context.actions(), templateDirs);
-            connect(templates, &ControllerTemplatesWidget::insertRequested, page, &CodePage::insertText);
+            connect(templates, &ControllerTemplatesWidget::insertRequested, page, [this, page](const QString& text) {
+                page->insertText(engine()->codeTemplateText(text, page->editor()->fileType()));
+            });
             page->setSidePanel(templates);
             templates->setVisible(m_context.config().boolValue(QStringLiteral("show_sctrl_list"), true));
         }
@@ -457,12 +463,21 @@ QWidget* ProjectView::createFilePage(const EditorInfo& info, const QString& file
             followCursorInOutline(page);
             Q_EMIT currentFileChanged();
         });
+        auto lookup = [this](const DocTopic& topic) {
+            return engine()->documentation(*m_project, topic);
+        };
+        editor->setDocumentationLookup(lookup);
         connect(editor, &CodeEditor::documentationRequested, this,
-                [this, editor](const QString& kind, const QString& name, const QPoint&) {
-                    const QString pagePath = engine()->documentationPage(*m_project, kind, name);
-                    if (!pagePath.isEmpty())
-                        DocumentationPopup::showPage(pagePath, QCursor::pos(), editor);
+                [this, editor, lookup](const DocTopic& topic, const QPoint&) {
+                    const DocPage page = lookup(topic);
+                    if (!page.isValid())
+                        return;
+                    if (DocumentationPopup* popup =
+                            DocumentationPopup::showDoc(page, QCursor::pos(), editor, lookup, topic))
+                        popup->setIndex(engine()->documentationIndex(*m_project));
                 });
+        connect(editor, &CodeEditor::searchHelpRequested, this,
+                [this, editor](const QString& word) { searchHelp(word, editor); });
         if (animations && file) {
             auto* animationPage = new AnimationPage(file, page, m_project);
             animationPage->setProperty("filePath", filePath);
@@ -589,6 +604,7 @@ void ProjectView::configureCodeEditor(CodeEditor* editor, const QString& editorI
     options.highlightBlocks = config.boolValue(QStringLiteral("code_highlight_blocks"), false);
     options.breakpoints = true;
     editor->setOptions(options);
+    editor->setDocumentationTooltips(config.boolValue(QStringLiteral("code_doc_tooltips"), true));
     const IconSet& icons = m_context.theme().iconSet();
     editor->setBreakpointIcons(
         {{CodeEditor::BreakpointMark::Pending, icons.icon(QStringLiteral("breakpoint_pending"))},
@@ -596,16 +612,28 @@ void ProjectView::configureCodeEditor(CodeEditor* editor, const QString& editorI
          {CodeEditor::BreakpointMark::Disabled, icons.icon(QStringLiteral("breakpoint_disabled"))},
          {CodeEditor::BreakpointMark::Ignored, icons.icon(QStringLiteral("breakpoint_ignored"))}},
         icons.icon(QStringLiteral("debug_curr_line")));
-    const QString fileType = engine()->syntaxFileTypeForText(*m_project, editorId, editor->toPlainText());
+    QString path;
+    for (QObject* parent = editor->parent(); parent && path.isEmpty(); parent = parent->parent()) {
+        if (qobject_cast<CodePage*>(parent))
+            path = parent->property("filePath").toString();
+    }
+    const QString fileType = codeFileType(editorId, path, editor->toPlainText());
     editor->setSyntax(engine()->syntax(), fileType);
+    editor->setCommentPrefix(fileType == QLatin1String("zss")    ? QStringLiteral("#")
+                             : fileType == QLatin1String("lua")  ? QStringLiteral("--")
+                             : fileType == QLatin1String("glsl") ? QStringLiteral("//")
+                                                                 : QStringLiteral(";"));
     editor->setColorSet(m_context.theme().colorSet());
     if (!editor->property("followsColorSet").toBool()) {
         editor->setProperty("followsColorSet", true);
         connect(&m_context.theme(), &ThemeManager::colorSetChanged, editor,
                 [this, editor] { editor->setColorSet(m_context.theme().colorSet()); });
     }
-    editor->setCompletionProvider(
-        std::make_unique<SyntaxCompletionProvider>(engine()->syntax(), fileType, engine()->completion()));
+    editor->setCompletionProvider(std::make_unique<SyntaxCompletionProvider>(
+        engine()->syntax(), fileType, engine()->completion(), m_project->syntaxVersion()));
+    editor->setColorSwatches(config.boolValue(QStringLiteral("code_color_swatches"), true));
+    editor->setShortcutLookup([this](const QString& id) { return m_context.actions().keys(id); });
+    m_navigator->attach(editor, fileType);
 }
 
 void ProjectView::refreshSnippets()
@@ -788,10 +816,22 @@ void ProjectView::setCodeToolBarsVisible(bool visible)
         page->setToolBarVisible(visible);
 }
 
-ProjectView::Analysis ProjectView::computeAnalysis(const QString& editorId, const QString& text) const
+QString ProjectView::codeFileType(const QString& editorId, const QString& path, const QString& text) const
+{
+    // Ikemen GO goes by the extension, so a .zss file is ZSS whatever its text looks like so far.
+    const QString fileType = engine()->syntaxFileTypeForText(*m_project, editorId, text);
+    if (fileType == QLatin1String("state") && path.endsWith(QLatin1String(".zss"), Qt::CaseInsensitive))
+        return QStringLiteral("zss");
+    return fileType;
+}
+
+ProjectView::Analysis ProjectView::computeAnalysis(const QString& editorId, const QString& text,
+                                                   const CodeTargets& targets) const
 {
     Analysis analysis;
+    analysis.fileType = engine()->syntaxFileTypeForText(*m_project, editorId, text);
     analysis.issues = engine()->validate(*m_project, editorId, text);
+    analysis.issues += engine()->checkReferences(text, analysis.fileType, targets);
     analysis.outline = engine()->outline(*m_project, editorId, text);
     analysis.variables = engine()->variableUsage(*m_project, editorId, text);
     return analysis;
@@ -800,6 +840,10 @@ ProjectView::Analysis ProjectView::computeAnalysis(const QString& editorId, cons
 void ProjectView::applyAnalysis(CodePage* page, Analysis analysis)
 {
     const QString path = page->property("filePath").toString();
+    const QString editorId = page->property("editorId").toString();
+    if (editorId == EditorId::States && !analysis.fileType.isEmpty() &&
+        page->editor()->fileType() != codeFileType(editorId, path, page->editor()->toPlainText()))
+        configureCodeEditor(page->editor(), editorId);
     for (Issue& issue : analysis.issues)
         issue.file = path;
     page->setIssues(analysis.issues, m_context.theme().iconSet());
@@ -843,7 +887,37 @@ void ProjectView::analyze(CodePage* page)
             analyze(page);
     });
     // The analysis runs in a worker thread so large files do not freeze the editor.
-    watcher->setFuture(QtConcurrent::run([this, editorId, text] { return computeAnalysis(editorId, text); }));
+    const CodeTargets targets = codeTargets();
+    watcher->setFuture(
+        QtConcurrent::run([this, editorId, text, targets] { return computeAnalysis(editorId, text, targets); }));
+}
+
+const CodeTargets& ProjectView::codeTargets()
+{
+    // Any edit changes a document's revision or length. Sprites and sounds count by number, as the targets do.
+    quint64 stamp = 0;
+    auto mix = [&stamp](quint64 value) {
+        stamp = stamp * 1000003u + value;
+    };
+    for (ProjectFile* file : m_project->files()) {
+        if (auto* code = qobject_cast<CodeFile*>(file)) {
+            mix(quint64(code->document()->revision()));
+            mix(quint64(code->document()->characterCount()));
+        } else if (auto* sprites = qobject_cast<SpriteFile*>(file)) {
+            for (const SpriteEntry& sprite : sprites->document().sprites())
+                mix(quint64(CodeTargets::pair(sprite.group(), sprite.number())));
+        } else if (auto* sounds = qobject_cast<SoundFile*>(file)) {
+            for (const SoundEntry& sound : sounds->document().sounds())
+                mix(quint64(CodeTargets::pair(sound.group, sound.number)));
+        }
+        mix(1);
+    }
+    if (!m_targetsKnown || stamp != m_targetsStamp) {
+        m_targets = engine()->codeTargets(*m_project);
+        m_targetsStamp = stamp;
+        m_targetsKnown = true;
+    }
+    return m_targets;
 }
 
 void ProjectView::followCursorInOutline(CodePage* page)
@@ -1007,8 +1081,8 @@ void ProjectView::validateAll()
     for (CodePage* page : codePages()) {
         auto* file = qobject_cast<CodeFile*>(m_project->file(page->property("filePath").toString()));
         if (file)
-            applyAnalysis(page,
-                          computeAnalysis(page->property("editorId").toString(), file->document()->toPlainText()));
+            applyAnalysis(page, computeAnalysis(page->property("editorId").toString(), file->document()->toPlainText(),
+                                                codeTargets()));
     }
 }
 
@@ -1097,6 +1171,22 @@ void ProjectView::createCommandsOrganizer()
     });
 }
 
+void ProjectView::searchHelp(const QString& word, CodeEditor* editor)
+{
+    auto lookup = [this](const DocTopic& topic) {
+        return engine()->documentation(*m_project, topic);
+    };
+    const QPoint at = editor ? editor->viewport()->mapToGlobal(editor->cursorRect().bottomLeft())
+                             : mapToGlobal(QPoint(width() / 2 - 320, height() / 4));
+    DocumentationPopup::showSearch(word, at, editor ? static_cast<QWidget*>(editor) : this, lookup,
+                                   engine()->documentationIndex(*m_project));
+}
+
+BottomDock* ProjectView::bottomDock() const
+{
+    return m_dock;
+}
+
 bool ProjectView::showFileLine(const QString& filePath, int line)
 {
     for (auto it = m_fileTabs.cbegin(); it != m_fileTabs.cend(); ++it) {
@@ -1147,8 +1237,9 @@ ProjectFile* ProjectView::newFile(const QString& editorId)
     } else if (sprites) {
         // The SFF version the project's engine version reads.
         const QString version = m_project->versionId();
+        const bool v11 = version == QLatin1String("1.1") || version == QLatin1String("ikemen");
         file = m_project->newSpriteFile(path, editorId,
-                                        version == QLatin1String("1.1")   ? Formats::SffVersion::V201
+                                        v11                               ? Formats::SffVersion::V201
                                         : version == QLatin1String("1.0") ? Formats::SffVersion::V2
                                                                           : Formats::SffVersion::V1);
     } else {

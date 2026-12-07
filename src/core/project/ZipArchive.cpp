@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QLocale>
 #include <QSaveFile>
+#include <QThread>
 
 #include <miniz.h>
 
@@ -18,6 +19,8 @@
 namespace OFS::Zip {
 
 namespace {
+
+constexpr int kCommitAttempts = 12;
 
 struct ZipTexts
 {
@@ -168,26 +171,37 @@ bool extract(const QString& archive, const QString& folder, QString* error)
             continue;
         }
         QDir().mkpath(QFileInfo(target).absolutePath());
-        QSaveFile out(target);
-        if (!out.open(QIODevice::WriteOnly)) {
-            fail(error, out.errorString());
+        // On Windows the replace fails while an antivirus or indexer has the file open, so it is tried again.
+        QString reason;
+        bool written = false;
+        for (int attempt = 0; attempt < kCommitAttempts && !written; ++attempt) {
+            if (attempt > 0)
+                QThread::msleep(std::min(20 * attempt, 80));
+            QSaveFile out(target);
+            if (!out.open(QIODevice::WriteOnly)) {
+                fail(error, out.errorString());
+                return false;
+            }
+            Sink sink{&out, left};
+            const bool unpacked = mz_zip_reader_extract_to_callback(&reader.zip, i, writeChunk, &sink, 0);
+            if (sink.tooBig) {
+                fail(error, tooBig(archive, limit));
+                return false;
+            }
+            if (!unpacked) {
+                fail(error, ZipTexts::tr("Cannot extract %1.").arg(name));
+                return false;
+            }
+            written = out.commit();
+            if (written)
+                left = sink.left;
+            else
+                reason = out.errorString();
+        }
+        if (!written) {
+            fail(error, reason);
             return false;
         }
-        Sink sink{&out, left};
-        const bool unpacked = mz_zip_reader_extract_to_callback(&reader.zip, i, writeChunk, &sink, 0);
-        if (sink.tooBig) {
-            fail(error, tooBig(archive, limit));
-            return false;
-        }
-        if (!unpacked) {
-            fail(error, ZipTexts::tr("Cannot extract %1.").arg(name));
-            return false;
-        }
-        if (!out.commit()) {
-            fail(error, out.errorString());
-            return false;
-        }
-        left = sink.left;
     }
     return true;
 }

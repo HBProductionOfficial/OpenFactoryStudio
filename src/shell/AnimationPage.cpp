@@ -63,8 +63,9 @@ AnimationPage::AnimationPage(CodeFile* file, CodePage* code, Project* project, Q
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(m_stack);
     m_view->setZoomIndex(4); // 3x
+    // The ticks come from the clock, so a timer that fires late doesn't slow the animation down.
     m_timer->setTimerType(Qt::PreciseTimer);
-    m_timer->setInterval(TickIntervalMs);
+    m_timer->setInterval(TickIntervalMs / 2);
     connect(m_timer, &QTimer::timeout, this, &AnimationPage::advance);
 
     connect(m_file->document(), &QTextDocument::contentsChanged, this, &AnimationPage::reparse);
@@ -234,6 +235,7 @@ void AnimationPage::setCurrent(int index)
     index = std::clamp(index, 0, m_doc.count() - 1);
     if (index == m_current && m_frame >= 0)
         return;
+    stop();
     m_current = index;
     const AirAnimation& a = m_doc.animations().at(index);
     m_frame = a.frames.isEmpty() ? -1 : std::clamp(m_frames.value(a.number, 0), 0, int(a.frames.size()) - 1);
@@ -257,6 +259,11 @@ void AnimationPage::setCurrentFrame(int index)
     m_tick = 0;
     refresh();
     Q_EMIT currentChanged();
+}
+
+bool AnimationPage::isIkemen() const
+{
+    return m_project && m_project->versionId() == QLatin1String("ikemen");
 }
 
 bool AnimationPage::edit(const std::function<void(QStringList&)>& change)
@@ -364,6 +371,8 @@ void AnimationPage::play()
     m_selected = {};
     m_frame = 0;
     m_tick = 0;
+    m_ticksRun = 0;
+    m_clock.start();
     m_timer->start();
     refresh();
     Q_EMIT playingChanged(true);
@@ -389,16 +398,23 @@ void AnimationPage::advance()
         stop();
         return;
     }
-    const AirFrame& f = a->frames.at(std::clamp(m_frame, 0, int(a->frames.size()) - 1));
-    if (f.time < 0)
-        return; // held forever
-    ++m_tick;
-    if (m_tick >= f.time) {
-        m_tick = 0;
-        m_frame = m_frame + 1 < a->frames.size() ? m_frame + 1 : a->loopStartFrame();
-        Q_EMIT currentChanged();
+    const qint64 due = m_clock.elapsed() * TicksPerSecond / 1000;
+    const qint64 steps = std::min<qint64>(due - m_ticksRun, TicksPerSecond);
+    m_ticksRun = due;
+    bool ticked = false;
+    for (qint64 i = 0; i < steps; ++i) {
+        const AirFrame& f = a->frames.at(std::clamp(m_frame, 0, int(a->frames.size()) - 1));
+        if (f.time < 0)
+            break; // held forever
+        ticked = true;
+        if (++m_tick >= f.time) {
+            m_tick = 0;
+            m_frame = m_frame + 1 < a->frames.size() ? m_frame + 1 : a->loopStartFrame();
+            Q_EMIT currentChanged();
+        }
     }
-    refresh();
+    if (ticked)
+        refresh();
 }
 
 AnimationPage::Placement AnimationPage::placement() const

@@ -10,6 +10,7 @@ page.subTitle = FF.translate("Choose the type of the new blank project")
 
 local choices = {
     { FF.translate("Character"), MUGEN.ProjectType.Character },
+    { FF.translate("Ikemen GO character"), MUGEN.ProjectType.Character, "ikemen" },
     { FF.translate("Stage"), MUGEN.ProjectType.Stage },
     { FF.translate("Font"), MUGEN.ProjectType.Font },
     { FF.translate("Storyboard"), MUGEN.ProjectType.Storyboard },
@@ -31,7 +32,7 @@ end
 
 for i, button in ipairs(buttons) do
     if button.checked then
-        return FF.emptyProject("mugen", choices[i][2])
+        return FF.emptyProject("mugen", choices[i][2], choices[i][3])
     end
 end
 return nil

@@ -1,0 +1,65 @@
+<h2>[VS Screen]</h2>
+<p>The [VS Screen] section of system.def sets up the versus screen, shown before each fight with the portraits and names of both sides. The background is made in [VersusBGdef] and the [VersusBG] sections after it.</p>
+<p>Keys starting with p1 are for the left side and keys starting with p2 for the right side, written pN when it can be either one. Each element is drawn with one of anim, spr or font, and its other keys set where and how it shows. Font numbers count the fonts in the [Files] section of system.def. A font value is font number, color bank and alignment (1 left, 0 center, -1 right), and in 1.0 and later it can end with a red, green, blue color adjustment, where 256,256,256 leaves the colors as they are.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-time"></a><b>time</b></td><td>integer</td><td>How long the versus screen stays up, in ticks. 60 ticks make a second.</td></tr>
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the screen takes to fade in.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the screen takes to fade out at the end.</td></tr>
+<tr><td><a name="param-match.anim"></a><b>match.anim</b></td><td>integer <i>(1.0 and later)</i></td><td>An animation for the match element, by its action number in system.def. The match element tells which fight of an arcade run is next.</td></tr>
+<tr><td><a name="param-match.spr"></a><b>match.spr</b></td><td>sprite: group, number <i>(1.0 and later)</i></td><td>A sprite for the match element, as group, number in the screenpack's sprite file.</td></tr>
+<tr><td><a name="param-match.font"></a><b>match.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the match text, as font number, color bank, alignment.</td></tr>
+<tr><td><a name="param-match.text"></a><b>match.text</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>The match text, shown in arcade modes. %i is replaced by the match number, as in "Match %i".</td></tr>
+<tr><td><a name="param-match.offset"></a><b>match.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the match element is drawn, as x, y on the screen.</td></tr>
+<tr><td><a name="param-match.displaytime"></a><b>match.displaytime</b></td><td>integer <i>(1.0 and later)</i></td><td>How many ticks the match element stays on screen.</td></tr>
+<tr><td><a name="param-match.facing"></a><b>match.facing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the match element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-match.vfacing"></a><b>match.vfacing</b></td><td>1 or -1 <i>(1.0 and later)</i></td><td>-1 flips the match element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-match.layerno"></a><b>match.layerno</b></td><td>integer <i>(1.0 and later)</i></td><td>The layer the match element is drawn on.</td></tr>
+<tr><td><a name="param-match.scale"></a><b>match.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the match element, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.anim"></a><b>p1.anim, p2.anim</b></td><td>integer</td><td>An animation number for the portrait element. Stock screenpacks leave it out and show the portrait with pN.spr.</td></tr>
+<tr><td><a name="param-pn.spr"></a><b>p1.spr, p2.spr</b></td><td>sprite: group, number</td><td>Which of the character's own sprites is used as the big portrait, as group, number. Stock screenpacks use 9000,1, the big portrait sprite characters are expected to have.</td></tr>
+<tr><td><a name="param-pn.font"></a><b>p1.font, p2.font</b></td><td>font: number, bank, alignment</td><td>A font for the portrait element. Stock screenpacks leave it out, since the portrait is a sprite.</td></tr>
+<tr><td><a name="param-pn.text"></a><b>p1.text, p2.text</b></td><td>text</td><td>Text for the portrait element. Stock screenpacks leave it out.</td></tr>
+<tr><td><a name="param-pn.offset"></a><b>p1.offset, p2.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the big portrait is drawn, as x, y on the screen. It took the place of pN.pos in 1.0.</td></tr>
+<tr><td><a name="param-pn.displaytime"></a><b>p1.displaytime, p2.displaytime</b></td><td>integer</td><td>How many ticks the portrait stays on screen.</td></tr>
+<tr><td><a name="param-pn.facing"></a><b>p1.facing, p2.facing</b></td><td>1 or -1</td><td>Which way the portrait faces: 1 leaves the sprite as it is and -1 flips it left to right. Stock screenpacks give p2 a facing of -1, so the two portraits face each other.</td></tr>
+<tr><td><a name="param-pn.vfacing"></a><b>p1.vfacing, p2.vfacing</b></td><td>1 or -1</td><td>-1 flips the portrait upside down, and 1 leaves it as it is.</td></tr>
+<tr><td><a name="param-pn.layerno"></a><b>p1.layerno, p2.layerno</b></td><td>integer</td><td>The layer the portrait is drawn on.</td></tr>
+<tr><td><a name="param-pn.scale"></a><b>p1.scale, p2.scale</b></td><td>2 numbers</td><td>Scales the portrait, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.window"></a><b>p1.window, p2.window</b></td><td>4 integers <i>(1.0 and later)</i></td><td>Only the part of the portrait inside this box is drawn, as x1, y1, x2, y2 on the screen. It keeps a big portrait inside its frame.</td></tr>
+<tr><td><a name="param-pn.pos"></a><b>p1.pos, p2.pos</b></td><td>2 numbers <i>(deprecated since 1.0)</i></td><td>The old name of pN.offset, from before 1.0. 1.0 and later still read it.</td></tr>
+<tr><td><a name="param-pn.name.anim"></a><b>p1.name.anim, p2.name.anim</b></td><td>integer</td><td>An animation number for the name element. Stock screenpacks draw the names with pN.name.font.</td></tr>
+<tr><td><a name="param-pn.name.spr"></a><b>p1.name.spr, p2.name.spr</b></td><td>sprite: group, number</td><td>A sprite for the name element, as group, number. Stock screenpacks draw the names with pN.name.font.</td></tr>
+<tr><td><a name="param-pn.name.font"></a><b>p1.name.font, p2.name.font</b></td><td>font: number, bank, alignment</td><td>The font for the character names, as font number, color bank, alignment. A font number of -1 hides the names.</td></tr>
+<tr><td><a name="param-pn.name.text"></a><b>p1.name.text, p2.name.text</b></td><td>text</td><td>Text for the name element. The names come from the characters, so stock screenpacks leave it out.</td></tr>
+<tr><td><a name="param-pn.name.offset"></a><b>p1.name.offset, p2.name.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the first name is drawn, as x, y on the screen. When a side is a team, each partner's name is moved on from there by pN.name.spacing.</td></tr>
+<tr><td><a name="param-pn.name.displaytime"></a><b>p1.name.displaytime, p2.name.displaytime</b></td><td>integer</td><td>How many ticks the names stay on screen.</td></tr>
+<tr><td><a name="param-pn.name.facing"></a><b>p1.name.facing, p2.name.facing</b></td><td>1 or -1</td><td>-1 flips the name element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-pn.name.vfacing"></a><b>p1.name.vfacing, p2.name.vfacing</b></td><td>1 or -1</td><td>-1 flips the name element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-pn.name.layerno"></a><b>p1.name.layerno, p2.name.layerno</b></td><td>integer</td><td>The layer the names are drawn on.</td></tr>
+<tr><td><a name="param-pn.name.scale"></a><b>p1.name.scale, p2.name.scale</b></td><td>2 numbers</td><td>Scales the names, as x, y. Default 1,1. Old high resolution screenpacks often need a smaller scale here in 1.0, since their fonts come out too big.</td></tr>
+<tr><td><a name="param-pn.name.spacing"></a><b>p1.name.spacing, p2.name.spacing</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>How far apart the names on one side are when that side is a team, as x, y. With 0,20, each partner's name goes 20 below the one before.</td></tr>
+<tr><td><a name="param-pn.name.pos"></a><b>p1.name.pos, p2.name.pos</b></td><td>2 numbers <i>(deprecated since 1.0)</i></td><td>The old name of pN.name.offset, from before 1.0. 1.0 and later still read it.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[VS Screen]
+time = 180
+fadein.time = 20
+fadeout.time = 20
+match.text = "Match %i"
+match.offset = 160,14
+match.font = 3,0,0
+p1.spr = 9000,1
+p1.offset = 24,30
+p1.facing = 1
+p1.window = 24,30, 143,170
+p2.spr = 9000,1
+p2.offset = 296,30
+p2.facing = -1
+p2.window = 177,30, 296,170
+p1.name.offset = 84,186
+p1.name.font = 3,0,0
+p1.name.spacing = 0,12
+p2.name.offset = 236,186
+p2.name.font = 3,0,0
+p2.name.spacing = 0,12</pre>

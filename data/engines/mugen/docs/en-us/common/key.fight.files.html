@@ -1,0 +1,21 @@
+<h2>[Files]</h2>
+<p>The [Files] section of fight.def names the files the fight screen loads. Each one is looked for in the folder fight.def is in, then in the data folder, then in the M.U.G.E.N folder.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-sff"></a><b>sff</b></td><td>file name, <b>required</b></td><td>The sprite file for the fight screen, with the graphics for the bars, the win icons and the animations shown for Fight and K.O. The spr keys and the [Begin Action] frames in fight.def take their sprites from it, except the face pictures, which come from each character's own sprite file.</td></tr>
+<tr><td><a name="param-snd"></a><b>snd</b></td><td>file name, <b>required</b></td><td>The sound file for the fight screen, which holds the announcer's calls for the round number, Fight and K.O. The sounds in [Round] and the level sounds in [Powerbar] play from it.</td></tr>
+<tr><td><a name="param-fontn"></a><b>font1, font2, ...</b></td><td>file name</td><td>A font for the fight screen's text, picked by its number in the font keys of fight.def, so a font value of 2 uses font2. These numbers have nothing to do with the fonts in system.def. 1.0 and later take .def fonts as well as .fnt files, and they also look for fonts in the font folder, so a bare name like num1.fnt is enough. WinMUGEN's stock file writes the folder out, as font/num1.fnt. 1.0 reads up to 10 fonts here, and WinMUGEN crashes on a font number above 9.</td></tr>
+<tr><td><a name="param-fightfx.sff"></a><b>fightfx.sff</b></td><td>file name</td><td>The sprite file for the effects all characters share, such as hit sparks. It goes with fightfx.air. In 1.0 and later, [FightFx] sets how big these sprites are drawn.</td></tr>
+<tr><td><a name="param-fightfx.air"></a><b>fightfx.air</b></td><td>file name</td><td>The animations for the shared fight effects, such as hit sparks and the SuperPause charge effect. HitDef sparks and the SuperPause anim play from here unless their number starts with S, and an Explod plays from here when its anim starts with F.</td></tr>
+<tr><td><a name="param-common.snd"></a><b>common.snd</b></td><td>file name</td><td>Sounds every character can play, such as the hit and guard sounds. HitDef's hitsound and guardsound and SuperPause's sound play from here unless they start with S. PlaySnd plays from here when its group starts with F.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Files]
+sff = fight.sff
+snd = fight.snd
+font1 = jg.fnt
+font2 = num1.fnt
+font3 = name1.fnt
+fightfx.sff = fightfx.sff
+fightfx.air = fightfx.air
+common.snd = common.snd</pre>

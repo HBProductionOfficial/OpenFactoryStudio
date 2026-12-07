@@ -20,11 +20,18 @@ constexpr std::uint32_t P2 = 0x03100000;
 constexpr std::uint32_t Helper = 0x03200000;
 constexpr std::uint32_t OldHelper = 0x03300000;
 
-DebugAddressMap shippedMap()
+QList<DebugAddressMap> shippedMaps()
 {
-    const QList<DebugAddressMap> maps =
-        DebugAddressMap::load(QStringLiteral(OFS_SOURCE_DATA_DIR) + QStringLiteral("/engines/mugen/debug.xml"));
-    return maps.isEmpty() ? DebugAddressMap() : maps.front();
+    return DebugAddressMap::load(QStringLiteral(OFS_SOURCE_DATA_DIR) + QStringLiteral("/engines/mugen/debug.xml"));
+}
+
+DebugAddressMap shippedMap(const QString& version = QStringLiteral("winbeta"))
+{
+    for (const DebugAddressMap& map : shippedMaps()) {
+        if (map.version() == version)
+            return map;
+    }
+    return DebugAddressMap();
 }
 
 const char* const kStates = "[Data]\nlife = 1000\n"
@@ -94,7 +101,7 @@ QString valueOf(const QList<Debug::Variable>& list, const QString& path)
     return QString();
 }
 
-QByteArray programFile(const QStringList& libraries)
+QByteArray programFile(const QStringList& libraries, std::uint32_t linkTime = 0)
 {
     QByteArray file(0x400, '\0');
     file[0] = 'M';
@@ -110,7 +117,8 @@ QByteArray programFile(const QStringList& libraries)
     file.replace(pe, 4, QByteArray("PE\0\0", 4));
     put16(pe + 4, 0x14C); // i386
     put16(pe + 6, 1);     // one section
-    put16(pe + 20, 224);  // optional header size
+    put32(pe + 8, linkTime);
+    put16(pe + 20, 224); // optional header size
     const int optional = pe + 24;
     put16(optional, 0x10B);
     put32(optional + 92, 16);         // data directories
@@ -288,6 +296,154 @@ private Q_SLOTS:
         QVERIFY(Debug::importedLibraries(dir.filePath("missing.exe")).isEmpty());
     }
 
+    void addressMapConversions()
+    {
+        QString error;
+        const QList<DebugAddressMap> maps = DebugAddressMap::parse(R"(<debug>
+            <mugen version="1.0" imports="SDL.dll" stamp="1295346964">
+                <address name="player_pos_x" value="500" type="double" minus="screen_x" add="-160"
+                         divide="player_scale"/>
+                <address name="player_scale" value="164" type="float" via="0"/>
+                <address name="player_var" value="3740" count="60"/>
+            </mugen>
+        </debug>)",
+                                                                   &error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(maps.size(), 1);
+        const DebugAddressMap& map = maps.front();
+        QCOMPARE(map.stamp(), std::optional<std::uint32_t>(1295346964));
+        const DebugAddress* x = map.known("player_pos_x");
+        QCOMPARE(x->type, DebugAddress::Type::Double);
+        QCOMPARE(x->size(), 8);
+        QCOMPARE(x->minus, QStringLiteral("screen_x"));
+        QCOMPARE(x->add, -160.0);
+        QCOMPARE(x->divide, QStringLiteral("player_scale"));
+        QCOMPARE(map.known("player_scale")->via, std::optional<std::uint32_t>(0));
+        QVERIFY(!map.known("player_var")->via);
+        // The scale lies behind a pointer, outside the player's structure.
+        QCOMPARE(map.playerSize(), 3740 + 240);
+        QVERIFY(!shippedMap().stamp());
+
+        for (const char* bad : {"<debug><mugen stamp=\"x1\"/></debug>",
+                                "<debug><mugen><address name=\"a\" value=\"1\" via=\"-4\"/></mugen></debug>",
+                                "<debug><mugen><address name=\"a\" value=\"1\" add=\"two\"/></mugen></debug>",
+                                "<debug><mugen><address name=\"a\" value=\"1\" add=\"2\"/></mugen></debug>",
+                                "<debug><mugen><address name=\"player_x\" value=\"1\" type=\"float\" "
+                                "minus=\"player_y\"/><address name=\"player_y\" value=\"5\"/></mugen></debug>",
+                                "<debug><mugen><address name=\"player_x\" value=\"1\" type=\"float\" "
+                                "divide=\"player_x\"/></mugen></debug>",
+                                "<debug><mugen><address name=\"player_x\" value=\"1\" type=\"float\" "
+                                "divide=\"scale\"/><address name=\"scale\" value=\"5\"/></mugen></debug>",
+                                "<debug><mugen><address name=\"player_x\" value=\"1\" type=\"float\" "
+                                "divide=\"player_s\"/><address name=\"player_s\" value=\"5\" absolute=\"true\"/>"
+                                "</mugen></debug>"}) {
+            error.clear();
+            QVERIFY2(DebugAddressMap::parse(bad, &error).isEmpty(), bad);
+            QVERIFY2(!error.isEmpty(), bad);
+        }
+    }
+
+    void programLinkTime()
+    {
+        const QList<DebugAddressMap> maps = shippedMaps();
+        QCOMPARE(maps.size(), 3);
+        QCOMPARE(maps[0].version(), QStringLiteral("winbeta"));
+        QCOMPARE(maps[1].version(), QStringLiteral("1.0"));
+        QCOMPARE(maps[2].version(), QStringLiteral("1.1"));
+        QTemporaryDir dir;
+        auto program = [&dir](const QString& name, const QStringList& libraries, std::uint32_t linkTime) {
+            QFile file(dir.filePath(name));
+            if (file.open(QIODevice::WriteOnly))
+                file.write(programFile(libraries, linkTime));
+            return file.fileName();
+        };
+        // Elecbyte's M.U.G.E.N 1.0 and 1.1 beta 1.
+        const QString mugen10 = program("m10.exe", {"SDL.dll", "glew32.dll", "KERNEL32.dll"}, 1295346964);
+        const QString mugen11 = program("m11.exe", {"SDL.dll", "KERNEL32.dll"}, 1376234581);
+        const QString rebuilt = program("other.exe", {"SDL.dll", "glew32.dll", "KERNEL32.dll"}, 1295346965);
+        QCOMPARE(Debug::linkTime(mugen10), std::optional<std::uint32_t>(1295346964));
+        QVERIFY(!Debug::linkTime(dir.filePath("missing.exe")));
+        QCOMPARE(DebugAddressMap::forExecutable(maps, mugen10)->version(), QStringLiteral("1.0"));
+        QCOMPARE(DebugAddressMap::forExecutable(maps, mugen11)->version(), QStringLiteral("1.1"));
+        QVERIFY(!DebugAddressMap::forExecutable(maps, rebuilt));
+        const QString winmugen = program("winmugen.exe", {"alleg40.dll"}, 1019272385);
+        QCOMPARE(DebugAddressMap::forExecutable(maps, winmugen)->version(), QStringLiteral("winbeta"));
+
+        // Each map names the same fields, so the Debug panel has the same rows.
+        for (const DebugAddressMap& map : maps) {
+            for (const DebugAddress& a : maps[0].addresses())
+                QVERIFY2(map.find(a.name), qPrintable(map.version() + QLatin1Char(' ') + a.name));
+        }
+    }
+
+    void oneXPositions()
+    {
+        // 1.1 keeps positions and speeds as doubles in the game's pixels, with the character's scale
+        // in the player. Pos X counts from the camera.
+        FakeEngineMemory engine{shippedMap("1.1")};
+        engine.addPlayer(0, P1, 56, "OFSDbgOne");
+        engine.setDouble(P1, "player_pos_x", 3000.0);
+        engine.setDouble(P1, "player_pos_y", -125.0);
+        engine.setDouble(P1, "player_vel_x", 0.0625);
+        engine.setFloat(P1, "player_scale", 4.0f);
+        engine.setGlobal("screen_x", 500);
+        Debug::BreakpointList breakpoints;
+        ExternalDebugger debugger{engine.map()};
+        debugger.setMemory(&engine.image());
+        debugger.setBreakpoints(&breakpoints);
+        debugger.setProjectSlots({0});
+        debugger.look(true);
+        QList<Debug::Variable> vars = debugger.variables();
+        QCOMPARE(valueOf(vars, "56.pos x"), QStringLiteral("625"));
+        QCOMPARE(valueOf(vars, "56.pos y"), QStringLiteral("-31.25"));
+        QCOMPARE(valueOf(vars, "56.vel x"), QStringLiteral("0.015625"));
+        QCOMPARE(debugger.variable("56.pos x")->type, QStringLiteral("float"));
+        Debug::Breakpoint frame;
+        frame.type = Debug::BreakpointType::Frame;
+        frame.condition = QStringLiteral("pos x = 625 && pos y = -31.25 && vel x = 0.015625");
+        breakpoints.add(frame);
+        engine.frame({P1});
+        QVERIFY(debugger.look(true).hit);
+        QCOMPARE(engine.global("pause"), 1);
+
+        // Without a copy of the pause flag, a step waits for the game time to move.
+        bool inFrame = false;
+        const std::uint64_t timeAt = engine.globalAddress("game_time");
+        engine.image().onRead = [&](std::uint64_t address) {
+            if (address != timeAt || inFrame)
+                return;
+            inFrame = true;
+            if (engine.global("pause") == 0)
+                engine.frame({P1});
+            inFrame = false;
+        };
+        const int before = engine.global("game_time");
+        QVERIFY(debugger.stepFrame());
+        QCOMPARE(engine.global("game_time"), before + 1);
+        QCOMPARE(engine.global("pause"), 1);
+        engine.image().onRead = nullptr;
+
+        // 1.0 keeps floats, and the scale in the character's data the player points to.
+        FakeEngineMemory old{shippedMap("1.0")};
+        old.addPlayer(0, P1, 56, "OFSDbgOne");
+        old.setFloat(P1, "player_pos_x", 3000.0f);
+        old.setFloat(P1, "player_vel_y", 0.03125f);
+        old.setGlobal("screen_x", 500);
+        constexpr std::uint32_t Info = 0x04000000;
+        old.image().map(Info, QByteArray(256, '\0'));
+        old.image().setInt(P1 + *old.map().known("player_scale")->via, std::int32_t(Info));
+        old.image().setFloat(Info + *old.map().known("player_scale")->value, 4.0f);
+        ExternalDebugger oldDebugger{old.map()};
+        oldDebugger.setMemory(&old.image());
+        oldDebugger.look(true);
+        vars = oldDebugger.variables();
+        QCOMPARE(valueOf(vars, "56.pos x"), QStringLiteral("625"));
+        QCOMPARE(valueOf(vars, "56.vel y"), QStringLiteral("0.0078125"));
+        old.image().setInt(P1 + *old.map().known("player_scale")->via, 0);
+        oldDebugger.look(true);
+        QCOMPARE(valueOf(oldDebugger.variables(), "56.pos x"), QStringLiteral("N/A"));
+    }
+
     void commandLineSlots()
     {
         QCOMPARE(playerSlotsOf({"ofs_0", "kfm"}, "ofs_0"), QSet<int>{0});
@@ -297,6 +453,9 @@ private Q_SLOTS:
         QCOMPARE(playerSlotsOf({"-nosound", "ofs_1/ofs_1.def", "kfm"}, "ofs_1"), QSet<int>{0});
         QVERIFY(playerSlotsOf({"kfm", "kfm", "-s", "ofs_0"}, "ofs_0").isEmpty());
         QVERIFY(playerSlotsOf({"-r", "ofs_0"}, "ofs_0").isEmpty());
+        // Ikemen GO goes up to -p8.
+        QCOMPARE(playerSlotsOf({"-p1", "kfm", "-p2", "kfm", "-p7", "ofs_0", "-ofsdebug", "C:/t"}, "ofs_0"),
+                 QSet<int>{6});
     }
 
     void statedefLines()
@@ -343,7 +502,8 @@ private Q_SLOTS:
         QCOMPARE(valueOf(vars, "32.fvar(39)"), QStringLiteral("-2.25"));
         QCOMPARE(valueOf(vars, "32.sysvar(4)"), QStringLiteral("44"));
         QCOMPARE(valueOf(vars, "32.attack mul"), QStringLiteral("2"));
-        QCOMPARE(valueOf(vars, "32.pos x"), QStringLiteral("90"));
+        // WinMUGEN counts x from the left edge of the camera at 0, Pos X from the screen's center.
+        QCOMPARE(valueOf(vars, "32.pos x"), QStringLiteral("-122"));
         QCOMPARE(valueOf(vars, "32.statetype"), QStringLiteral("A"));
         QCOMPARE(valueOf(vars, "32.movetype"), QStringLiteral("A"));
         QCOMPARE(valueOf(vars, "32.physics"), QStringLiteral("S"));

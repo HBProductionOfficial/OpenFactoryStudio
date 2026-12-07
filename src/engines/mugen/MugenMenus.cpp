@@ -101,6 +101,7 @@ QList<MenuSpec> mugenMenus()
                          a("spr_align"),
                          a("spr_edit_img"),
                          a("spr_split_channels"),
+                         a("spr_link_identical"),
                          I::submenu(QStringLiteral("menu_spr_layers"), MenuTexts::tr("Layers"),
                                     {
                                         a("spr_layer_add"),

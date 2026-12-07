@@ -4,11 +4,13 @@
 #include "core/code/CodeLine.h"
 #include "core/code/CompletionModels.h"
 #include "core/code/Snippet.h"
+#include "core/code/Suggestions.h"
 #include "core/code/TextSearch.h"
 #include "core/code/VariableUsage.h"
 #include "core/project/Project.h"
 #include "core/project/ProjectFile.h"
 #include "core/project/ProjectSearch.h"
+#include "core/project/ProjectSnapshot.h"
 #include "core/syntax/SyntaxDatabase.h"
 #include "core/text/Encodings.h"
 
@@ -20,6 +22,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTextBlock>
+#include <QTextDocument>
 
 using namespace OFS;
 
@@ -640,6 +643,75 @@ private Q_SLOTS:
         QVERIFY(!editor.isCompleting());
     }
 
+    void suggestions()
+    {
+        const QStringList triggers{"Time", "TimeMod", "AnimTime", "AnimElem", "Anim", "Life", "LifeMax", "Pos"};
+        QCOMPARE(closestName(QStringLiteral("Tiem"), triggers), QStringLiteral("Time"));
+        QCOMPARE(closestName(QStringLiteral("animtme"), triggers), QStringLiteral("AnimTime"));
+        QCOMPARE(closestName(QStringLiteral("LifeMaxx"), triggers), QStringLiteral("LifeMax"));
+        QVERIFY(closestName(QStringLiteral("Velocity"), triggers).isEmpty());
+        QVERIFY(
+            closestName(QStringLiteral("Lif"), {QStringLiteral("Life"), QStringLiteral("Lift")}).isEmpty()); // a tie
+        QVERIFY(closestName(QStringLiteral("time"), triggers).isEmpty()); // only the case differs: not a typo
+
+        QTextDocument doc(QStringLiteral("[State 0]\ntrigger1 = Tiem > 3\n"));
+        QVERIFY(applyFix(doc, 1, 11, 4, QStringLiteral("Tiem"), QStringLiteral("Time")));
+        QCOMPARE(doc.findBlockByNumber(1).text(), QStringLiteral("trigger1 = Time > 3"));
+        QVERIFY(!applyFix(doc, 1, 11, 4, QStringLiteral("Tiem"), QStringLiteral("Time"))); // changed since
+        doc.undo();
+        QCOMPARE(doc.findBlockByNumber(1).text(), QStringLiteral("trigger1 = Tiem > 3"));
+    }
+
+    void completionKeys()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.loadFromData("<syntax><file type=\"state\">"
+                                "<block type=\"StateDef\"><param name=\"type\" type=\"keyword\" list=\"S,C\"/>"
+                                "<param name=\"movetype\" type=\"keyword\" list=\"I,A\"/></block>"
+                                "<block type=\"State>PalFX\"><param name=\"time\" type=\"expi\"/>"
+                                "<param name=\"add\" type=\"exp3i\"/><param name=\"mul\" type=\"exp3i\"/>"
+                                "<param name=\"pal*\" type=\"expi\"/></block></file></syntax>"));
+        QTextDocument doc(QStringLiteral("[Statedef 0]\ntype = S\nmo\n[State 0, fx]\ntype = PalFX\nadd = 1, 2, 3\n"
+                                         "  mu\ntr\n10\n"));
+        SyntaxCompletionProvider provider(&db, QStringLiteral("state"), nullptr);
+        auto at = [&](int line) {
+            const QTextBlock block = doc.findBlockByNumber(line);
+            return provider.complete(block, int(block.text().size()));
+        };
+        CompletionRequest request = at(2);
+        QCOMPARE(request.words, QStringList{"movetype"}); // type is there already
+        QCOMPARE(request.docKind, QStringLiteral("statedef"));
+        request = at(6);
+        // add is used, pal* is a pattern, and every controller takes the trigger keys.
+        QCOMPARE(request.words, (QStringList{"ignorehitpause", "mul", "persistent", "time", "trigger1", "triggerall"}));
+        QCOMPARE(request.start, doc.findBlockByNumber(6).position() + 2);
+        QCOMPARE(request.docKind, QStringLiteral("param"));
+        QCOMPARE(request.docName, QStringLiteral("PalFX"));
+        QVERIFY(at(7).isValid());
+        QVERIFY(!at(8).isValid()); // a number isn't a key
+    }
+
+    void completionVersion()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.loadFromData("<syntax><file type=\"state\">"
+                                "<block type=\"State>ChangeState\"><param name=\"value\" type=\"expi\"/></block>"
+                                "<block type=\"State>MapSet\" minver=\"ikemen\"><param name=\"value\" type=\"any\"/>"
+                                "</block></file><trigger name=\"Time\"/><trigger name=\"TimeMod\" type=\"opint2\"/>"
+                                "<trigger name=\"TimeRemaining\" type=\"any\" minver=\"ikemen\"/></syntax>"));
+        QTextDocument doc(QStringLiteral("[State 0, 1]\ntype = \ntrigger1 = Tim"));
+        auto words = [&](const QString& version, int line) {
+            SyntaxCompletionProvider provider(&db, QStringLiteral("state"), nullptr, version);
+            const QTextBlock block = doc.findBlockByNumber(line);
+            return provider.complete(block, int(block.text().size())).words;
+        };
+        QCOMPARE(words(QStringLiteral("1.1"), 1), QStringList{"ChangeState"});
+        QCOMPARE(words(QStringLiteral("ikemen"), 1), (QStringList{"ChangeState", "MapSet"}));
+        QCOMPARE(words(QStringLiteral("1.1"), 2), (QStringList{"Time", "TimeMod"}));
+        QCOMPARE(words(QStringLiteral("ikemen"), 2), (QStringList{"Time", "TimeMod", "TimeRemaining"}));
+        QCOMPARE(words(QString(), 2).size(), 3);
+    }
+
     void projectSearch()
     {
         QCOMPARE(ProjectSearch::splitPatterns("*.def, *.cmd, *.cns, *.st"),
@@ -682,6 +754,36 @@ private Q_SLOTS:
         QVERIFY(ok);
         ProjectSearch::fileText({}, dir.filePath("missing.cns"), &ok);
         QVERIFY(!ok);
+    }
+
+    // Work on another thread reads the open files from a snapshot taken on the GUI thread.
+    void snapshotsAndRevisions()
+    {
+        QTemporaryDir dir;
+        writeBytes(dir.filePath("closed.cns"), "[Data]\r\nlife = 1000\r\n");
+        Project project(nullptr, dir.filePath("x.def"));
+        CodeFile* open = project.newCodeFile(QDir::fromNativeSeparators(dir.filePath("open.cns")), "states");
+        QTextCursor(open->document()).insertText("[Data]\nlife = 2000\n");
+        const quint64 first = open->revision();
+        QTextCursor(open->document()).insertText(";");
+        QVERIFY(open->revision() != first);
+        QVERIFY(project.newCodeFile(QDir::fromNativeSeparators(dir.filePath("other.cns")), "states")->revision() !=
+                open->revision());
+
+        const std::shared_ptr<const ProjectSnapshot> snapshot = ProjectSnapshot::take(project);
+        QTextCursor(open->document()).insertText("changed later");
+        QCOMPARE(ProjectSnapshot::current(), nullptr);
+        {
+            const ProjectSnapshot::Scope scope(snapshot.get());
+            QCOMPARE(ProjectSnapshot::current(), snapshot.get());
+            QCOMPARE(ProjectSearch::fileText({&project}, dir.filePath("OPEN.cns")),
+                     QStringLiteral(";[Data]\nlife = 2000\n"));
+            QCOMPARE(ProjectSearch::fileText({&project}, dir.filePath("closed.cns")),
+                     QStringLiteral("[Data]\nlife = 1000\n"));
+            QVERIFY(snapshot->open().value(ProjectSnapshot::keyOf(open->path())).modified);
+        }
+        QCOMPARE(ProjectSnapshot::current(), nullptr);
+        QVERIFY(ProjectSearch::fileText({&project}, dir.filePath("open.cns")).contains("changed later"));
     }
 
     void tabConversion()

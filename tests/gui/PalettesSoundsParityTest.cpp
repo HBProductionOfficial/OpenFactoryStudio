@@ -248,8 +248,9 @@ private Q_SLOTS:
                               "Sets the color of the selected slots", "Color picker [ ]", "Apply to the sprites"}));
         QMenu* tools = menu(window, "menu_tools");
         Q_EMIT tools->aboutToShow(); // fills in the engine tools and tool scripts
-        QCOMPARE(describe(tools), (QStringList{"Options... Ctrl+K", "|", "Advanced palette editor Ctrl+Shift+P",
-                                               "Script editor", "|", "Export to HTML", "Quick action script"}));
+        QCOMPARE(describe(tools),
+                 (QStringList{"Options... Ctrl+K", "|", "Advanced palette editor Ctrl+Shift+P", "Script editor",
+                              "Optimize project...", "|", "Export to HTML", "Quick action script"}));
         Q_EMIT tools->aboutToHide();
 
         QCOMPARE(actions.action("pal_remap")->shortcut(), QKeySequence("Ctrl+Shift+R"));

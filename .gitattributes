@@ -8,6 +8,7 @@
 *.sctrl text eol=crlf
 
 *.png  binary
+*.aseprite binary
 *.ico  binary
 *.gif  binary
 *.bmp  binary

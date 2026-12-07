@@ -1,0 +1,35 @@
+<h2>[Data]</h2>
+<p>The [Data] group holds the character's basic stats, like life and attack strength.</p>
+<p>It sits in the constants file, the CNS file named by cns in the DEF file, next to [Size], [Velocity] and [Movement]. Code reads most of these values with Const, as in Const(data.life) or Const(data.airjuggle).</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-life"></a><b>life</b></td><td>integer</td><td>Life the player starts with, which is also a full life bar. KFM uses 1000. LifeMax normally returns this value, though team modes can change it.</td></tr>
+<tr><td><a name="param-power"></a><b>power</b></td><td>integer <i>(1.0 and later)</i></td><td>Most power the player can store. It is normally 3000, which makes three power levels of 1000, and PowerMax returns it.</td></tr>
+<tr><td><a name="param-attack"></a><b>attack</b></td><td>integer</td><td>Attack strength; higher values make the character's hits do more damage. 100 is the normal value.</td></tr>
+<tr><td><a name="param-defence"></a><b>defence</b></td><td>integer</td><td>Defence strength; higher values make the character take less damage. 100 is the normal value.</td></tr>
+<tr><td><a name="param-fall.defence_up"></a><b>fall.defence_up</b></td><td>integer</td><td>Extra defence, in percent, the player gets after being knocked down, until getting back up. With 50, the damage taken in that time is multiplied by 100/150. Const(data.fall.defence_mul) returns that multiplier.</td></tr>
+<tr><td><a name="param-liedown.time"></a><b>liedown.time</b></td><td>integer</td><td>Ticks the player lies on the ground before getting up. KFM uses 60, which is one second.</td></tr>
+<tr><td><a name="param-airjuggle"></a><b>airjuggle</b></td><td>integer</td><td>Juggle points the player gets when a hit first knocks the player into a fall. Juggle attacks use up these points through the juggle key of their Statedef, and an attack that needs more than what is left misses. 15 is the usual value.</td></tr>
+<tr><td><a name="param-sparkno"></a><b>sparkno</b></td><td>integer</td><td>Hit spark animation for the character's HitDefs that don't set their own sparkno. It comes from the common fightfx file. KFM uses 2.</td></tr>
+<tr><td><a name="param-guard.sparkno"></a><b>guard.sparkno</b></td><td>integer</td><td>Spark animation shown when the character's attacks are guarded, for HitDefs that don't set their own guard.sparkno. KFM uses 40.</td></tr>
+<tr><td><a name="param-ko.echo"></a><b>KO.echo</b></td><td>integer, 0 or 1</td><td>1 adds an echo effect when the character is knocked out. KFM uses 0.</td></tr>
+<tr><td><a name="param-volume"></a><b>volume</b></td><td>integer <i>(deprecated since 1.0)</i></td><td>Old volume offset for the character's sounds, where negative values were softer. MUGEN 1.0 and later ignore it, so use volumescale instead.</td></tr>
+<tr><td><a name="param-volumescale"></a><b>volumescale</b></td><td>integer <i>(1.0 and later)</i></td><td>Volume of the character's sounds, in percent. The default 100 leaves them as they are, and 50 plays them at half volume.</td></tr>
+<tr><td><a name="param-intpersistindex"></a><b>IntPersistIndex</b></td><td>integer</td><td>First var number that keeps its value from one round to the next. There are 60 int variables, var(0) to var(59), so 50 keeps var(50) to var(59), and the default 60 keeps none. The stock state 5900 in common1.cns clears every variable in the player's first round, so to keep them across matches you need your own state 5900.</td></tr>
+<tr><td><a name="param-floatpersistindex"></a><b>FloatPersistIndex</b></td><td>integer</td><td>First fvar number that keeps its value from one round to the next. It works like IntPersistIndex for the 40 float variables, fvar(0) to fvar(39), and the default 40 keeps none.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Data]
+life = 1000
+power = 3000
+attack = 100
+defence = 95
+fall.defence_up = 50
+liedown.time = 60
+airjuggle = 15
+sparkno = 2
+guard.sparkno = 40
+KO.echo = 0
+volumescale = 100
+IntPersistIndex = 55
+FloatPersistIndex = 40</pre>

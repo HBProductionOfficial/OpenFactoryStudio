@@ -1,0 +1,31 @@
+<h2>Trigger redirection</h2>
+<p>Trigger redirection reads a trigger from another player or helper: write a keyword, a comma, then the trigger, as in root, Var(1).</p>
+<p>It works anywhere an expression does, in triggers and in controller values. Inside a longer expression, wrap the redirected part in parentheses, as in value = (parent, Life) / 2. Redirections can't be chained, so root, target, Time doesn't work.</p>
+<p>If the player you redirect to doesn't exist, such as helper(10) when there is no helper 10, the result is an error value called bottom. A trigger line that gets bottom counts as false and a controller value that gets it becomes 0, and MUGEN logs a warning in its debug output.</p>
+<p>To avoid the warning, check that the player exists on an earlier line of the same trigger group, as in the example below. MUGEN stops at the first false line of a group, so it never tries the redirect.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-parent"></a><b>parent</b></td><td>no argument</td><td>Reads the trigger from the player or helper that created this helper. Only a helper has a parent.</td></tr>
+<tr><td><a name="param-root"></a><b>root</b></td><td>no argument</td><td>Reads the trigger from the root, the main character that all of this player's helpers come from. It reaches the character even from a helper made by another helper.</td></tr>
+<tr><td><a name="param-helper"></a><b>helper</b></td><td>optional ID, integer expression</td><td>Reads the trigger from one of the player's helpers. Plain helper takes the first one found, and helper(ID) takes one with that helper ID, the number set in the Helper controller. NumHelper(ID) tells whether one exists.</td></tr>
+<tr><td><a name="param-target"></a><b>target</b></td><td>optional ID, integer expression</td><td>Reads the trigger from a target, an opponent the player has hit who still counts as a target. Plain target takes the first one, and target(ID) takes one hit by a HitDef with that id. NumTarget(ID) tells whether one exists.</td></tr>
+<tr><td><a name="param-partner"></a><b>partner</b></td><td>no argument</td><td>Reads the trigger from the player's teammate. Helpers and neutral players don't count as partners, and NumPartner tells whether there is one.</td></tr>
+<tr><td><a name="param-enemy"></a><b>enemy</b></td><td>optional n, integer expression</td><td>Reads the trigger from an opponent. Plain enemy takes the first one found, and enemy(n) takes opponent number n, counting from 0. Helpers and neutral players don't count as opponents, and NumEnemy tells how many there are.</td></tr>
+<tr><td><a name="param-enemynear"></a><b>enemynear</b></td><td>optional n, integer expression</td><td>Reads the trigger from the nearest opponent. enemynear(n) takes the n-th nearest, counting from 0, so enemynear(1) is the second nearest.</td></tr>
+<tr><td><a name="param-playerid"></a><b>playerid</b></td><td>ID, integer expression, <b>required</b></td><td>Reads the trigger from the player or helper with that ID, the unique number the ID trigger returns. Save the ID in a variable first and check it with PlayerIDExist(ID) before reading. This ID is a different number from the id a HitDef gives its targets.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[State 1000, Wait for the helper]
+type = ChangeState
+trigger1 = NumHelper(1100) &gt; 0
+trigger1 = helper(1100), AnimTime = 0
+value = 1010
+
+[State 1100, Leave with the root]
+type = DestroySelf
+trigger1 = root, StateNo != 1000
+
+[State -2, Nearest enemy life]
+type = VarSet
+trigger1 = NumEnemy &gt; 0
+var(5) = (enemynear, Life)</pre>

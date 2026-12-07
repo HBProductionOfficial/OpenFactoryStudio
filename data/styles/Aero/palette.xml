@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Open Factory Studio - colors of the "Aero" interface style for the widgets that draw
+    themselves (rulers, timelines, waveforms, previews); stylesheet.css colors the others.
+    One <color role="..." value="r,g,b"/> per QPalette role, for every color group unless
+    group="active", "inactive" or "disabled" names one.
+-->
+<palette>
+    <color role="Window" value="232,240,249"/>
+    <color role="WindowText" value="27,43,60"/>
+    <color role="Base" value="255,255,255"/>
+    <color role="AlternateBase" value="243,248,253"/>
+    <color role="Text" value="27,43,60"/>
+    <color role="Button" value="228,238,248"/>
+    <color role="ButtonText" value="27,43,60"/>
+    <color role="BrightText" value="255,255,255"/>
+    <color role="Light" value="255,255,255"/>
+    <color role="Midlight" value="238,245,252"/>
+    <color role="Mid" value="169,189,211"/>
+    <color role="Dark" value="127,155,187"/>
+    <color role="Shadow" value="70,95,125"/>
+    <color role="Highlight" value="61,143,224"/>
+    <color role="HighlightedText" value="255,255,255"/>
+    <color role="ToolTipBase" value="243,246,251"/>
+    <color role="ToolTipText" value="43,60,79"/>
+    <color role="PlaceholderText" value="139,154,171"/>
+    <color role="Link" value="0,102,204"/>
+    <color role="LinkVisited" value="102,51,170"/>
+    <color role="WindowText" group="disabled" value="139,154,171"/>
+    <color role="Text" group="disabled" value="139,154,171"/>
+    <color role="ButtonText" group="disabled" value="139,154,171"/>
+</palette>

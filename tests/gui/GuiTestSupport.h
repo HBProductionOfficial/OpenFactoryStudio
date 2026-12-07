@@ -5,6 +5,7 @@
 #include "core/app/AppContext.h"
 #include "core/settings/Config.h"
 #include "core/settings/History.h"
+#include "core/settings/KeptItems.h"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -184,9 +185,12 @@ inline AppContext* makeContext()
     auto* context = new AppContext;
     context->loadSettings();
     context->history().clear(); // the history is kept on disk between runs
+    context->keptItems().clear();
     // So are the settings a closed window saves.
     context->config().setValue("lastEditor", QString());
     context->config().setValue("show_quicksearch", false);
+    // The test projects leave out files they don't need, which Run in engine would warn about.
+    context->config().setValue("run_check_problems", false);
     context->initializeEngines();
     return context;
 }

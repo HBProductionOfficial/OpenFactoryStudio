@@ -208,6 +208,39 @@ private Q_SLOTS:
         QCOMPARE(sff.sprites[1].linkedIndex, 0);
     }
 
+    void linkIdentical()
+    {
+        // SFF v2 keeps a sprite's palette apart from its picture.
+        SpriteDocument doc = sample();
+        const std::vector<std::uint8_t> bordered = {0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0};
+        SpriteEntry copy = doc.sprites()[0];
+        copy.header.group = 2;
+        copy.pixels = SpriteDocument::makePixels(Image::indexed(5, 4, bordered));
+        SpriteEntry recolored = copy;
+        recolored.header.group = 3;
+        recolored.pixels = SpriteDocument::makePixels(Image::indexed(5, 4, bordered));
+        const SpritePalettePtr other = SpriteDocument::makePalette(2, 1, grayscalePalette(256));
+        recolored.palette = other;
+        doc.palettes() << other;
+        doc.sprites() << copy << recolored;
+        QCOMPARE(SpriteEdits::identicalGroups(doc), (QList<QList<int>>{{0, 3, 4}}));
+        {
+            SpriteDocument some = doc;
+            QCOMPARE(SpriteEdits::linkGroups(some, {{0, 4}}), 1);
+            QCOMPARE(some.linkedSprites(0), (QList<int>{0, 1, 4}));
+            QCOMPARE(SpriteEdits::identicalGroups(some), (QList<QList<int>>{{0, 3}}));
+        }
+        QCOMPARE(SpriteEdits::linkIdentical(doc), 2);
+        QCOMPARE(doc.linkedSprites(0), (QList<int>{0, 1, 3, 4}));
+        QCOMPARE(doc.sprites()[4].palette, other);
+        QCOMPARE(doc.sprites()[3].group(), 2);
+        QCOMPARE(SpriteEdits::linkIdentical(doc), 0);
+        const SffDocument sff = doc.toSff();
+        QCOMPARE(sff.sprites[3].linkedIndex, 0);
+        QCOMPARE(sff.sprites[4].linkedIndex, 0);
+        QCOMPARE(sff.sprites[2].linkedIndex, -1);
+    }
+
     void images()
     {
         SpriteDocument doc = sample();

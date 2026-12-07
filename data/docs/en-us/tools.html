@@ -10,26 +10,53 @@
 <h1>Tools</h1>
 
 <h2>Options</h2>
-<p><b>Tools &gt; Options</b> is where you change the settings. They cover general behavior (confirmations,
-autosave, backups, history, the file watcher) and the interface (language, preset, icons, style, colors,
-scaling, shortcuts). They also cover the code editor's display and font, the image workspace (background,
-crosshairs, onion skin, contact boxes) and the engine page (run configurations, the Emulator's keys and box
-colors). You can export your settings to a file and import them again.</p>
+<p><b>Tools &gt; Options</b> is where all the settings live. If you don't know which tab has the one you
+want, type part of its name in the <b>Search options</b> box. The list shows every setting that matches,
+and picking one takes you to it.</p>
+<ul>
+  <li><b>General</b>: the language, auto save, the backup before loading a project, the file watcher, the
+  undo limit, the cache type (Memory for speed, Hard disk to use less memory) and the update check at
+  startup.</li>
+  <li><b>Interface</b>: the preset, icon set, style sheet and color set, the scaling and font size, and the
+  keyboard shortcuts.</li>
+  <li><b>Messages</b>: which questions the program asks, like the confirmations on exit and delete, and the
+  answers it remembers for you.</li>
+  <li><b>Colors</b>: the colors of the code highlighting, with bold and italic, and the colors of the
+  workspaces, like the background, the contact boxes and the waveform. You save them as your own color
+  set.</li>
+  <li><b>Graphics</b>: how the workspaces are drawn. That includes the renderer (OpenGL or the native
+  painter), the crosshairs, the onion skin, the background, the zoom and the contact boxes.</li>
+  <li><b>Code</b>: what the code editors show, like line numbers, folding and the current line. Descriptions
+  on hover and Color swatches are here too, along with the font and the default charset.</li>
+  <li><b>MUGENext</b>: the run configurations for Run in engine, the Emulator's keys and the default
+  contact box colors.</li>
+</ul>
+<p>The <b>Save</b> and <b>Open</b> buttons at the bottom write all your settings to one file and load them
+again, on this computer or another one. <b>Load defaults</b> puts the settings back the way they came.</p>
 
 <h2>Editor tools</h2>
 <ul>
-  <li><b>Throw creator</b> (States): writes the states for a throw after you make a few choices.</li>
-  <li><b>PalFX editor</b> (States): previews a PalFX controller on the project's sprites and inserts it.</li>
-  <li><b>Offset viewer</b>, <b>Alignment tool</b> (Animations).</li>
-  <li><b>Advanced palette editor</b> (Tools): palettes and images side by side, with color effects.</li>
-  <li><b>Export to HTML</b> (Tools): makes a web page of the project (moves, sprites, animations) from a
-  layout.</li>
-  <li><b>Calculator</b> and <b>Clipboard container</b> (View).</li>
+  <li><b>Throw creator</b> (States) writes the states for a throw after you make a few choices.</li>
+  <li><b>PalFX editor</b> (States) shows a PalFX controller on the project's sprites while you change its
+  values, then inserts it. It can load templates too.</li>
+  <li><b>Offset viewer</b> (States) shows two animations together, so you can find the offsets for binds
+  and helpers. It only shows them and doesn't write anything.</li>
+  <li><b>Alignment Tool</b> (Sprites and Animations) lines up sprites, offsets and boxes.</li>
+  <li><b>Advanced palette editor</b> (Tools) puts the current sprite and a free image side by side, each
+  with its own palette, undo history and zoom. It can make palettes from images, gradients and grayscale
+  palettes, among other things.</li>
+  <li><b>Export to HTML</b> (Tools) makes a web page about a character or stage from a layout. It shows the
+  details from the definitions, the portrait, the standing animation and the commands you pick.</li>
+  <li><b>Optimize project</b> (Tools) finds what your project doesn't use. It has a page of its own:
+  <a href="cleanup.html">Cleaning up a project</a>.</li>
+  <li><b>Calculator</b> and <b>Clipboard container</b> are in the View menu.</li>
 </ul>
 
 <h2>Scripts</h2>
-<p>In <b>Tools &gt; Script editor</b> you write and run Lua scripts that work on the open projects. The
-<b>Tools &gt; Scripts</b> menu lists the installed scripts. The Lua scripting document in the docs folder of
-the source code explains the scripting interface.</p>
+<p>In <b>Tools &gt; Script editor</b> you write and run Lua scripts that work on the open projects. Run
+shows what the script prints and any errors. Every script in the <code>scripts/tool</code> folder shows up
+in the Tools menu, ready to run.</p>
+<p>The Lua scripting document in the docs folder of the source code explains everything scripts can
+do.</p>
 </body>
 </html>

@@ -76,7 +76,8 @@ bool MugenProject::createNew(const QString& typeId, const QString& blankDir, QSt
         setEditorFiles(EditorId::Sprites, {directory() + QLatin1Char('/') + QFileInfo(filePath()).completeBaseName() +
                                            QStringLiteral(".sff")});
 
-    const Formats::SffVersion sffVersion = versionId() == QLatin1String("1.1")   ? Formats::SffVersion::V201
+    const bool v11 = versionId() == QLatin1String("1.1") || versionId() == QLatin1String("ikemen");
+    const Formats::SffVersion sffVersion = v11                                   ? Formats::SffVersion::V201
                                            : versionId() == QLatin1String("1.0") ? Formats::SffVersion::V2
                                                                                  : Formats::SffVersion::V1;
     for (const QString& editorId : editors) {
@@ -143,10 +144,13 @@ void MugenProject::renameReference(const QString& oldPath, const QString& newPat
 QString MugenProject::singleFileEditor(const QString& filePath)
 {
     static const QHash<QString, QString> editors = {
-        {QStringLiteral("def"), EditorId::Definitions}, {QStringLiteral("sff"), EditorId::Sprites},
-        {QStringLiteral("snd"), EditorId::Sounds},      {QStringLiteral("air"), EditorId::Animations},
-        {QStringLiteral("cns"), EditorId::States},      {QStringLiteral("st"), EditorId::States},
-        {QStringLiteral("cmd"), EditorId::Commands},
+        {QStringLiteral("def"), EditorId::Definitions},  {QStringLiteral("sff"), EditorId::Sprites},
+        {QStringLiteral("snd"), EditorId::Sounds},       {QStringLiteral("air"), EditorId::Animations},
+        {QStringLiteral("cns"), EditorId::States},       {QStringLiteral("st"), EditorId::States},
+        {QStringLiteral("cmd"), EditorId::Commands},     {QStringLiteral("zss"), EditorId::States},
+        {QStringLiteral("const"), EditorId::States},     {QStringLiteral("lua"), EditorId::Definitions},
+        {QStringLiteral("glsl"), EditorId::Definitions}, {QStringLiteral("frag"), EditorId::Definitions},
+        {QStringLiteral("vert"), EditorId::Definitions}, {QStringLiteral("dat"), EditorId::Definitions},
     };
     return editors.value(QFileInfo(filePath).suffix().toLower());
 }
@@ -174,7 +178,14 @@ bool MugenProject::loadSingle(QString* error)
 void MugenProject::readInfo(const DefFile& def)
 {
     setVersionId(detectVersion(def));
-    setVersionDeclared(!def.value(QStringLiteral("Info"), QStringLiteral("mugenversion")).trimmed().isEmpty());
+    setVersionDeclared(!def.value(QStringLiteral("Info"), QStringLiteral("mugenversion")).trimmed().isEmpty() ||
+                       versionId() == QLatin1String("ikemen"));
+    // A character made for an Ikemen GO newer than 1.0 may use what its development builds added.
+    static const QRegularExpression number(QStringLiteral("^\\s*(\\d+)(?:\\.(\\d+))?"));
+    const QRegularExpressionMatch m = number.match(def.value(QStringLiteral("Info"), QStringLiteral("ikemenversion")));
+    const bool newer =
+        m.hasMatch() && (m.captured(1).toInt() > 1 || (m.captured(1).toInt() == 1 && m.captured(2).toInt() > 0));
+    setSyntaxVersion(newer ? QStringLiteral("ikemendev") : QString());
     QString name = def.value(QStringLiteral("Info"), QStringLiteral("name"));
     if (name.isEmpty() && typeId() == MugenType::Stage)
         name = def.value(QStringLiteral("Info"), QStringLiteral("displayname"));
@@ -202,6 +213,13 @@ QString MugenProject::detectType(const DefFile& def)
 
 QString MugenProject::detectVersion(const DefFile& def)
 {
+    if (!def.value(QStringLiteral("Info"), QStringLiteral("ikemenversion")).trimmed().isEmpty())
+        return QStringLiteral("ikemen");
+    for (const QString& file : def.values(QStringLiteral("Files"), QStringLiteral("st[0-9]?|stcommon|cns"))) {
+        if (DefFile::unquote(file.section(QLatin1Char(';'), 0, 0).trimmed())
+                .endsWith(QLatin1String(".zss"), Qt::CaseInsensitive))
+            return QStringLiteral("ikemen");
+    }
     const QString v = def.value(QStringLiteral("Info"), QStringLiteral("mugenversion")).trimmed();
     if (v.isEmpty()) {
         // Same as Fighter Factory: without a mugenversion, a localcoord or the fight screen's [FightFx] means

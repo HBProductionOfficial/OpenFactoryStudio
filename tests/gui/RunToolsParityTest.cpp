@@ -34,7 +34,10 @@ const QString ExeSuffix;
 
 QString fakeEngine(const QString& folder)
 {
-    QDir().mkpath(folder + QStringLiteral("/chars"));
+    QDir().mkpath(folder + QStringLiteral("/chars/kfm"));
+    QFile kfm(folder + QStringLiteral("/chars/kfm/kfm.def"));
+    if (kfm.open(QIODevice::WriteOnly))
+        kfm.write("[Files]\ncns = kfm.cns\n");
     const QString exe = folder + QStringLiteral("/mugen") + ExeSuffix;
     QFile::copy(QCoreApplication::applicationDirPath() + QStringLiteral("/fake_mugen") + ExeSuffix, exe);
     return QDir::toNativeSeparators(exe);
@@ -161,7 +164,6 @@ private Q_SLOTS:
         RunConfiguration::save(engineConfig, {});
     }
 
-    // An engine in a folder with spaces runs. A second run while it runs is refused.
     void runDetails()
     {
         QTemporaryDir engines;
@@ -180,9 +182,20 @@ private Q_SLOTS:
         window.runInEngine();
         QVERIFY(window.isEngineRunning());
         QStringList texts;
-        answerBoxes({QMessageBox::Ok}, &texts);
+        answerBoxes({QMessageBox::Cancel}, &texts);
         window.runInEngine();
         QCOMPARE(texts, QStringList{"The engine is already running."});
+        QVERIFY(window.isEngineRunning());
+        QTimer::singleShot(0, this, [] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            QVERIFY(box);
+            for (QAbstractButton* button : box->buttons()) {
+                if (button->text() == QLatin1String("Stop it and run again"))
+                    button->click();
+            }
+        });
+        window.runInEngine();
+        QVERIFY(window.isEngineRunning());
         qunsetenv("OFS_FAKE_ENGINE_WAIT_MS");
         QTRY_VERIFY_WITH_TIMEOUT(!window.isEngineRunning(), 15000);
         auto* output = window.findChild<QTextEdit*>("engineOutput");

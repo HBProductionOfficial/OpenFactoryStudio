@@ -1,0 +1,29 @@
+<h2>[State]</h2>
+<p>A [State] block is one state controller: something the player does, plus the triggers that say when to do it.</p>
+<p>Every tick, MUGEN goes through the controllers of the current state from top to bottom and runs each one whose triggers pass. When a controller such as ChangeState moves the player to another state, the rest of the old state is skipped and the new state starts from its first controller.</p>
+<p>The header looks like [State 230, Kick]. The first number is the number of the Statedef the controller belongs to. The part after the comma is a label of your choice, a number or a few words, and it doesn't have to be unique. MUGEN shows it in error messages, so you can tell which controller has the problem.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-type"></a><b>type</b></td><td>controller name, <b>required</b></td><td>Names the controller this block runs, such as ChangeState or HitDef. Each controller takes its own extra keys. The type null does nothing, which is handy for switching a controller off while testing.</td></tr>
+<tr><td><a name="param-triggerall"></a><b>triggerall</b></td><td>expression</td><td>A condition that must be true before any of the numbered triggers can count. You can write several triggerall lines, and all of them must be true. The controller still needs at least one trigger1 line.</td></tr>
+<tr><td><a name="param-triggern"></a><b>trigger1, trigger2, ...</b></td><td>expression, <b>required</b></td><td>Conditions that decide when the controller runs: it runs on a tick when all lines of any one numbered group are true. Lines with the same number all have to be true together. Groups with different numbers are alternatives, so any one of them is enough, and any triggerall lines must pass too. Numbering starts at trigger1 and must not skip: with trigger1, trigger2 and trigger4, the trigger4 lines are never checked. An expression is true when it isn't 0, and one that runs into an error counts as false. MUGEN stops reading a group at its first false line, so an existence check can go first.</td></tr>
+<tr><td><a name="param-persistent"></a><b>persistent</b></td><td>integer</td><td>How often the controller may run while its triggers keep passing. The default 1 runs it every time they pass. 0 runs it once, then not again until the player leaves the state and comes back. A higher number N runs it every Nth time, so 2 means every other time. It takes a plain number, since an expression won't work here.</td></tr>
+<tr><td><a name="param-ignorehitpause"></a><b>ignorehitpause</b></td><td>integer, 0 or 1</td><td>1 lets the controller run during a hit pause, the short freeze when a hit connects. The default 0 skips it while the player is paused, which is right for most controllers. Like persistent, it takes a plain number.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[State 230, Push forward]
+type = VelAdd
+triggerall = Vel X &lt; 5
+trigger1 = AnimElem = 2
+trigger2 = Time &gt;= 10
+trigger2 = Command = "holdfwd"
+persistent = 2
+x = .5
+
+[State 230, Flash on hit]
+type = PalFX
+trigger1 = MoveHit
+persistent = 0
+ignorehitpause = 1
+time = 8
+add = 80, 80, 80</pre>

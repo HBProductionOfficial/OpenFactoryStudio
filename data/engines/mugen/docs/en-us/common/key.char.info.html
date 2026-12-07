@@ -1,0 +1,21 @@
+<h2>[Info]</h2>
+<p>The [Info] section of a character's .def file gives the character's name and says which M.U.G.E.N version it was made for. Only name is required. The localcoord key came with 1.0, and the others already worked in WinMUGEN.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-name"></a><b>name</b></td><td>text in double quotes, <b>required</b></td><td>The character's name, in double quotes. The Name trigger compares against it, and players see it when there's no displayname.</td></tr>
+<tr><td><a name="param-displayname"></a><b>displayname</b></td><td>text in double quotes</td><td>The name players see, for example on the select screen. When it's left out, name is shown instead.</td></tr>
+<tr><td><a name="param-versiondate"></a><b>versiondate</b></td><td>date or version number</td><td>The character's own version, as a date in month, day, year order like 09,30,2010, or as a number like 1.02.</td></tr>
+<tr><td><a name="param-mugenversion"></a><b>mugenversion</b></td><td>version number or date</td><td>The M.U.G.E.N version the character was made for, like 1.0 or 1.1. Characters from before 1.0 have a date here, like 04,14,2002. Some of the changes in 1.0 only apply to characters that say 1.0 or higher, so old characters keep working the way they used to. When you update an old character to 1.0, add 1 to the pausetime of each HitDef, since 1.0 fixed a bug in how it's counted.</td></tr>
+<tr><td><a name="param-author"></a><b>author</b></td><td>text in double quotes</td><td>The name of the person who made the character, in double quotes. The AuthorName trigger compares against it.</td></tr>
+<tr><td><a name="param-pal.defaults"></a><b>pal.defaults</b></td><td>up to 4 integers</td><td>The character's preferred palettes, best first, up to four of them. Palette numbers start at 1.</td></tr>
+<tr><td><a name="param-localcoord"></a><b>localcoord</b></td><td>2 integers <i>(1.0 and later)</i></td><td>The width and height of the screen the character was made for, like 320,240 or 640,480. Positions, speeds and distances in the character's code are in this space, and M.U.G.E.N converts them to the game's size by comparing the two widths.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Info]
+name = "Red Kunoichi"
+displayname = "Kunoichi"
+versiondate = 03,02,2011
+mugenversion = 1.0
+author = "Jo"
+pal.defaults = 1,3,2,4
+localcoord = 320,240</pre>

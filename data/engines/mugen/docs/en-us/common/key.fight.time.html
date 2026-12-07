@@ -1,0 +1,36 @@
+<h2>[Time]</h2>
+<p>The [Time] section places the round timer on the fight screen and sets how fast it counts down. The timer starts at the Time option, which is 99 in the stock mugen.cfg, and drops by one every framespercount ticks. The count is drawn with a font, and it can have a background behind it.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pos"></a><b>pos</b></td><td>2 floats</td><td>The base position of the round timer, as x, y from the top left of the screen. The time count and its background are placed from here, each moved by its own offset.</td></tr>
+<tr><td><a name="param-framespercount"></a><b>framespercount</b></td><td>integer</td><td>How many ticks pass before the timer drops by one. At normal game speed 60 ticks make one second, so 60 counts down in seconds and a smaller number makes rounds go by faster.</td></tr>
+<tr><td><a name="param-bg.anim"></a><b>bg.anim</b></td><td>integer</td><td>The animation for the background behind the timer, as an action number. The action has to be a [Begin Action] in fight.def itself, and its sprites come from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-bg.spr"></a><b>bg.spr</b></td><td>2 integers</td><td>The sprite for the background behind the timer, as group, number from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-bg.font"></a><b>bg.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for the background behind the timer when it's drawn as text, as font number, color bank, alignment. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-bg.text"></a><b>bg.text</b></td><td>text</td><td>The text shown for the background behind the timer when it uses a font.</td></tr>
+<tr><td><a name="param-bg.offset"></a><b>bg.offset</b></td><td>2 floats</td><td>Moves the background behind the timer by x, y from pos. Default 0,0.</td></tr>
+<tr><td><a name="param-bg.displaytime"></a><b>bg.displaytime</b></td><td>integer</td><td>How many ticks the background behind the timer is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-bg.facing"></a><b>bg.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the background behind the timer left to right. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-bg.vfacing"></a><b>bg.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the background behind the timer upside down. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-bg.layerno"></a><b>bg.layerno</b></td><td>integer, 0 to 2</td><td>The layer the background behind the timer is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-bg.scale"></a><b>bg.scale</b></td><td>2 floats</td><td>Scales the background behind the timer by x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-counter.anim"></a><b>counter.anim</b></td><td>integer</td><td>An animation for the time count element, as an action number. The time left is a number, and only a font can draw it, so the count needs counter.font.</td></tr>
+<tr><td><a name="param-counter.spr"></a><b>counter.spr</b></td><td>2 integers</td><td>A sprite for the time count element, as group, number from the sff file in [Files]. The time left is a number, and only a font can draw it, so the count needs counter.font.</td></tr>
+<tr><td><a name="param-counter.font"></a><b>counter.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for the time count, as font number, color bank, alignment. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are. With 0 the number is centered on its position.</td></tr>
+<tr><td><a name="param-counter.text"></a><b>counter.text</b></td><td>text</td><td>Text for the time count element. The count shows the time left by itself, so the stock fight.def leaves this out.</td></tr>
+<tr><td><a name="param-counter.offset"></a><b>counter.offset</b></td><td>2 floats</td><td>Moves the time count by x, y from pos. Default 0,0.</td></tr>
+<tr><td><a name="param-counter.displaytime"></a><b>counter.displaytime</b></td><td>integer</td><td>How many ticks the time count is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-counter.facing"></a><b>counter.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the time count left to right when it's drawn with anim or spr. It has no effect on text drawn with a font. Default 1.</td></tr>
+<tr><td><a name="param-counter.vfacing"></a><b>counter.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the time count upside down when it's drawn with anim or spr. It has no effect on text drawn with a font. Default 1.</td></tr>
+<tr><td><a name="param-counter.layerno"></a><b>counter.layerno</b></td><td>integer, 0 to 2</td><td>The layer the time count is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-counter.scale"></a><b>counter.scale</b></td><td>2 floats</td><td>Scales the time count by x, y. Default 1,1. In 1.0 and later it scales fonts too, so .5,.5 draws the text at half size.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Time]
+pos = 160,24
+bg.spr = 30,0
+bg.offset = 0,-2
+counter.font = 2,0,0
+counter.offset = 0,0
+; One count every second
+framespercount = 60</pre>

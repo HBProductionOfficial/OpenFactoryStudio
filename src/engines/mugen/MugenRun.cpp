@@ -6,6 +6,7 @@
 #include "core/project/ProjectFile.h"
 #include "core/project/ProjectSearch.h"
 #include "engines/mugen/DefFile.h"
+#include "engines/mugen/MugenRunPlan.h"
 #include "engines/mugen/MugenTypes.h"
 #include "engines/mugen/ProjectGraphics.h"
 
@@ -14,6 +15,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 namespace OFS::Mugen {
 
@@ -91,22 +93,68 @@ QByteArray fileHash(const QString& path)
     return hash.result();
 }
 
-// A character also takes the other files its definition names (WinMUGEN palette files belong to no
-// editor).
+QStringList namedFiles(const DefFile& def, const QString& folder, const QRegularExpression& sections,
+                       const QRegularExpression& keys)
+{
+    QStringList out;
+    for (const DefFile::Section& section : def.sections()) {
+        if (!sections.match(section.name).hasMatch())
+            continue;
+        for (const auto& [key, value] : section.values) {
+            if (!keys.match(key).hasMatch() || isUnsafeName(value))
+                continue;
+            if (const QString found = findInFolders(value, {folder}); !found.isEmpty())
+                out << found;
+        }
+    }
+    return out;
+}
+
+QRegularExpression whole(const QString& pattern)
+{
+    return QRegularExpression(QStringLiteral("^(?:%1)$").arg(pattern), QRegularExpression::CaseInsensitiveOption);
+}
+
+QStringList storyboardFiles(const DefFile& def, const QString& folder)
+{
+    return namedFiles(def, folder, whole(QStringLiteral("SceneDef")), whole(QStringLiteral(".*"))) +
+           namedFiles(def, folder, whole(QStringLiteral("Scene\\s.*")), whole(QStringLiteral("bgm")));
+}
+
+QStringList namedProjectFiles(const Project& project)
+{
+    const QString type = project.typeId();
+    const QString folder = project.directory();
+    DefFile def;
+    def.parse(projectFileText(project, project.filePath()));
+    if (type == MugenType::Character)
+        return namedFiles(def, folder, whole(QStringLiteral("Files")), whole(QStringLiteral(".*")));
+    if (type == MugenType::Storyboard)
+        return storyboardFiles(def, folder);
+    if (type != MugenType::Motif)
+        return {};
+    QStringList out = namedFiles(def, folder, whole(QStringLiteral("Files|Music")), whole(QStringLiteral(".*")));
+    auto inner = [&](const QString& key) {
+        const QString path = findInFolders(def.value(QStringLiteral("Files"), key), {folder});
+        DefFile other;
+        if (path.isEmpty() || !isInsideFolder(path, folder) || !other.load(path, kMaxDefinitionSize))
+            return QStringList();
+        return key == QLatin1String("fight") ? namedFiles(other, QFileInfo(path).absolutePath(),
+                                                          whole(QStringLiteral("Files")), whole(QStringLiteral(".*")))
+                                             : storyboardFiles(other, QFileInfo(path).absolutePath());
+    };
+    out << inner(QStringLiteral("fight")) << inner(QStringLiteral("logo.storyboard"))
+        << inner(QStringLiteral("intro.storyboard"));
+    return out;
+}
+
 bool copyProjectFiles(const Project& project, const QString& dir, RunCopy& copy)
 {
     const QDir projectDir(project.directory());
     QStringList paths = ProjectSearch::projectFiles(project);
-    if (project.typeId() == MugenType::Character) {
-        DefFile def;
-        def.parse(projectFileText(project, project.filePath()));
-        for (const QString& value : def.values(QStringLiteral("Files"), QStringLiteral(".*"))) {
-            if (isUnsafeName(value))
-                continue;
-            const QString path = QDir::cleanPath(projectDir.filePath(QDir::fromNativeSeparators(value)));
-            if (QFileInfo(path).isFile() && !paths.contains(path, Qt::CaseInsensitive))
-                paths << path;
-        }
+    for (const QString& path : namedProjectFiles(project)) {
+        if (!paths.contains(path, Qt::CaseInsensitive))
+            paths << path;
     }
     for (const QString& path : std::as_const(paths)) {
         const QString relative = projectDir.relativeFilePath(path);
@@ -126,6 +174,7 @@ RunCopy prepareRunCopy(const Project& project, const QString& engineDir)
 {
     RunCopy copy;
     const QString root = QDir::cleanPath(QDir::fromNativeSeparators(engineDir));
+    copy.root = root;
     const QString type = project.typeId();
     auto fail = [&copy]() {
         const QString error = copy.error;
@@ -139,10 +188,11 @@ RunCopy prepareRunCopy(const Project& project, const QString& engineDir)
     // character by its folder (or folder/file.def), a stage by its name, a motif by its folder.
     const QString projectFile = QDir::cleanPath(QDir::fromNativeSeparators(project.filePath()));
     auto inside = [&](const QString& folder) -> QString {
-        const QString base = root + QLatin1Char('/') + folder + QLatin1Char('/');
-        return projectFile.startsWith(base, Qt::CaseInsensitive) && !project.isMemoryOnly()
-                   ? projectFile.mid(base.size())
-                   : QString();
+        const QString base = QDir::cleanPath(root + QLatin1Char('/') + folder);
+        if (project.isMemoryOnly() || !isInsideFolder(projectFile, base))
+            return {};
+        const QString relative = QDir(base).relativeFilePath(projectFile);
+        return relative == QLatin1String(".") ? QString() : relative;
     };
     if (type == MugenType::Character) {
         if (const QString relative = inside(QStringLiteral("chars")); relative.count(QLatin1Char('/')) == 1) {
@@ -166,6 +216,27 @@ RunCopy prepareRunCopy(const Project& project, const QString& engineDir)
             copy.inPlace = true;
             return copy;
         }
+    } else if (type == MugenType::Storyboard) {
+        // -storyboard takes a path from the engine folder, like chars/kfm/intro.def.
+        if (const QString relative = inside(QString()); !relative.isEmpty()) {
+            copy.name = relative;
+            copy.inPlace = true;
+            return copy;
+        }
+    }
+
+    if (type == MugenType::Storyboard) {
+        const QString data = root + QStringLiteral("/data");
+        const QString folder = freeName(data);
+        const QString dir = data + QLatin1Char('/') + folder;
+        const QString file = QFileInfo(project.filePath()).fileName();
+        copy.name = QStringLiteral("data/%1/%2").arg(folder, file);
+        if (!makeFolders(dir, copy) || !copyProjectFiles(project, dir, copy))
+            return fail();
+        const QString def = dir + QLatin1Char('/') + file;
+        if (!QFileInfo::exists(def) && !put(project, project.filePath(), def, copy))
+            return fail();
+        return copy;
     }
 
     if (type == MugenType::Character) {
@@ -183,30 +254,18 @@ RunCopy prepareRunCopy(const Project& project, const QString& engineDir)
         copy.name = freeName(stages);
         DefFile def;
         def.parse(projectFileText(project, project.filePath()));
-        // The sprite and music files go where the definition says (paths from the engine folder).
-        // Only those file types, and only inside the engine folder: a downloaded stage must not be
-        // able to put a program or library next to the engine.
-        static const QStringList sprites = {QStringLiteral("sff")};
-        // What MUGEN 1.x plays through its plugins, game music formats too.
-        static const QStringList music = {QStringLiteral("mp3"),  QStringLiteral("ogg"),  QStringLiteral("wav"),
-                                          QStringLiteral("mid"),  QStringLiteral("midi"), QStringLiteral("mod"),
-                                          QStringLiteral("s3m"),  QStringLiteral("xm"),   QStringLiteral("it"),
-                                          QStringLiteral("flac"), QStringLiteral("ay"),   QStringLiteral("gbs"),
-                                          QStringLiteral("gym"),  QStringLiteral("hes"),  QStringLiteral("kss"),
-                                          QStringLiteral("nsf"),  QStringLiteral("nsfe"), QStringLiteral("sap"),
-                                          QStringLiteral("spc"),  QStringLiteral("vgm"),  QStringLiteral("vgz")};
         struct Referenced
         {
             QString raw;
             QString known;
-            const QStringList* types;
+            bool (*allowedType)(const QString&);
         };
         const Referenced referenced[] = {
             {def.value(QStringLiteral("BGdef"), QStringLiteral("spr")), project.editorFiles(EditorId::Sprites).value(0),
-             &sprites},
-            {def.value(QStringLiteral("Music"), QStringLiteral("bgmusic")), QString(), &music}};
+             &isStageSpriteFile},
+            {def.value(QStringLiteral("Music"), QStringLiteral("bgmusic")), QString(), &isStageMusicFile}};
         const QString projectDir = QDir::cleanPath(project.directory());
-        for (const auto& [raw, known, types] : referenced) {
+        for (const auto& [raw, known, allowedType] : referenced) {
             if (raw.trimmed().isEmpty())
                 continue;
             const QString relative = cleanContentPath(raw);
@@ -215,7 +274,7 @@ RunCopy prepareRunCopy(const Project& project, const QString& engineDir)
             // Anything else is left where it is; the engine reads absolute paths itself.
             const bool allowed = !QDir::isAbsolutePath(relative) && !relative.contains(QLatin1Char(':')) &&
                                  isInsideFolder(target, root) && isInsideFolder(source, projectDir);
-            if (!allowed || !types->contains(QFileInfo(target).suffix().toLower()))
+            if (!allowed || !allowedType(target))
                 continue;
             if (!QFileInfo::exists(source) ||
                 QFileInfo(source).canonicalFilePath() == QFileInfo(target).canonicalFilePath())
@@ -241,28 +300,13 @@ RunCopy prepareRunCopy(const Project& project, const QString& engineDir)
         const QString dir = data + QLatin1Char('/') + copy.name;
         if (!makeFolders(dir, copy) || !copyProjectFiles(project, dir, copy))
             return fail();
-        // The screenpack's own fight screen goes along, but not its sprites, sounds and fonts. Same as
-        // Fighter Factory.
-        DefFile def;
-        def.parse(projectFileText(project, project.filePath()));
-        const QString fight =
-            QDir::fromNativeSeparators(def.value(QStringLiteral("Files"), QStringLiteral("fight")).trimmed());
-        if (!fight.isEmpty() && !isUnsafeName(fight)) {
-            const QDir projectDir(project.directory());
-            const QString relative = projectDir.relativeFilePath(projectDir.filePath(fight));
-            const QString target = dir + QLatin1Char('/') + relative;
-            if (QFileInfo(projectDir.filePath(fight)).isFile() && !relative.startsWith(QLatin1String("..")) &&
-                !QDir::isAbsolutePath(relative) && !QFileInfo::exists(target) &&
-                !put(project, projectDir.filePath(fight), target, copy))
-                return fail();
-        }
         const QString system = dir + QStringLiteral("/system.def");
         if (!QFileInfo::exists(system) && !put(project, project.filePath(), system, copy))
             return fail();
         return copy;
     }
 
-    copy.error = MugenRunTexts::tr("Only characters, stages and screenpacks can be run.");
+    copy.error = MugenRunTexts::tr("Only characters, stages, screenpacks and storyboards can be run.");
     return copy;
 }
 

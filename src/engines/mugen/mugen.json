@@ -1,6 +1,6 @@
 {
   "name": "mugen",
   "displayName": "MUGENext",
-  "apiVersion": 1,
+  "apiVersion": 2,
   "extensions": ["def", "sff", "air", "cns", "st", "cmd", "snd", "fnt", "act"]
 }

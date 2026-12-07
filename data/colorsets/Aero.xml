@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+    <color name="back_start" value="214,238,252"/>
+    <color name="back_end" value="140,197,238"/>
+    <color name="background" value="252,254,255"/>
+    <color name="foreground" value="27,43,60"/>
+    <color name="attackbox" value="255,0,0"/>
+    <color name="collisionbox" value="0,0,255"/>
+    <color name="sound_wave" value="23,134,214"/>
+    <color name="block_range" value="241,248,255"/>
+    <color name="line" value="228,243,255"/>
+    <color name="paren" value="214,40,40"/>
+    <color name="paren_range" value="219,240,255"/>
+    <color name="comment" value="110,138,160" italic="true"/>
+    <color name="block" value="11,95,182" bold="true"/>
+    <color name="number" value="194,24,91"/>
+    <color name="string" value="46,125,50"/>
+    <color name="keyword" value="27,43,60" bold="true"/>
+    <color name="keyword_value" value="142,36,170"/>
+    <color name="block_type" value="210,106,0" bold="true"/>
+    <color name="function" value="0,131,143" bold="true"/>
+    <color name="const" value="40,53,147"/>
+    <color name="symbol" value="27,43,60"/>
+</colors>

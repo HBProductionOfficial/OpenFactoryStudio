@@ -6,9 +6,11 @@
 #include <QCoreApplication>
 #include <QHash>
 #include <QPoint>
+#include <QtConcurrent/QtConcurrentMap>
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <tuple>
 
 namespace OFS::SpriteEdits {
@@ -204,6 +206,131 @@ int duplicate(SpriteDocument& doc, int index)
     copy.header.raw = {};
     doc.sprites().insert(index + 1, copy);
     return index + 1;
+}
+
+bool samePicture(const SpriteDocument& doc, int a, int b)
+{
+    if (!valid(doc, a) || !valid(doc, b))
+        return false;
+    const SpriteEntry& first = doc.sprites()[a];
+    const SpriteEntry& second = doc.sprites()[b];
+    if (first.pixels == second.pixels)
+        return true;
+    const Image x = doc.image(a);
+    const Image y = doc.image(b);
+    if (x.isNull() || y.isNull() || x.format() != y.format() || x.width() != y.width() || x.height() != y.height() ||
+        x.pixelBuffer() != y.pixelBuffer())
+        return false;
+    if (doc.version() != SffVersion::V1 || first.palette == second.palette)
+        return true;
+    return first.palette && second.palette && first.palette->palette.colors == second.palette->palette.colors;
+}
+
+QList<QList<int>> identicalGroups(const SpriteDocument& doc)
+{
+    auto key = [](const Image& image) {
+        quint64 h = 1469598103934665603ull;
+        auto mix = [&h](quint64 v) {
+            h ^= v;
+            h *= 1099511628211ull;
+        };
+        mix(quint64(image.width()));
+        mix(quint64(image.height()));
+        mix(quint64(image.format()));
+        for (const std::uint8_t b : image.pixels())
+            mix(b);
+        return h;
+    };
+    // An SFF v1 link takes the palette of the sprite it links to, so only sprites with the same palette can share.
+    const bool paletteInPicture = doc.version() == SffVersion::V1;
+    const auto size = [](const SpriteEntry& entry) {
+        return (qint64(entry.width()) << 32) | quint32(entry.height());
+    };
+    QHash<qint64, int> sizes;
+    for (const SpriteEntry& entry : doc.sprites()) {
+        if (entry.pixels)
+            ++sizes[size(entry)];
+    }
+    QList<int> candidates;
+    for (int i = 0; i < doc.spriteCount(); ++i) {
+        if (doc.sprites()[i].pixels && sizes.value(size(doc.sprites()[i])) > 1)
+            candidates << i;
+    }
+    struct Key
+    {
+        bool decoded = false;
+        quint64 hash = 0;
+    };
+    const QList<Key> keys = QtConcurrent::blockingMapped<QList<Key>>(candidates, [&doc, &key](int i) {
+        const Image image = doc.image(i);
+        return image.isNull() ? Key{} : Key{true, key(image)};
+    });
+    QMultiHash<quint64, int> seen;
+    QHash<int, int> groupOf;
+    QList<QList<int>> groups;
+    for (int c = 0; c < candidates.size(); ++c) {
+        if (!keys.at(c).decoded)
+            continue;
+        const int i = candidates.at(c);
+        const SpriteEntry& entry = doc.sprites()[i];
+        const quint64 k = keys.at(c).hash;
+        int match = -1;
+        bool shared = false;
+        std::optional<Image> image;
+        for (auto it = seen.constFind(k); it != seen.cend() && it.key() == k; ++it) {
+            const SpriteEntry& first = doc.sprites()[it.value()];
+            if (first.pixels == entry.pixels) {
+                shared = true;
+                break;
+            }
+            if (!image)
+                image = doc.image(i);
+            const Image other = doc.image(it.value());
+            if (other.format() != image->format() || other.width() != image->width() ||
+                other.height() != image->height() || other.pixelBuffer() != image->pixelBuffer())
+                continue;
+            if (paletteInPicture && first.palette != entry.palette)
+                continue;
+            match = it.value();
+            break;
+        }
+        if (shared)
+            continue;
+        if (match < 0) {
+            seen.insert(k, i);
+        } else if (const auto group = groupOf.constFind(match); group != groupOf.cend()) {
+            groups[*group].append(i);
+        } else {
+            groupOf.insert(match, int(groups.size()));
+            groups.append({match, i});
+        }
+    }
+    return groups;
+}
+
+int linkGroups(SpriteDocument& doc, const QList<QList<int>>& groups)
+{
+    int linked = 0;
+    for (const QList<int>& group : groups) {
+        if (group.size() < 2 || !valid(doc, group.first()))
+            continue;
+        const SpritePixelsPtr pixels = doc.sprites()[group.first()].pixels;
+        for (qsizetype k = 1; k < group.size(); ++k) {
+            if (!valid(doc, group.at(k)) || doc.sprites()[group.at(k)].pixels == pixels)
+                continue;
+            SpriteEntry& entry = doc.sprites()[group.at(k)];
+            entry.pixels = pixels;
+            entry.header.linkedIndex = -1;
+            entry.header.raw = {};
+            ++linked;
+        }
+    }
+    return linked;
+}
+
+int linkIdentical(SpriteDocument& doc)
+{
+    return linkGroups(doc, identicalGroups(doc));
 }
 
 void setImage(SpriteDocument& doc, int index, Image image, bool allInstances)

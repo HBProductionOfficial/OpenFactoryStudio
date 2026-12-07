@@ -22,10 +22,10 @@ private Q_SLOTS:
         context.loadSettings();
         QVERIFY(FirstRunDialog::isNeeded(context));
 
-        QCOMPARE(FirstRunDialog::themes().size(), 6);
+        QCOMPARE(FirstRunDialog::themes().size(), 7);
         FirstRunDialog dialog(context);
         QCOMPARE(dialog.selectedTheme(), 0);
-        QVERIFY(dialog.findChild<QAbstractButton*>(QStringLiteral("theme5")));
+        QVERIFY(dialog.findChild<QAbstractButton*>(QStringLiteral("theme6")));
         const QList<FirstRunDialog::Theme> themes = FirstRunDialog::themes();
         for (int i = 0; i < themes.size(); ++i) {
             auto* button = dialog.findChild<QAbstractButton*>(QStringLiteral("theme%1").arg(i));

@@ -1,0 +1,42 @@
+<h2>[BGCtrl name]</h2>
+<p>A [BGCtrl name] section is a background controller that changes background elements while the round runs, for example to move them or hide them. It belongs to the [BGCtrlDef] above it and runs on that group's timer. What value, x and y mean depends on the type.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-type"></a><b>type</b></td><td>one of: Null, Visible, Enabled, Enable, VelSet, VelAdd, PosSet, PosAdd, Anim, SinX, SinY, <b>required</b></td><td>What the controller does, like VelSet to set the elements' speed or Visible to show and hide them.<ul>
+<li><b>Null</b>: nothing. It's handy for switching a controller off while you test, without deleting it.</li>
+<li><b>Visible</b>: value = 0 hides the elements and value = 1 shows them. Hidden elements keep running, so their animations go on.</li>
+<li><b>Enabled</b> (also written Enable): value = 0 turns the elements off and value = 1 turns them back on. An element that's off is hidden and frozen, so its animation pauses.</li>
+<li><b>VelSet</b>: sets the elements' speed to x and y, in pixels per tick.</li>
+<li><b>VelAdd</b>: adds x and y to the elements' speed.</li>
+<li><b>PosSet</b>: moves the elements to the position x, y.</li>
+<li><b>PosAdd</b>: moves the elements by x and y from where they are.</li>
+<li><b>Anim</b>: switches the elements to the animation whose action number is in value.</li>
+<li><b>SinX</b>: changes the left and right sine wave of the elements. value is amplitude, period, phase, the same as sin.x.</li>
+<li><b>SinY</b>: changes the up and down sine wave the same way, like sin.y.</li>
+</ul></td></tr>
+<tr><td><a name="param-time"></a><b>time</b></td><td>3 integers, <b>required</b></td><td>When the controller acts, as start, end, loop time in ticks of its own timer. It's active between start and end. Left out, end is the same as start, so the controller acts for one tick. The loop time sets its timer back to 0; with -1 or no loop time it doesn't reset itself, but the group's looptime can still reset it.</td></tr>
+<tr><td><a name="param-ctrlid"></a><b>ctrlID</b></td><td>up to 10 integers</td><td>The ids of the background elements this controller acts on. It replaces the list from the [BGCtrlDef]. Left out, the group's list is used.</td></tr>
+<tr><td><a name="param-value"></a><b>value</b></td><td>integer, or 3 floats for SinX and SinY</td><td>The controller's setting, and what it means depends on the type. Visible and Enabled take 0 or 1. Anim takes an action number. SinX and SinY take amplitude, period, phase. The other types don't use it.</td></tr>
+<tr><td><a name="param-x"></a><b>x</b></td><td>float</td><td>The x amount for VelSet, VelAdd, PosSet and PosAdd. It's a speed in pixels per tick for the Vel types and a position or distance for the Pos types, and positive goes right. Left out, the x value isn't changed.</td></tr>
+<tr><td><a name="param-y"></a><b>y</b></td><td>float</td><td>The y amount for VelSet, VelAdd, PosSet and PosAdd. It works like x, and positive goes down. Left out, the y value isn't changed.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[BGCtrlDef Pier]
+looptime = 120
+ctrlID = 7
+
+[BGCtrl Sign on]
+type = Visible
+time = 0
+value = 1
+
+[BGCtrl Sign off]
+type = Visible
+time = 60
+value = 0
+
+[BGCtrl Bird]
+type = VelSet
+time = 0
+ctrlID = 8
+x = 1.5</pre>

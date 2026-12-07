@@ -488,20 +488,43 @@ def check_data_dir(db: SyntaxDB, data_dir: Path) -> list[str]:
                     errors.append(f'docs/{lang.name}: unknown variant folder "{variant.name}"')
                 if variant.is_dir():
                     for page in variant.iterdir():
+                        label = f'docs/{lang.name}/{variant.name}/{page.name}'
+                        if variant.name == 'common' and page.name in OTHER_PAGES:
+                            errors += check_doc_page(db, page, label, None)
+                            continue
+                        key = re.match(r'^key\.([a-z]+)\.([a-z0-9-]+)\.html$', page.name)
+                        if key and variant.name == 'common':
+                            ftype, section = key.group(1), key.group(2).replace('-', ' ')
+                            if not any(b.section.lower() == section for b in db.files.get(ftype, [])) and \
+                                    (ftype, section) != ('state', 'state'):
+                                errors.append(f'{label}: no section [{section}] in file type "{ftype}"')
+                                continue
+                            errors += check_doc_page(db, page, label, ftype)
+                            continue
                         if not re.match(r'^(sctrl|trigger)\.[a-z0-9_]+\.html$', page.name):
                             errors.append(f'docs/{lang.name}/{variant.name}: unexpected file "{page.name}"')
                             continue
-                        errors += check_doc_page(db, page, f'docs/{lang.name}/{variant.name}/{page.name}')
+                        errors += check_doc_page(db, page, label)
     return errors
 
 
-def check_doc_page(db: SyntaxDB, page: Path, label: str) -> list[str]:
-    """Pages are HTML fragments. The code in their last <pre> block must be valid."""
+OTHER_PAGES = ('air.html', 'zss.html', 'redirect.html')
+
+
+def check_doc_page(db: SyntaxDB, page: Path, label: str, ftype: str | None = 'state') -> list[str]:
+    """Pages are HTML fragments. Parameter rows need an anchor, which Ctrl+click scrolls to."""
     text = page.read_text(encoding='utf-8')
     try:
         ET.fromstring('<div>' + text + '</div>')
     except ET.ParseError as e:
         return [f'{label}: not well-formed ({e})']
+    unmarked = re.findall(r'<tr><td><b>([^<]+)</b>', text)
+    if unmarked:
+        return [f'{label}: row "{unmarked[0]}" has no <a name="param-..."> anchor']
+    if any(mark in text for mark in ('\u00b7', '\u2014', '\u2013')):
+        return [f'{label}: has a middle dot or a dash that should be a comma or a period']
+    if ftype is None:
+        return []
     blocks = re.findall(r'<pre>(.*?)</pre>', text, re.S)
     if not blocks:
         return [f'{label}: no example']
@@ -512,7 +535,7 @@ def check_doc_page(db: SyntaxDB, page: Path, label: str) -> list[str]:
             if '=' in line:
                 lines.append('trigger1 = ' + line.split('=', 1)[1])
         example = '[State 0, Example]\ntype = CtrlSet\nvalue = 1\n' + '\n'.join(lines)
-    return unknowns_in(db, example, 'state', label)
+    return unknowns_in(db, example, ftype, label)
 
 
 def unknowns_in(db: SyntaxDB, text: str, ftype: str, label: str) -> list[str]:

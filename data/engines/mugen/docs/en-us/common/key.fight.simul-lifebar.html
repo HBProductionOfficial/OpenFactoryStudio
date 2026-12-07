@@ -1,0 +1,74 @@
+<h2>[Simul Lifebar]</h2>
+<p>The [Simul Lifebar] section draws the life bars for Simul team matches, where both characters of a team fight at the same time. In the key names N stands for the player number from 1 to 4: p3 is player 1's partner and p4 is player 2's partner.</p>
+<p>The keys work the same as in [Lifebar]. Each bar has the pieces bg0, bg1 and bg2, drawn first, then mid and front, and mid and front are cut to fit inside range.x as the character loses life. In the stock fight.def only p1 and p2 have bg pieces, and the bars of p3 and p4 sit 3 pixels below theirs.</p>
+<p>The 1280x720 motif that comes with 1.0 makes every simul bar half as tall with mid.scale and front.scale = 1,0.5.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pn.pos"></a><b>pN.pos</b></td><td>2 floats</td><td>Where player N's life bar goes on the screen, as x, y from the top left corner. The offset of every piece and both range.x values count from this point.</td></tr>
+<tr><td><a name="param-pn.range.x"></a><b>pN.range.x</b></td><td>2 integers</td><td>The part of the screen that mid and front fill, as two x positions counted from pN.pos. The bar fills the space between them and gets shorter as life drops. For p1 and p3 the second value is usually negative, so the bar runs to the left, and for p2 and p4 it's positive.</td></tr>
+<tr><td><a name="param-pn.bgn.anim"></a><b>pN.bg0.anim, pN.bg1.anim, pN.bg2.anim</b></td><td>integer</td><td>An animation for a background piece of player N's life bar, by its [Begin Action] number in fight.def. The bg pieces are drawn first, bg0 at the back, then bg1 and bg2, and they always show at full size. The stock bars use bg0 for a dark backdrop, an animation drawn with subtractive blending.</td></tr>
+<tr><td><a name="param-pn.bgn.spr"></a><b>pN.bg0.spr, pN.bg1.spr, pN.bg2.spr</b></td><td>2 integers</td><td>A sprite for a background piece of player N's life bar, as group, number in the sff file from [Files]. A piece uses only one of spr, anim and font.</td></tr>
+<tr><td><a name="param-pn.bgn.font"></a><b>pN.bg0.font, pN.bg1.font, pN.bg2.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for text on a background piece of player N's life bar, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.bgn.text"></a><b>pN.bg0.text, pN.bg1.text, pN.bg2.text</b></td><td>text</td><td>The text a background piece of player N's life bar shows, drawn with the font from its font key.</td></tr>
+<tr><td><a name="param-pn.bgn.offset"></a><b>pN.bg0.offset, pN.bg1.offset, pN.bg2.offset</b></td><td>2 floats</td><td>Moves a background piece of player N's life bar away from pN.pos, as x, y. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.bgn.displaytime"></a><b>pN.bg0.displaytime, pN.bg1.displaytime, pN.bg2.displaytime</b></td><td>integer</td><td>How long a background piece of player N's life bar shows, in ticks. The bars stay up the whole round, and the stock files never set it on them.</td></tr>
+<tr><td><a name="param-pn.bgn.facing"></a><b>pN.bg0.facing, pN.bg1.facing, pN.bg2.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip a background piece of player N's life bar left to right. The default, 1, leaves it as drawn. The pieces of p2 and p4 usually get -1 so the bar mirrors the one on the other side. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.bgn.vfacing"></a><b>pN.bg0.vfacing, pN.bg1.vfacing, pN.bg2.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip a background piece of player N's life bar upside down. The default, 1, leaves it as drawn. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.bgn.layerno"></a><b>pN.bg0.layerno, pN.bg1.layerno, pN.bg2.layerno</b></td><td>integer, 0 to 2</td><td>The layer a background piece of player N's life bar is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.bgn.scale"></a><b>pN.bg0.scale, pN.bg1.scale, pN.bg2.scale</b></td><td>2 floats</td><td>Scales a background piece of player N's life bar, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.mid.anim"></a><b>pN.mid.anim</b></td><td>integer</td><td>An animation for the mid piece of player N's life bar, by its [Begin Action] number in fight.def. mid sits between the bg pieces and front and shows the life just lost: when life drops, front shrinks at once and mid catches up a moment later. range.x cuts it to length. The 1280x720 motif that comes with 1.0 uses a blinking animation here.</td></tr>
+<tr><td><a name="param-pn.mid.spr"></a><b>pN.mid.spr</b></td><td>2 integers</td><td>A sprite for the mid piece of player N's life bar, as group, number in the sff file from [Files]. mid is the part of the bar that shows the life just lost, and range.x cuts it to length. A piece uses only one of spr, anim and font.</td></tr>
+<tr><td><a name="param-pn.mid.font"></a><b>pN.mid.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for text on the mid piece of player N's life bar, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.mid.text"></a><b>pN.mid.text</b></td><td>text</td><td>The text the mid piece of player N's life bar shows, drawn with the font from its font key.</td></tr>
+<tr><td><a name="param-pn.mid.offset"></a><b>pN.mid.offset</b></td><td>2 floats</td><td>Moves the mid piece of player N's life bar away from pN.pos, as x, y. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.mid.displaytime"></a><b>pN.mid.displaytime</b></td><td>integer</td><td>How long the mid piece of player N's life bar shows, in ticks. The bars stay up the whole round, and the stock files never set it on them.</td></tr>
+<tr><td><a name="param-pn.mid.facing"></a><b>pN.mid.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the mid piece of player N's life bar left to right. The default, 1, leaves it as drawn. The pieces of p2 and p4 usually get -1 so the bar mirrors the one on the other side. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.mid.vfacing"></a><b>pN.mid.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the mid piece of player N's life bar upside down. The default, 1, leaves it as drawn. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.mid.layerno"></a><b>pN.mid.layerno</b></td><td>integer, 0 to 2</td><td>The layer the mid piece of player N's life bar is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.mid.scale"></a><b>pN.mid.scale</b></td><td>2 floats</td><td>Scales the mid piece of player N's life bar, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.front.anim"></a><b>pN.front.anim</b></td><td>integer</td><td>An animation for the front of player N's life bar, by its [Begin Action] number in fight.def. front shows how much life is left and is drawn over the other pieces. range.x cuts it to length, so it gets shorter as the character takes damage.</td></tr>
+<tr><td><a name="param-pn.front.spr"></a><b>pN.front.spr</b></td><td>2 integers</td><td>A sprite for the front of player N's life bar, as group, number in the sff file from [Files]. front shows how much life is left, and range.x cuts it to length. A piece uses only one of spr, anim and font.</td></tr>
+<tr><td><a name="param-pn.front.font"></a><b>pN.front.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for text on the front of player N's life bar, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.front.text"></a><b>pN.front.text</b></td><td>text</td><td>The text the front of player N's life bar shows, drawn with the font from its font key.</td></tr>
+<tr><td><a name="param-pn.front.offset"></a><b>pN.front.offset</b></td><td>2 floats</td><td>Moves the front of player N's life bar away from pN.pos, as x, y. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.front.displaytime"></a><b>pN.front.displaytime</b></td><td>integer</td><td>How long the front of player N's life bar shows, in ticks. The bars stay up the whole round, and the stock files never set it on them.</td></tr>
+<tr><td><a name="param-pn.front.facing"></a><b>pN.front.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the front of player N's life bar left to right. The default, 1, leaves it as drawn. The pieces of p2 and p4 usually get -1 so the bar mirrors the one on the other side. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.front.vfacing"></a><b>pN.front.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the front of player N's life bar upside down. The default, 1, leaves it as drawn. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.front.layerno"></a><b>pN.front.layerno</b></td><td>integer, 0 to 2</td><td>The layer the front of player N's life bar is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.front.scale"></a><b>pN.front.scale</b></td><td>2 floats</td><td>Scales the front of player N's life bar, as x, y. Default 1,1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Simul Lifebar]
+p1.pos = 140,12
+p1.bg0.anim = 20
+p1.bg1.spr = 21,0
+p1.mid.spr = 22,0
+p1.mid.offset = 0,-1
+p1.front.spr = 23,0
+p1.front.offset = 0,-1
+p1.range.x = 0,-127
+p2.pos = 178,12
+p2.bg0.anim = 20
+p2.bg0.facing = -1
+p2.bg1.spr = 21,0
+p2.bg1.facing = -1
+p2.mid.spr = 22,0
+p2.mid.offset = 0,-1
+p2.mid.facing = -1
+p2.front.spr = 23,0
+p2.front.offset = 0,-1
+p2.front.facing = -1
+p2.range.x = 0,127
+p3.pos = 140,15
+p3.mid.spr = 22,0
+p3.front.spr = 23,0
+p3.range.x = 0,-127
+p4.pos = 178,15
+p4.mid.spr = 22,0
+p4.mid.facing = -1
+p4.front.spr = 23,0
+p4.front.facing = -1
+p4.range.x = 0,127
+
+[Begin Action 20]
+20,0, 0,0, 1, , S</pre>

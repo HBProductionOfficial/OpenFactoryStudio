@@ -176,6 +176,10 @@ QList<QPair<QString, QString>> RunConfiguration::parameterPresets()
         {RunConfigurationTexts::tr("Current motif"), QStringLiteral("-r %0")},
         {RunConfigurationTexts::tr("KFM vs KFM on current Stage"), QStringLiteral("kfm kfm -s %0")},
         {RunConfigurationTexts::tr("KFM vs KFM on current motif"), QStringLiteral("kfm kfm -r %0")},
+        {RunConfigurationTexts::tr("Ikemen GO: current char vs KFM"), QStringLiteral("-p1 %0 -p2 kfm")},
+        {RunConfigurationTexts::tr("Ikemen GO: current char vs KFM AI"), QStringLiteral("-p1 %0 -p2 kfm -p2.ai 8")},
+        {RunConfigurationTexts::tr("Ikemen GO: current char vs current char"), QStringLiteral("-p1 %0 -p2 %0")},
+        {RunConfigurationTexts::tr("Ikemen GO: KFM vs KFM on current stage"), QStringLiteral("-p1 kfm -p2 kfm -s %0")},
     };
 }
 

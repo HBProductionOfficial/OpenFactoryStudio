@@ -1,0 +1,47 @@
+<h2>[Command]</h2>
+<p>A [Command] section in the .cmd file defines one input, like a quarter circle forward plus x, and gives it a name. Moves check for it with the command trigger, usually in the [State -1] sections under [Statedef -1], as in <code>trigger1 = command = "QCF_x"</code>.</p>
+<p>[Statedef -1] runs every tick, whatever state the player is in, which is why moves usually start from there.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-name"></a><b>name</b></td><td>text in double quotes, <b>required</b></td><td>The name the command trigger looks for. It's case-sensitive, so "QCF_x" and "qcf_x" are two different commands. Several [Command] sections can share one name, and then any of their inputs counts.</td></tr>
+<tr><td><a name="param-command"></a><b>command</b></td><td>steps separated by commas, <b>required</b></td><td>The input the player has to do, as a list of steps separated by commas. The steps are done in the order they're written, and each one is a direction or a button.
+<ul>
+<li>Directions are in capitals: <code>F</code> forward (the way the character faces), <code>B</code> back, <code>U</code> up, <code>D</code> down, and the diagonals <code>DF</code>, <code>DB</code>, <code>UF</code> and <code>UB</code>.</li>
+<li>Buttons are in lower case: <code>a</code>, <code>b</code>, <code>c</code>, <code>x</code>, <code>y</code>, <code>z</code>, and <code>s</code> for Start.</li>
+<li>A step on its own is a press. <code>D, DF, F, x</code> is down, down-forward, forward, then x.</li>
+<li><code>/</code> in front means hold. <code>/D</code> is holding down, and <code>/F, y</code> is pressing y while forward is held.</li>
+<li><code>~</code> in front means release, so <code>~a</code> is letting go of a. A number right after the <code>~</code> is how many ticks the key has to be held before it's let go: <code>~40a</code> means hold a for at least 40 ticks, then release it. Charge moves are made this way.</li>
+<li><code>$</code> in front of a direction also accepts the two diagonals that contain it. <code>$D</code> matches D, DF or DB, and <code>$U</code> matches U, UF or UB.</li>
+<li><code>+</code> between buttons means they're pressed at the same time, like <code>a+b</code> or <code>x+y+z</code>.</li>
+<li><code>&gt;</code> in front means this step has to come straight after the one before, with no other key pressed or let go in between. <code>b, &gt;~b</code> is a press and release of b with nothing else touched.</li>
+<li>The symbols can be mixed. <code>~45$B, F, x</code> means hold back or a back diagonal for 45 ticks, let go, then press forward and x.</li>
+<li>Two of the same direction in a row get a release put between them, so <code>F, F</code> is read as <code>F, &gt;~F, &gt;F</code> and the player has to let go between the two taps.</li>
+<li>Motions are easier to do when they start with a release, like <code>~D, DF, F, x</code>.</li>
+</ul></td></tr>
+<tr><td><a name="param-time"></a><b>time</b></td><td>integer</td><td>How many ticks the player has to do the whole command, from the first step to the last. At normal speed 60 ticks make one second. When it's left out, command.time from [Defaults] is used.</td></tr>
+<tr><td><a name="param-buffer.time"></a><b>buffer.time</b></td><td>integer</td><td>How many ticks the command stays true after it's done. At 1 it only counts on the tick the last step is done. With 3 or 4, an input can come a little early and still work, which helps with combos and with attacks right as the player gets up. The catch is that the command stays true that whole time, so a quick attack can come out more than once. Hold-only commands like <code>/F</code> always act as if it were 1. When it's left out, command.buffer.time from [Defaults] is used.</td></tr>
+</table>
+<h3>Notes</h3>
+<ul><li>In [Statedef -1], put the entry for a longer command above any entry for a shorter command it contains, like QCF_x above plain x. If the short one is checked first, it fires first.</li><li>The common states need four commands in every .cmd file: holdfwd (<code>/$F</code>), holdback (<code>/$B</code>), holdup (<code>/$U</code>) and holddown (<code>/$D</code>).</li></ul>
+<h3>Example</h3>
+<pre>[Command]
+name = "QCF_x"
+command = ~D, DF, F, x
+
+[Command]
+name = "charge_back_y"
+command = ~45$B, F, y
+time = 10
+
+[Command]
+name = "holdfwd"
+command = /$F
+
+[Statedef -1]
+
+[State -1, Fireball]
+type = ChangeState
+value = 1000
+triggerall = command = "QCF_x"
+trigger1 = statetype != A
+trigger1 = ctrl</pre>

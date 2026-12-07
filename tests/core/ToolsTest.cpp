@@ -333,7 +333,7 @@ private Q_SLOTS:
         QVERIFY(RunConfiguration::writeEngineSettings(loaded, path));
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), QByteArray("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration/>\n"));
-        QCOMPARE(RunConfiguration::parameterPresets().size(), 7);
+        QCOMPARE(RunConfiguration::parameterPresets().size(), 11);
     }
 
     void encodings()

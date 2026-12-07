@@ -1,0 +1,278 @@
+<h2>[Select Info]</h2>
+<p>The [Select Info] section of system.def sets up the character select screen, with its grid of character boxes, the cursors, the big portraits and names, the stage select and the team menus. The background behind it comes from the [SelectBGdef] and [SelectBG] sections.</p>
+<p>Keys that start with pN come in two copies, p1 for player 1's side of the screen and p2 for player 2's side. Keys that start with sysexplodN are numbered from sysexplod0 up.</p>
+<p>Most parts of the screen are display elements, and they all take the same properties:</p>
+<ul>
+<li><b>anim</b>: an animation, by the number of a [Begin Action] in system.def.</li>
+<li><b>spr</b>: a sprite, as group, number in the SFF named by spr in [Files].</li>
+<li><b>font</b>: a font, as font number from [Files], color bank and alignment (1 left, 0 center, -1 right). In 1.0 and later three more numbers can follow, a red, green, blue color adjustment. 256,256,256 leaves the colors as they are. A font number of -1 draws nothing.</li>
+<li><b>text</b>: the text drawn with the font.</li>
+<li><b>offset</b>: x, y from the element's base position. Default 0,0.</li>
+<li><b>displaytime</b>: how many ticks the element is shown.</li>
+<li><b>facing</b> and <b>vfacing</b>: facing = -1 flips the element left to right, and vfacing = -1 flips it upside down. 1 leaves it as it is. Text doesn't flip.</li>
+<li><b>layerno</b>: the layer the element is drawn on. A higher layer is drawn over a lower one.</li>
+<li><b>scale</b>: x, y size multipliers. Default 1,1.</li>
+</ul>
+<p>An element shows one of anim, spr or font. The stock screenpacks only set a few of these properties on each element.</p>
+
+<h3>Screen and title</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the select screen takes to fade in.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the select screen takes to fade out.</td></tr>
+<tr><td><a name="param-title.offset"></a><b>title.offset</b></td><td>2 numbers</td><td>Where the title of the select screen is drawn, as x, y. The title names the game mode being played, like Arcade Mode.</td></tr>
+<tr><td><a name="param-title.font"></a><b>title.font</b></td><td>font: number, bank, alignment</td><td>The font of the select screen's title. -1 hides the title.</td></tr>
+<tr><td><a name="param-cancel.snd"></a><b>cancel.snd</b></td><td>sound: group, number</td><td>The sound when a player backs out of the select screen with cancel.</td></tr>
+</table>
+
+<h3>Grid and cells</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-rows"></a><b>rows</b></td><td>integer</td><td>How many rows of character boxes the grid has.</td></tr>
+<tr><td><a name="param-columns"></a><b>columns</b></td><td>integer</td><td>How many columns of character boxes the grid has. Rows times columns is the number of boxes on the screen.</td></tr>
+<tr><td><a name="param-wrapping"></a><b>wrapping</b></td><td>0 or 1</td><td>1 lets the cursors wrap around, so moving off one edge of the grid comes back in on the other side.</td></tr>
+<tr><td><a name="param-pos"></a><b>pos</b></td><td>2 numbers</td><td>Where the grid is drawn, as x, y of its top left corner.</td></tr>
+<tr><td><a name="param-showemptyboxes"></a><b>showemptyboxes</b></td><td>0 or 1</td><td>1 draws the cell background in cells that have no character too. With 0 those cells stay blank.</td></tr>
+<tr><td><a name="param-moveoveremptyboxes"></a><b>moveoveremptyboxes</b></td><td>0 or 1</td><td>1 lets the cursors move onto cells that have no character.</td></tr>
+<tr><td><a name="param-cell.size"></a><b>cell.size</b></td><td>2 integers</td><td>The width and height of each cell in pixels.</td></tr>
+<tr><td><a name="param-cell.spacing"></a><b>cell.spacing</b></td><td>integer</td><td>The gap between cells in pixels.</td></tr>
+<tr><td><a name="param-cell.bg.spr"></a><b>cell.bg.spr</b></td><td>sprite: group, number</td><td>The sprite drawn as the background of each cell. Use a sprite here, since cells can't be animated.</td></tr>
+<tr><td><a name="param-cell.bg.scale"></a><b>cell.bg.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the cell background, as x, y.</td></tr>
+<tr><td><a name="param-cell.random.spr"></a><b>cell.random.spr</b></td><td>sprite: group, number</td><td>The icon of the random select box, the one a randomselect line in select.def adds. It can't be animated either.</td></tr>
+<tr><td><a name="param-cell.random.scale"></a><b>cell.random.scale</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Scales the random select icon, as x, y.</td></tr>
+<tr><td><a name="param-cell.random.switchtime"></a><b>cell.random.switchtime</b></td><td>integer</td><td>How many ticks the random select box waits before it shows another character's portrait while a cursor is on it.</td></tr>
+<tr><td><a name="param-portrait.spr"></a><b>portrait.spr</b></td><td>sprite: group, number</td><td>The small portrait shown in each cell. It comes from each character's own SFF, where the small portrait is sprite 9000,0, so leave this at 9000,0.</td></tr>
+<tr><td><a name="param-portrait.offset"></a><b>portrait.offset</b></td><td>2 numbers</td><td>Moves the small portraits inside their cells, as x, y.</td></tr>
+<tr><td><a name="param-portrait.scale"></a><b>portrait.scale</b></td><td>2 numbers</td><td>Scales the small portraits, as x, y. Use it to fit portraits into cells of a different size.</td></tr>
+</table>
+
+<h3>Cursors</h3>
+<p>Each player has an active cursor, shown while the player is still choosing, and a done cursor, which marks the cell once the player has picked a character.</p>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pn.cursor.startcell"></a><b>pN.cursor.startcell</b></td><td>2 integers</td><td>The cell where the player's cursor starts, as row, column. Both count from 0, so 0,0 is the top left cell.</td></tr>
+<tr><td><a name="param-pn.cursor.blink"></a><b>pN.cursor.blink</b></td><td>0 or 1</td><td>1 makes this player's cursor blink while it's on the same cell as the other player's cursor.</td></tr>
+<tr><td><a name="param-pn.cursor.move.snd"></a><b>pN.cursor.move.snd</b></td><td>sound: group, number</td><td>The sound when the player's cursor moves to another cell.</td></tr>
+<tr><td><a name="param-pn.cursor.done.snd"></a><b>pN.cursor.done.snd</b></td><td>sound: group, number</td><td>The sound when the player picks a character.</td></tr>
+<tr><td><a name="param-pn.random.move.snd"></a><b>pN.random.move.snd</b></td><td>sound: group, number</td><td>The sound played each time the random select box changes portrait under the player's cursor.</td></tr>
+<tr><td><a name="param-random.move.snd.cancel"></a><b>random.move.snd.cancel</b></td><td>0 or 1</td><td>1 makes the random select sound cut off its last copy each time it plays again, so the copies don't pile up.</td></tr>
+<tr><td><a name="param-pn.cursor.active.anim"></a><b>pN.cursor.active.anim</b></td><td>integer</td><td>An animation for the active cursor, the one shown while the player is still choosing.</td></tr>
+<tr><td><a name="param-pn.cursor.active.spr"></a><b>pN.cursor.active.spr</b></td><td>sprite: group, number</td><td>A sprite for the active cursor.</td></tr>
+<tr><td><a name="param-pn.cursor.active.font"></a><b>pN.cursor.active.font</b></td><td>font: number, bank, alignment</td><td>A font for drawing the active cursor as text.</td></tr>
+<tr><td><a name="param-pn.cursor.active.text"></a><b>pN.cursor.active.text</b></td><td>text</td><td>The text of the active cursor, when it uses a font.</td></tr>
+<tr><td><a name="param-pn.cursor.active.offset"></a><b>pN.cursor.active.offset</b></td><td>2 numbers</td><td>Moves the active cursor, as x, y from the cell it's on.</td></tr>
+<tr><td><a name="param-pn.cursor.active.displaytime"></a><b>pN.cursor.active.displaytime</b></td><td>integer</td><td>How many ticks the active cursor is shown.</td></tr>
+<tr><td><a name="param-pn.cursor.active.facing"></a><b>pN.cursor.active.facing</b></td><td>1 or -1</td><td>-1 flips the active cursor left to right.</td></tr>
+<tr><td><a name="param-pn.cursor.active.vfacing"></a><b>pN.cursor.active.vfacing</b></td><td>1 or -1</td><td>-1 flips the active cursor upside down.</td></tr>
+<tr><td><a name="param-pn.cursor.active.layerno"></a><b>pN.cursor.active.layerno</b></td><td>integer</td><td>The layer the active cursor is drawn on.</td></tr>
+<tr><td><a name="param-pn.cursor.active.scale"></a><b>pN.cursor.active.scale</b></td><td>2 numbers</td><td>Scales the active cursor, as x, y.</td></tr>
+<tr><td><a name="param-pn.cursor.done.anim"></a><b>pN.cursor.done.anim</b></td><td>integer</td><td>An animation for the done cursor, which marks the cell once the player has picked a character.</td></tr>
+<tr><td><a name="param-pn.cursor.done.spr"></a><b>pN.cursor.done.spr</b></td><td>sprite: group, number</td><td>A sprite for the done cursor.</td></tr>
+<tr><td><a name="param-pn.cursor.done.font"></a><b>pN.cursor.done.font</b></td><td>font: number, bank, alignment</td><td>A font for drawing the done cursor as text.</td></tr>
+<tr><td><a name="param-pn.cursor.done.text"></a><b>pN.cursor.done.text</b></td><td>text</td><td>The text of the done cursor, when it uses a font.</td></tr>
+<tr><td><a name="param-pn.cursor.done.offset"></a><b>pN.cursor.done.offset</b></td><td>2 numbers</td><td>Moves the done cursor, as x, y from its cell.</td></tr>
+<tr><td><a name="param-pn.cursor.done.displaytime"></a><b>pN.cursor.done.displaytime</b></td><td>integer</td><td>How many ticks the done cursor is shown.</td></tr>
+<tr><td><a name="param-pn.cursor.done.facing"></a><b>pN.cursor.done.facing</b></td><td>1 or -1</td><td>-1 flips the done cursor left to right.</td></tr>
+<tr><td><a name="param-pn.cursor.done.vfacing"></a><b>pN.cursor.done.vfacing</b></td><td>1 or -1</td><td>-1 flips the done cursor upside down.</td></tr>
+<tr><td><a name="param-pn.cursor.done.layerno"></a><b>pN.cursor.done.layerno</b></td><td>integer</td><td>The layer the done cursor is drawn on.</td></tr>
+<tr><td><a name="param-pn.cursor.done.scale"></a><b>pN.cursor.done.scale</b></td><td>2 numbers</td><td>Scales the done cursor, as x, y.</td></tr>
+</table>
+
+<h3>Big portraits and names</h3>
+<p>Each side shows a big portrait and the name of the character under its cursor. The big portrait comes from the character's own SFF.</p>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pn.face.anim"></a><b>pN.face.anim</b></td><td>integer</td><td>An animation for the big portrait element. The stock screenpacks use spr here.</td></tr>
+<tr><td><a name="param-pn.face.spr"></a><b>pN.face.spr</b></td><td>sprite: group, number</td><td>The sprite of the big portrait, taken from the character's own SFF. Characters keep their big portrait at 9000,1, so leave this at 9000,1.</td></tr>
+<tr><td><a name="param-pn.face.font"></a><b>pN.face.font</b></td><td>font: number, bank, alignment</td><td>A font for the big portrait element. The stock screenpacks don't use it.</td></tr>
+<tr><td><a name="param-pn.face.text"></a><b>pN.face.text</b></td><td>text</td><td>Text for the big portrait element, drawn with face.font.</td></tr>
+<tr><td><a name="param-pn.face.offset"></a><b>pN.face.offset</b></td><td>2 numbers</td><td>Where the big portrait is drawn, as x, y.</td></tr>
+<tr><td><a name="param-pn.face.displaytime"></a><b>pN.face.displaytime</b></td><td>integer</td><td>How many ticks the big portrait is shown.</td></tr>
+<tr><td><a name="param-pn.face.facing"></a><b>pN.face.facing</b></td><td>1 or -1</td><td>Which way the big portrait faces: 1 as drawn, -1 flipped. Player 2's side usually gets -1 so the two portraits face each other.</td></tr>
+<tr><td><a name="param-pn.face.vfacing"></a><b>pN.face.vfacing</b></td><td>1 or -1</td><td>-1 flips the big portrait upside down.</td></tr>
+<tr><td><a name="param-pn.face.layerno"></a><b>pN.face.layerno</b></td><td>integer</td><td>The layer the big portrait is drawn on.</td></tr>
+<tr><td><a name="param-pn.face.scale"></a><b>pN.face.scale</b></td><td>2 numbers</td><td>Scales the big portrait, as x, y.</td></tr>
+<tr><td><a name="param-pn.face.window"></a><b>pN.face.window</b></td><td>4 integers <i>(1.0 and later)</i></td><td>A box on the screen that the big portrait is cut to, as x1, y1, x2, y2. The parts of the portrait outside it aren't drawn.</td></tr>
+<tr><td><a name="param-pn.name.anim"></a><b>pN.name.anim</b></td><td>integer</td><td>An animation for the name element. The stock screenpacks draw the name with font.</td></tr>
+<tr><td><a name="param-pn.name.spr"></a><b>pN.name.spr</b></td><td>sprite: group, number</td><td>A sprite for the name element.</td></tr>
+<tr><td><a name="param-pn.name.font"></a><b>pN.name.font</b></td><td>font: number, bank, alignment</td><td>The font of the character's name. -1 hides the name.</td></tr>
+<tr><td><a name="param-pn.name.text"></a><b>pN.name.text</b></td><td>text</td><td>Text for the name element. The character's name itself comes from the character's .def file.</td></tr>
+<tr><td><a name="param-pn.name.offset"></a><b>pN.name.offset</b></td><td>2 numbers</td><td>Where the character's name is drawn, as x, y.</td></tr>
+<tr><td><a name="param-pn.name.displaytime"></a><b>pN.name.displaytime</b></td><td>integer</td><td>How many ticks the name is shown.</td></tr>
+<tr><td><a name="param-pn.name.facing"></a><b>pN.name.facing</b></td><td>1 or -1</td><td>-1 flips the name element left to right. Names drawn with a font don't flip.</td></tr>
+<tr><td><a name="param-pn.name.vfacing"></a><b>pN.name.vfacing</b></td><td>1 or -1</td><td>-1 flips the name element upside down. Names drawn with a font don't flip.</td></tr>
+<tr><td><a name="param-pn.name.layerno"></a><b>pN.name.layerno</b></td><td>integer</td><td>The layer the name is drawn on.</td></tr>
+<tr><td><a name="param-pn.name.scale"></a><b>pN.name.scale</b></td><td>2 numbers</td><td>Scales the name, as x, y.</td></tr>
+<tr><td><a name="param-pn.name.spacing"></a><b>pN.name.spacing</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>The distance from one name to the next when a side picks more than one character, as x, y.</td></tr>
+</table>
+
+<h3>Stage select</h3>
+<p>In modes where the players pick the stage, like versus and training, the stage's name shows after the characters are picked.</p>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-stage.pos"></a><b>stage.pos</b></td><td>2 numbers</td><td>Where the stage name is drawn during stage select, as x, y.</td></tr>
+<tr><td><a name="param-stage.active.font"></a><b>stage.active.font</b></td><td>font: number, bank, alignment</td><td>The font of the stage name while the player is choosing.</td></tr>
+<tr><td><a name="param-stage.activen.font"></a><b>stage.active2.font</b></td><td>font: number, bank, alignment</td><td>A second font for the stage name while the player is choosing. The name switches between this and stage.active.font, which makes it blink.</td></tr>
+<tr><td><a name="param-stage.done.font"></a><b>stage.done.font</b></td><td>font: number, bank, alignment</td><td>The font of the stage name once the stage is picked.</td></tr>
+<tr><td><a name="param-stage.move.snd"></a><b>stage.move.snd</b></td><td>sound: group, number</td><td>The sound when the player moves to another stage.</td></tr>
+<tr><td><a name="param-stage.done.snd"></a><b>stage.done.snd</b></td><td>sound: group, number</td><td>The sound when the player picks the stage.</td></tr>
+</table>
+
+<h3>Team menus</h3>
+<p>In team modes each side picks a team mode, like Single, Simul or Turns, from a team menu before picking characters. Icons next to an item show how many characters the team gets. The self title shows when a player picks the mode of their own team. The enemy title shows when the menu sets the mode of the opposing team, as in team arcade.</p>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-teammenu.move.wrapping"></a><b>teammenu.move.wrapping</b></td><td>0 or 1</td><td>1 lets the cursor of the team menus wrap from the last item to the first and back.</td></tr>
+<tr><td><a name="param-pn.teammenu.pos"></a><b>pN.teammenu.pos</b></td><td>2 numbers</td><td>Where this side's team menu is drawn, as x, y. The parts of the menu are placed from this point.</td></tr>
+<tr><td><a name="param-pn.teammenu.move.snd"></a><b>pN.teammenu.move.snd</b></td><td>sound: group, number</td><td>The sound when the cursor moves to another item of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.snd"></a><b>pN.teammenu.value.snd</b></td><td>sound: group, number</td><td>The sound when the player changes how many characters the team gets.</td></tr>
+<tr><td><a name="param-pn.teammenu.done.snd"></a><b>pN.teammenu.done.snd</b></td><td>sound: group, number</td><td>The sound when the player confirms the team mode.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.offset"></a><b>pN.teammenu.item.offset</b></td><td>2 numbers</td><td>Where the first item of the team menu goes, as x, y from teammenu.pos.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.spacing"></a><b>pN.teammenu.item.spacing</b></td><td>2 numbers</td><td>The distance from one team menu item to the next, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.font"></a><b>pN.teammenu.item.font</b></td><td>font: number, bank, alignment</td><td>The font of the team menu items that aren't selected.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.active.font"></a><b>pN.teammenu.item.active.font</b></td><td>font: number, bank, alignment</td><td>The font of the selected team menu item.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.activen.font"></a><b>pN.teammenu.item.active2.font</b></td><td>font: number, bank, alignment</td><td>A second font for the selected team menu item. The item switches between this and item.active.font, which makes it blink.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.spacing"></a><b>pN.teammenu.value.spacing</b></td><td>2 numbers</td><td>The distance from one team member icon to the next, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.anim"></a><b>pN.teammenu.bg.anim</b></td><td>integer</td><td>An animation for the background of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.spr"></a><b>pN.teammenu.bg.spr</b></td><td>sprite: group, number</td><td>A sprite for the background of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.font"></a><b>pN.teammenu.bg.font</b></td><td>font: number, bank, alignment</td><td>A font for drawing the team menu background as text.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.text"></a><b>pN.teammenu.bg.text</b></td><td>text</td><td>The text of the team menu background, when it uses a font.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.offset"></a><b>pN.teammenu.bg.offset</b></td><td>2 numbers</td><td>Moves the team menu background, as x, y from teammenu.pos.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.displaytime"></a><b>pN.teammenu.bg.displaytime</b></td><td>integer</td><td>How many ticks the team menu background is shown.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.facing"></a><b>pN.teammenu.bg.facing</b></td><td>1 or -1</td><td>-1 flips the team menu background left to right.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.vfacing"></a><b>pN.teammenu.bg.vfacing</b></td><td>1 or -1</td><td>-1 flips the team menu background upside down.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.layerno"></a><b>pN.teammenu.bg.layerno</b></td><td>integer</td><td>The layer the team menu background is drawn on.</td></tr>
+<tr><td><a name="param-pn.teammenu.bg.scale"></a><b>pN.teammenu.bg.scale</b></td><td>2 numbers</td><td>Scales the team menu background, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.anim"></a><b>pN.teammenu.selftitle.anim</b></td><td>integer</td><td>An animation for the self title, shown when a player picks the mode of their own team.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.spr"></a><b>pN.teammenu.selftitle.spr</b></td><td>sprite: group, number</td><td>A sprite for the self title of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.font"></a><b>pN.teammenu.selftitle.font</b></td><td>font: number, bank, alignment</td><td>The font of the self title of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.text"></a><b>pN.teammenu.selftitle.text</b></td><td>text</td><td>The text of the self title, shown when a player picks the mode of their own team.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.offset"></a><b>pN.teammenu.selftitle.offset</b></td><td>2 numbers</td><td>Moves the self title, as x, y from teammenu.pos.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.displaytime"></a><b>pN.teammenu.selftitle.displaytime</b></td><td>integer</td><td>How many ticks the self title is shown.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.facing"></a><b>pN.teammenu.selftitle.facing</b></td><td>1 or -1</td><td>-1 flips the self title left to right.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.vfacing"></a><b>pN.teammenu.selftitle.vfacing</b></td><td>1 or -1</td><td>-1 flips the self title upside down.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.layerno"></a><b>pN.teammenu.selftitle.layerno</b></td><td>integer</td><td>The layer the self title is drawn on.</td></tr>
+<tr><td><a name="param-pn.teammenu.selftitle.scale"></a><b>pN.teammenu.selftitle.scale</b></td><td>2 numbers</td><td>Scales the self title, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.anim"></a><b>pN.teammenu.enemytitle.anim</b></td><td>integer</td><td>An animation for the enemy title, shown when the team menu sets the mode of the opposing team.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.spr"></a><b>pN.teammenu.enemytitle.spr</b></td><td>sprite: group, number</td><td>A sprite for the enemy title of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.font"></a><b>pN.teammenu.enemytitle.font</b></td><td>font: number, bank, alignment</td><td>The font of the enemy title of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.text"></a><b>pN.teammenu.enemytitle.text</b></td><td>text</td><td>The text of the enemy title, shown when the team menu sets the mode of the opposing team.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.offset"></a><b>pN.teammenu.enemytitle.offset</b></td><td>2 numbers</td><td>Moves the enemy title, as x, y from teammenu.pos.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.displaytime"></a><b>pN.teammenu.enemytitle.displaytime</b></td><td>integer</td><td>How many ticks the enemy title is shown.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.facing"></a><b>pN.teammenu.enemytitle.facing</b></td><td>1 or -1</td><td>-1 flips the enemy title left to right.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.vfacing"></a><b>pN.teammenu.enemytitle.vfacing</b></td><td>1 or -1</td><td>-1 flips the enemy title upside down.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.layerno"></a><b>pN.teammenu.enemytitle.layerno</b></td><td>integer</td><td>The layer the enemy title is drawn on.</td></tr>
+<tr><td><a name="param-pn.teammenu.enemytitle.scale"></a><b>pN.teammenu.enemytitle.scale</b></td><td>2 numbers</td><td>Scales the enemy title, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.anim"></a><b>pN.teammenu.item.cursor.anim</b></td><td>integer</td><td>An animation for the cursor that marks the selected item of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.spr"></a><b>pN.teammenu.item.cursor.spr</b></td><td>sprite: group, number</td><td>A sprite for the cursor of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.font"></a><b>pN.teammenu.item.cursor.font</b></td><td>font: number, bank, alignment</td><td>A font for drawing the cursor of the team menu as text.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.text"></a><b>pN.teammenu.item.cursor.text</b></td><td>text</td><td>The text of the team menu cursor, when it uses a font.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.offset"></a><b>pN.teammenu.item.cursor.offset</b></td><td>2 numbers</td><td>Moves the team menu cursor, as x, y from the selected item.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.displaytime"></a><b>pN.teammenu.item.cursor.displaytime</b></td><td>integer</td><td>How many ticks the team menu cursor is shown.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.facing"></a><b>pN.teammenu.item.cursor.facing</b></td><td>1 or -1</td><td>-1 flips the team menu cursor left to right.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.vfacing"></a><b>pN.teammenu.item.cursor.vfacing</b></td><td>1 or -1</td><td>-1 flips the team menu cursor upside down.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.layerno"></a><b>pN.teammenu.item.cursor.layerno</b></td><td>integer</td><td>The layer the team menu cursor is drawn on.</td></tr>
+<tr><td><a name="param-pn.teammenu.item.cursor.scale"></a><b>pN.teammenu.item.cursor.scale</b></td><td>2 numbers</td><td>Scales the team menu cursor, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.anim"></a><b>pN.teammenu.value.icon.anim</b></td><td>integer</td><td>An animation for the icons that count the characters on the team, one icon for each.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.spr"></a><b>pN.teammenu.value.icon.spr</b></td><td>sprite: group, number</td><td>A sprite for the icons that count the characters on the team.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.font"></a><b>pN.teammenu.value.icon.font</b></td><td>font: number, bank, alignment</td><td>A font for drawing the team member icons as text.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.text"></a><b>pN.teammenu.value.icon.text</b></td><td>text</td><td>The text of the team member icons, when they use a font.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.offset"></a><b>pN.teammenu.value.icon.offset</b></td><td>2 numbers</td><td>Where the first team member icon goes, as x, y from the item it belongs to.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.displaytime"></a><b>pN.teammenu.value.icon.displaytime</b></td><td>integer</td><td>How many ticks the team member icons are shown.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.facing"></a><b>pN.teammenu.value.icon.facing</b></td><td>1 or -1</td><td>-1 flips the team member icons left to right.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.vfacing"></a><b>pN.teammenu.value.icon.vfacing</b></td><td>1 or -1</td><td>-1 flips the team member icons upside down.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.layerno"></a><b>pN.teammenu.value.icon.layerno</b></td><td>integer</td><td>The layer the team member icons are drawn on.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.icon.scale"></a><b>pN.teammenu.value.icon.scale</b></td><td>2 numbers</td><td>Scales the team member icons, as x, y.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.anim"></a><b>pN.teammenu.value.empty.icon.anim</b></td><td>integer</td><td>An animation for the empty icons, which fill the team slots left over after the member icons.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.spr"></a><b>pN.teammenu.value.empty.icon.spr</b></td><td>sprite: group, number</td><td>A sprite for the empty icons of the team menu.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.font"></a><b>pN.teammenu.value.empty.icon.font</b></td><td>font: number, bank, alignment</td><td>A font for drawing the empty icons as text.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.text"></a><b>pN.teammenu.value.empty.icon.text</b></td><td>text</td><td>The text of the empty icons, when they use a font.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.offset"></a><b>pN.teammenu.value.empty.icon.offset</b></td><td>2 numbers</td><td>Where the empty icons start, as x, y from the item they belong to. It's usually the same as value.icon.offset.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.displaytime"></a><b>pN.teammenu.value.empty.icon.displaytime</b></td><td>integer</td><td>How many ticks the empty icons are shown.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.facing"></a><b>pN.teammenu.value.empty.icon.facing</b></td><td>1 or -1</td><td>-1 flips the empty icons left to right.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.vfacing"></a><b>pN.teammenu.value.empty.icon.vfacing</b></td><td>1 or -1</td><td>-1 flips the empty icons upside down.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.layerno"></a><b>pN.teammenu.value.empty.icon.layerno</b></td><td>integer</td><td>The layer the empty icons are drawn on.</td></tr>
+<tr><td><a name="param-pn.teammenu.value.empty.icon.scale"></a><b>pN.teammenu.value.empty.icon.scale</b></td><td>2 numbers</td><td>Scales the empty icons, as x, y.</td></tr>
+</table>
+
+<h3>Extra elements</h3>
+<p>sysexplod0, sysexplod1 and up are extra elements on the select screen with no fixed job. The mugen1 and big screenpacks that come with 1.0 keep sysexplod0 commented out, for trying out fonts.</p>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-sysexplodn.anim"></a><b>sysexplodN.anim</b></td><td>integer</td><td>An animation for an extra element on the select screen.</td></tr>
+<tr><td><a name="param-sysexplodn.spr"></a><b>sysexplodN.spr</b></td><td>sprite: group, number</td><td>A sprite for an extra element on the select screen.</td></tr>
+<tr><td><a name="param-sysexplodn.font"></a><b>sysexplodN.font</b></td><td>font: number, bank, alignment</td><td>A font for an extra element on the select screen.</td></tr>
+<tr><td><a name="param-sysexplodn.text"></a><b>sysexplodN.text</b></td><td>text</td><td>The text of an extra element, drawn with its font.</td></tr>
+<tr><td><a name="param-sysexplodn.offset"></a><b>sysexplodN.offset</b></td><td>2 numbers</td><td>Where the extra element is drawn, as x, y.</td></tr>
+<tr><td><a name="param-sysexplodn.displaytime"></a><b>sysexplodN.displaytime</b></td><td>integer</td><td>How many ticks the extra element is shown.</td></tr>
+<tr><td><a name="param-sysexplodn.facing"></a><b>sysexplodN.facing</b></td><td>1 or -1</td><td>-1 flips the extra element left to right.</td></tr>
+<tr><td><a name="param-sysexplodn.vfacing"></a><b>sysexplodN.vfacing</b></td><td>1 or -1</td><td>-1 flips the extra element upside down.</td></tr>
+<tr><td><a name="param-sysexplodn.layerno"></a><b>sysexplodN.layerno</b></td><td>integer</td><td>The layer the extra element is drawn on.</td></tr>
+<tr><td><a name="param-sysexplodn.scale"></a><b>sysexplodN.scale</b></td><td>2 numbers</td><td>Scales the extra element, as x, y.</td></tr>
+<tr><td><a name="param-sysexplodn.angle"></a><b>sysexplodN.angle</b></td><td>number <i>(1.1 and later)</i></td><td>Turns the extra element, in degrees. In 1.1 it doesn't work right on text yet.</td></tr>
+</table>
+
+<h3>Example</h3>
+<pre>[Select Info]
+fadein.time = 10
+fadeout.time = 10
+rows = 3
+columns = 6
+wrapping = 1
+pos = 63,150
+showemptyboxes = 1
+moveoveremptyboxes = 0
+cell.size = 30,30
+cell.spacing = 2
+cell.bg.spr = 150,0
+cell.random.spr = 151,0
+cell.random.switchtime = 5
+portrait.spr = 9000,0
+portrait.offset = 1,1
+title.offset = 160,14
+title.font = 3,0,0
+cancel.snd = 100,2
+p1.cursor.startcell = 0,0
+p1.cursor.active.spr = 160,0
+p1.cursor.done.spr = 161,0
+p1.cursor.move.snd = 100,0
+p1.cursor.done.snd = 100,1
+p1.random.move.snd = 100,0
+p2.cursor.startcell = 0,5
+p2.cursor.active.spr = 170,0
+p2.cursor.done.spr = 171,0
+p2.cursor.blink = 1
+p2.cursor.move.snd = 100,0
+p2.cursor.done.snd = 100,1
+p2.random.move.snd = 100,0
+random.move.snd.cancel = 1
+p1.face.spr = 9000,1
+p1.face.offset = 20,20
+p1.face.facing = 1
+p2.face.spr = 9000,1
+p2.face.offset = 300,20
+p2.face.facing = -1
+p1.name.offset = 12,140
+p1.name.font = 3,4,1
+p2.name.offset = 308,140
+p2.name.font = 3,1,-1
+stage.pos = 160,232
+stage.active.font = 3,0,0
+stage.active2.font = 3,2,0
+stage.done.font = 3,0,0
+stage.move.snd = 100,0
+stage.done.snd = 100,1
+teammenu.move.wrapping = 1
+p1.teammenu.pos = 20,30
+p1.teammenu.selftitle.font = 3,0,1
+p1.teammenu.selftitle.text = Team Mode
+p1.teammenu.enemytitle.font = 3,0,1
+p1.teammenu.enemytitle.text = Rival Team
+p1.teammenu.move.snd = 100,0
+p1.teammenu.value.snd = 100,0
+p1.teammenu.done.snd = 100,1
+p1.teammenu.item.offset = 0,20
+p1.teammenu.item.spacing = 0,15
+p1.teammenu.item.font = 3,0,1
+p1.teammenu.item.active.font = 3,3,1
+p1.teammenu.item.active2.font = 3,0,1
+p1.teammenu.item.cursor.spr = 180,0
+p1.teammenu.item.cursor.offset = -10,0
+p1.teammenu.value.icon.spr = 181,0
+p1.teammenu.value.icon.offset = 60,1
+p1.teammenu.value.empty.icon.spr = 182,0
+p1.teammenu.value.empty.icon.offset = 60,1
+p1.teammenu.value.spacing = 6,0</pre>

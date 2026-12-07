@@ -65,9 +65,15 @@ void MugenExpressionChecker::check(const QString& text, int offset, const Contex
             value = value.mid(1);
         if (value.endsWith(QLatin1Char('"')))
             value.chop(1);
+        // Without a project version a command is fine when either engine reads it.
+        const QString ikemenVersion = QStringLiteral("ikemen");
+        const bool ikemen = SyntaxDatabase::availableIn(ikemenVersion, context.version);
+        const bool mugen = SyntaxDatabase::versionRank(context.version) < SyntaxDatabase::versionRank(ikemenVersion);
         QString problem;
-        if (!isValidKeySequence(value, &problem))
-            addIssue(issues, context.line, offset, int(text.size()), problem);
+        QString ikemenProblem;
+        if (!(mugen && isValidKeySequence(value, &problem)) &&
+            !(ikemen && isValidIkemenKeySequence(value, &ikemenProblem)))
+            addIssue(issues, context.line, offset, qMax(1, int(text.size())), mugen ? problem : ikemenProblem);
         return;
     }
 
@@ -186,6 +192,39 @@ bool MugenExpressionChecker::isValidKeySequence(const QString& text, QString* pr
             if (!ok) {
                 if (problem)
                     *problem = MugenSyntaxTexts::tr("Invalid command element '%1'").arg(part.trimmed());
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool MugenExpressionChecker::isValidIkemenKeySequence(const QString& text, QString* problem)
+{
+    // Ikemen GO keys are case-sensitive: "d" is a button, "D" is down.
+    // Keys of a step are joined with "+" (all) or "|" (any), and every key takes its own prefixes.
+    static const QStringList keys = {
+        QStringLiteral("B"),  QStringLiteral("D"),  QStringLiteral("F"),  QStringLiteral("L"),  QStringLiteral("R"),
+        QStringLiteral("U"),  QStringLiteral("N"),  QStringLiteral("UB"), QStringLiteral("UF"), QStringLiteral("UL"),
+        QStringLiteral("UR"), QStringLiteral("DB"), QStringLiteral("DF"), QStringLiteral("DL"), QStringLiteral("DR"),
+        QStringLiteral("a"),  QStringLiteral("b"),  QStringLiteral("c"),  QStringLiteral("x"),  QStringLiteral("y"),
+        QStringLiteral("z"),  QStringLiteral("s"),  QStringLiteral("d"),  QStringLiteral("w"),  QStringLiteral("m")};
+    static const QRegularExpression prefixes(QStringLiteral("^(?:\\s*(?:>|~\\s*\\d*|/\\s*\\d*|\\$|\\*))*\\s*"));
+    static const QRegularExpression joiner(QStringLiteral("[+|]"));
+    if (text.trimmed().isEmpty())
+        return true;
+    for (const QString& rawStep : text.split(QLatin1Char(','))) {
+        const QString step = rawStep.trimmed();
+        if (step.contains(QLatin1Char('+')) && step.contains(QLatin1Char('|'))) {
+            if (problem)
+                *problem = MugenSyntaxTexts::tr("A command step can't use both '+' and '|'");
+            return false;
+        }
+        for (const QString& part : step.split(joiner)) {
+            const QString key = part.mid(prefixes.match(part).capturedLength()).trimmed();
+            if (!keys.contains(key)) {
+                if (problem)
+                    *problem = MugenSyntaxTexts::tr("Invalid command element '%1'").arg(step);
                 return false;
             }
         }

@@ -3,6 +3,7 @@
 #include "core/code/CodeLine.h"
 #include "core/project/Project.h"
 #include "core/project/ProjectFile.h"
+#include "core/project/ProjectSnapshot.h"
 #include "core/syntax/SyntaxDatabase.h"
 
 #include <QDir>
@@ -85,7 +86,14 @@ QStringList directoryFiles(const QString& dir, const QStringList& include, const
 
 QString fileText(const QList<Project*>& projects, const QString& path, bool* ok)
 {
-    if (CodeFile* file = openFile(projects, path)) {
+    // On another thread the open files come from a snapshot, and the editors aren't touched.
+    if (const ProjectSnapshot* snapshot = ProjectSnapshot::current()) {
+        if (std::optional<QString> text = snapshot->text(path)) {
+            if (ok)
+                *ok = true;
+            return *text;
+        }
+    } else if (CodeFile* file = openFile(projects, path)) {
         if (ok)
             *ok = true;
         return file->document()->toPlainText();

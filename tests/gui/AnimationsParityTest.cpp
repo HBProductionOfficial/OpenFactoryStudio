@@ -25,6 +25,7 @@
 #include <QDialog>
 #include <QDir>
 #include <QDoubleSpinBox>
+#include <QElapsedTimer>
 #include <QEnterEvent>
 #include <QFileInfo>
 #include <QInputDialog>
@@ -964,6 +965,51 @@ private Q_SLOTS:
         }
         actions.action("anim_stop")->trigger();
         QVERIFY2(between > 0, "the sprite did not move toward the next frame's offset");
+    }
+
+    void playbackSpeedAndNavigation()
+    {
+        QTemporaryDir dir;
+        MainWindow window(*m_context);
+        window.resize(1100, 800);
+        window.show();
+        AnimationPage* page = openAnimations(window, dir,
+                                             "[Begin Action 0]\n0,0, 0,0, 6\n5,0, 0,0, 6\n\n"
+                                             "[Begin Action 1]\n0,0, 0,0, 6\n5,0, 0,0, 6\n0,0, 0,0, 6\n");
+        QVERIFY(page);
+        ActionRegistry& actions = m_context->actions();
+        ProjectView* view = window.currentProjectView();
+        auto* selector = view->findChild<QScrollBar*>("anim_sel");
+        auto* frameSelector = view->findChild<QScrollBar*>("anim_frame_sel");
+        QVERIFY(selector && frameSelector);
+
+        int changes = 0;
+        const auto count = connect(page, &AnimationPage::currentChanged, this, [&changes] { ++changes; });
+        QElapsedTimer clock;
+        actions.action("anim_play")->trigger();
+        clock.start();
+        changes = 0;
+        QTest::qWait(1200);
+        const qint64 ticks = clock.elapsed() * 60 / 1000;
+        disconnect(count);
+        QVERIFY2(changes >= ticks / 6 - 2,
+                 qPrintable(QStringLiteral("%1 frame changes in %2 ticks").arg(changes).arg(ticks)));
+
+        const int target = 1 - page->currentFrame();
+        frameSelector->setValue(target);
+        QCOMPARE(page->currentFrame(), target);
+        QVERIFY(page->isPlaying());
+
+        selector->setValue(1);
+        QCOMPARE(page->current(), 1);
+        QCOMPARE(page->currentFrame(), 0);
+        QVERIFY(!page->isPlaying());
+        QVERIFY(!actions.action("anim_play")->isChecked());
+
+        actions.action("anim_play")->trigger();
+        actions.action("anim_prev_anim")->trigger();
+        QCOMPARE(page->current(), 0);
+        QVERIFY(!page->isPlaying());
     }
 
     void spriteExplorer()

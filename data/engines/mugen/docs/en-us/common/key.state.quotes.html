@@ -1,0 +1,13 @@
+<h2>[Quotes]</h2>
+<p>The [Quotes] group holds the lines the character can say on the victory screen after a win.</p>
+<p><i>Available from M.U.G.E.N 1.0.</i></p>
+<p>The plain [Quotes] group is the default language and should be in English. For other languages, add groups named with the two-letter language code and a dot, like [ja.Quotes] for Japanese, and MUGEN uses the one that matches the language set in mugen.cfg. The quotes only show when the screenpack has a victory screen.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-victoryn"></a><b>victory1, victory2, ...</b></td><td>text in double quotes</td><td>A victory quote shown on the victory screen, written in double quotes. The numbers go from 0 to 99, so a character can have up to 100 quotes. After a win, MUGEN picks one at random unless a VictoryQuote controller chose one during the match, as value = 3 does for victory3.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Quotes]
+victory1 = "Get up. We are not done training."
+victory2 = "Come back when your guard is up."
+victory3 = "My tea is still warm. That was quick."</pre>

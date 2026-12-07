@@ -6,7 +6,7 @@
     <config name="anim_editcode_geometry" value=""/>
     <config name="animations_path" value=""/>
     <config name="auto_expand_tree" value="false"/>
-    <config name="auto_update" value="false"/>
+    <config name="auto_update" value="true"/>
     <config name="autosave_async" value="true"/>
     <config name="autosave_interval" value="0"/>
     <config name="background_file" value=""/>
@@ -22,6 +22,8 @@
     <config name="calculator_x" value=""/>
     <config name="calculator_y" value=""/>
     <config name="can_close_editor" value="true"/>
+    <config name="code_doc_tooltips" value="true"/>
+    <config name="code_color_swatches" value="true"/>
     <config name="code_folding_markers" value="true"/>
     <config name="code_highlight_blocks" value="false"/>
     <config name="code_highlight_line" value="true"/>
@@ -86,6 +88,7 @@
     <config name="quicksearch_regexp" value="false"/>
     <config name="reduce_flickering" value="false"/>
     <config name="reverse_spr_axis" value="false"/>
+    <config name="run_check_problems" value="true"/>
     <config name="save_spaceToTab" value="false"/>
     <config name="script_geometry" value=""/>
     <config name="show_action_list" value="false"/>

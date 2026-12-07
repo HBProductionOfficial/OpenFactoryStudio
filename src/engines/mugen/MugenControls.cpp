@@ -2,6 +2,9 @@
 
 #include "core/preset/ControlTable.h"
 
+#include <iterator>
+#include <vector>
+
 namespace OFS::Mugen {
 
 namespace {
@@ -279,7 +282,12 @@ const ControlDef kMugenControls[] = {
 
 void registerMugenControls(ControlRegistry& registry)
 {
-    registerControlTable(registry, kMugenControls);
+    std::vector<ControlDef> controls(std::begin(kMugenControls), std::end(kMugenControls));
+    for (ControlDef& def : controls) {
+        if (!def.toolTip)
+            def.toolTip = mugenFieldTip(def.id);
+    }
+    registerControlTable(registry, controls.data(), int(controls.size()));
 }
 
 } // namespace OFS::Mugen

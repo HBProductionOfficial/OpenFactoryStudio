@@ -1,0 +1,44 @@
+<h2>ZSS</h2>
+<p>ZSS is Ikemen GO's other way to write states, with braces and if blocks where CNS uses [State] sections and trigger lines.</p>
+<p>ZSS code goes in .zss files, listed in [Files] like any other states file, for example <code>st = kfm.zss</code>. Ikemen GO's own common states are written this way in common1.cns.zss. Save the files as UTF-8.</p>
+<p>A state starts with a header like <code>[StateDef 200; type: S; movetype: A; anim: 200;]</code>. Each setting is written as name: value and ends with a semicolon, and the header can go over several lines.</p>
+<p>Below the header come the controllers, each one written as its name with its parameters in braces, like <code>posAdd{x: 2}</code> or <code>changeState{value: 0; ctrl: 1}</code>. Keep the { on the line with the controller's name. A controller that isn't inside an if runs on every tick of the state, as if its trigger were always true. Conditions and values use the same triggers and expressions as CNS.</p>
+<p>Variables are set with := and a semicolon, like <code>var(1) := 5;</code>, which takes the place of VarSet and VarAdd. Comments start with #, because the semicolon separates parameters in ZSS.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-if"></a><b>if</b></td><td><code>if condition {</code></td><td>Runs the lines inside the braces when the condition is true. The condition is any trigger expression, like <code>if time = 0 &amp;&amp; command = "x" {</code>, and it can go over more than one line before the {. &amp;&amp; stops at the first false part and || at the first true one, so the rest isn't checked. An if can go inside another if.</td></tr>
+<tr><td><a name="param-else"></a><b>else</b></td><td><code>} else {</code> or <code>} else if condition {</code></td><td>Runs its lines when the if above it was false. else if tries one more condition, and a chain of them can be as long as needed. Only the first part of the chain whose condition is true runs.</td></tr>
+<tr><td><a name="param-switch"></a><b>switch</b></td><td><code>switch value {</code></td><td>Compares a value with each case below it and runs the case that matches. Only that case's lines run, so a case doesn't need a break at the end. When no case matches, default runs if there is one.</td></tr>
+<tr><td><a name="param-case"></a><b>case</b></td><td><code>case value:</code></td><td>Starts the lines a switch runs when its value equals this one. They go on until the next case, the default or the closing brace.</td></tr>
+<tr><td><a name="param-default"></a><b>default</b></td><td><code>default:</code></td><td>Starts the lines a switch runs when none of its cases match.</td></tr>
+<tr><td><a name="param-for"></a><b>for</b></td><td><code>for name = first; last; step {</code></td><td>Runs the lines inside the braces once for each number from first to last, both included. The current number is in $name, so <code>for i = 0; numHelper; 1 {</code> runs with $i at 0, 1, 2 and so on up to numHelper. step is how much the number goes up each round. It can be left out, and then it's 1.</td></tr>
+<tr><td><a name="param-while"></a><b>while</b></td><td><code>while condition {</code></td><td>Runs the lines inside the braces over and over for as long as the condition stays true. The condition is checked before each round.</td></tr>
+<tr><td><a name="param-break"></a><b>break</b></td><td><code>break;</code></td><td>Leaves the for or while loop it's in right away. The code after the loop goes on as usual.</td></tr>
+<tr><td><a name="param-continue"></a><b>continue</b></td><td><code>continue;</code></td><td>Skips the rest of the loop's lines for this round and goes on with the next round.</td></tr>
+<tr><td><a name="param-let"></a><b>let</b></td><td><code>let name = value;</code></td><td>Makes a local variable, or gives one a new value. Read it back in any expression with a $ in front, like $name. Names are letters, digits and _, and can't start with a digit. A value given to _ is thrown away. The limit is 256 local variables per state or function, and arguments and return values count toward it. <code>let ret = call Name();</code> keeps what a function returns.</td></tr>
+<tr><td><a name="param-call"></a><b>call</b></td><td><code>call Name(arguments);</code></td><td>Runs a [Function], with the values in the parentheses as its arguments. The parentheses stay even when there are no arguments. On its own it only runs the function, and after let it also keeps the return value, as in <code>let ret = call IkSys_ComboCount();</code>. From inside a function, functions defined further down can't be called, and neither can the function itself. If a name is used for two functions, the later one is ignored.</td></tr>
+<tr><td><a name="param-function"></a><b>Function</b></td><td><code>[Function Name(arguments) return]</code></td><td>Starts a function, a named piece of code that call runs. The names in the parentheses are its arguments, read inside it as $name. The name after the ) is its return value: set it with let, and whatever it holds when the function ends is what call gets back. A function that returns nothing leaves that name out, like <code>[Function Flash(time)]</code>.</td></tr>
+<tr><td><a name="param-persistent"></a><b>persistent</b></td><td><code>persistent(n)</code> before an if or braces</td><td>Limits how often the block after it can run, like the persistent key of a CNS controller. <code>persistent(0) if moveHit {</code> runs only once while the player stays in the state, and other numbers work like persistent = n. It covers everything inside the block, nested ifs too. Before plain braces, as in <code>persistent(0) { ... }</code>, the block runs once with no condition.</td></tr>
+<tr><td><a name="param-ignorehitpause"></a><b>ignoreHitPause</b></td><td>before an if or braces</td><td>Lets the block after it run during a hit pause too, like ignorehitpause = 1 on a CNS controller. Write it before an if, like <code>ignoreHitPause if moveContact {</code>, or before plain braces to run those lines on every tick, hit pause or not. It covers the nested ifs inside the block, and it can be used together with persistent, as in <code>ignoreHitPause persistent(0) if moveHit {</code>. The Explod controller also takes an ignorehitpause parameter of its own.</td></tr>
+</table>
+<h3>Example</h3>
+<pre># Flashes the character for a number of ticks
+[Function Flash(time)]
+palFx{time: $time; add: 40, 40, 40}
+
+# Strong punch
+[StateDef 210; type: S; movetype: A; physics: S;
+ anim: 210; ctrl: 0; velset: 0, 0;]
+
+if time = 0 {
+    call Flash(8);
+}
+if animElem = 3 {
+    hitDef{attr: S, NA; damage: 40, 6; animtype: Medium; pausetime: 10, 10}
+}
+persistent(0) if moveHit {
+    var(5) := var(5) + 1;
+}
+if animTime = 0 {
+    changeState{value: 0; ctrl: 1}
+}</pre>

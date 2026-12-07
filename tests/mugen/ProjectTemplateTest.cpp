@@ -79,7 +79,7 @@ private Q_SLOTS:
         std::unique_ptr<Project> project(Script::runProjectTemplate(empty.script, m_environment, &error));
         QVERIFY2(project, qPrintable(error));
         QCOMPARE(seen, (QStringList{"Empty project", "Empty project", "Choose the type of the new blank project",
-                                    "Character*", "Stage", "Font", "Storyboard"}));
+                                    "Character*", "Ikemen GO character", "Stage", "Font", "Storyboard"}));
         QCOMPARE(project->typeId(), QStringLiteral("font"));
         QVERIFY(project->isMemoryOnly());
 

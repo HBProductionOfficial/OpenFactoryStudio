@@ -2,6 +2,8 @@
 
 #include "core/anims/AirDocument.h"
 
+#include <algorithm>
+#include <climits>
 #include <functional>
 
 class QTextDocument;
@@ -14,6 +16,8 @@ namespace OFS::AirEdits {
 // Writes the lines as one undo step, replacing only the lines that differ.
 OFS_CORE_EXPORT bool apply(QTextDocument* document, const QStringList& lines);
 OFS_CORE_EXPORT QStringList lines(const QTextDocument* document);
+// Drops comments and empty end fields, which the engines read the same way: "1,0, 0,0, 5, ," is "1,0, 0,0, 5".
+OFS_CORE_EXPORT QStringList comparable(const QStringList& lines);
 
 // The name is the "; name" line right above the header. An empty name removes it.
 OFS_CORE_EXPORT void setName(QStringList& lines, int animation, const QString& name);
@@ -94,8 +98,42 @@ enum class AlignOperation
 };
 OFS_CORE_EXPORT void align(QStringList& lines, const QList<int>& animations, AlignOperation operation, int x, int y);
 
-// Removes commented-out animations and merges runs of identical regular boxes into one default
-// block where no later frame changes what it shows (Fighter Factory did not check that).
+// Lines count from 0 in the text the change was found in.
+struct OptimizeChange
+{
+    enum class Kind
+    {
+        CommentedAnimation,
+        DefaultBoxes,
+    };
+    Kind kind = Kind::CommentedAnimation;
+    int animation = 0;  // its number
+    int boxType = 0;    // DefaultBoxes: 1 or 2
+    int firstFrame = 0; // DefaultBoxes: from 0
+    int lastFrame = 0;
+    QList<int> removed;
+    QList<std::pair<int, QString>> replaced;
+
+    int firstLine() const
+    {
+        int line = removed.isEmpty() ? INT_MAX : *std::min_element(removed.cbegin(), removed.cend());
+        for (const auto& [number, text] : replaced)
+            line = std::min(line, number);
+        return line == INT_MAX ? 0 : line;
+    }
+    int lastLine() const
+    {
+        int line = removed.isEmpty() ? 0 : *std::max_element(removed.cbegin(), removed.cend());
+        for (const auto& [number, text] : replaced)
+            line = std::max(line, number);
+        return line;
+    }
+};
+
+// A default block replaces identical regular boxes only where no later frame changes what it shows.
+OFS_CORE_EXPORT QList<OptimizeChange> optimizeChanges(const QStringList& lines);
+// Makes changes found in these same lines. Returns how many lines went.
+OFS_CORE_EXPORT int applyOptimize(QStringList& lines, const QList<OptimizeChange>& changes);
 OFS_CORE_EXPORT int optimize(QStringList& lines);
 
 OFS_CORE_EXPORT QString boxText(int type, int index, const AirBox& box);

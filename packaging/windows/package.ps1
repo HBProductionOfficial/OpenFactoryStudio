@@ -1,4 +1,4 @@
-# Builds the portable ZIP and, when Inno Setup 6 or 7 is installed, the installer.
+# Builds the portable ZIP and, when Inno Setup 6.5.2 or later is installed, the installer.
 # The preset must be a Release build.
 param(
     [string]$Preset = 'win-msvc-release',

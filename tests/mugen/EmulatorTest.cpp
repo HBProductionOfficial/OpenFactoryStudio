@@ -330,6 +330,55 @@ private Q_SLOTS:
         QVERIFY2(tickMs + renderMs < 1000.0 / 60, "a frame and its tick take longer than 1/60 s");
     }
 
+    void ikemenKungFuMan()
+    {
+        const QString folder = qEnvironmentVariable("OFS_IKEMEN_DIR");
+        if (folder.isEmpty() || !QFileInfo::exists(QDir(folder).filePath("chars/kfm_zss/kfm_zss.def")))
+            QSKIP("OFS_IKEMEN_DIR is not set to an Ikemen GO folder with chars/kfm_zss");
+        const QString def = QDir(folder).filePath("chars/kfm_zss/kfm_zss.def");
+        QCOMPARE(EmulatorSession::engineFolderOf(def), QDir::cleanPath(folder));
+        MugenEngine mugen;
+        QString error;
+        std::unique_ptr<Project> project(mugen.openProject(def, &error));
+        QVERIFY2(project, qPrintable(error));
+        EmulatorSession session;
+        EmulatorSession::Options options;
+        options.engineDir = folder;
+        QVERIFY2(session.start(*project, options, &error), qPrintable(error));
+        for (int i = 0; i < 400 && session.match().roundState() < 2; ++i)
+            session.tick({}, {});
+        QCOMPARE(session.match().roundState(), 2);
+        Runtime::Character& p1 = *session.players()[0].character;
+        for (int i = 0; i < 120 && !p1.ctrl(); ++i)
+            session.tick({}, {});
+        QVERIFY(p1.ctrl());
+        QCOMPARE(p1.stateNo(), 0);
+        // Walking forward is state 20 of common1.cns.zss.
+        const double start = p1.pos().x();
+        Runtime::InputState right;
+        right.right = true;
+        for (int i = 0; i < 20; ++i)
+            session.tick(right, {});
+        QCOMPARE(p1.stateNo(), 20);
+        QVERIFY(p1.pos().x() > start + 20);
+        for (int i = 0; i < 30; ++i)
+            session.tick({}, {});
+        QCOMPARE(p1.stateNo(), 0);
+        // x is a light punch, state 200 of kfm.zss.
+        Runtime::InputState punch;
+        punch.x = true;
+        session.tick(punch, {});
+        session.tick({}, {});
+        QCOMPARE(p1.stateNo(), 200);
+        QElapsedTimer clock;
+        clock.start();
+        for (int i = 0; i < 300; ++i)
+            session.tick({}, {});
+        const double tickMs = clock.nsecsElapsed() / 1e6 / 300;
+        qInfo("a tick of the ZSS Kung Fu Man %.3f ms", tickMs);
+        QVERIFY(tickMs < 1000.0 / 60);
+    }
+
     void restartIntoTraining()
     {
         const QString folder = qEnvironmentVariable("OFS_CORPUS_MUGEN");

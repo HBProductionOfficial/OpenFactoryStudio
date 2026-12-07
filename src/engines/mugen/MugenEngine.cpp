@@ -17,18 +17,25 @@
 #include "engines/mugen/MugenActions.h"
 #include "engines/mugen/MugenControls.h"
 #include "engines/mugen/MugenHtmlExport.h"
+#include "engines/mugen/MugenInstall.h"
 #include "engines/mugen/MugenMenus.h"
 #include "engines/mugen/MugenOutline.h"
 #include "engines/mugen/MugenProject.h"
 #include "engines/mugen/MugenRun.h"
+#include "engines/mugen/MugenRunCheck.h"
+#include "engines/mugen/MugenRunPlan.h"
 #include "engines/mugen/MugenSyntax.h"
 #include "engines/mugen/MugenTypes.h"
 #include "engines/mugen/MugenVariables.h"
+#include "engines/mugen/Zss.h"
 #include "engines/mugen/debugger/ExternalDebugSession.h"
+#include "engines/mugen/debugger/IkemenDebugSession.h"
+#include "engines/mugen/debugger/MugenDebugSession.h"
 #include "engines/mugen/dialogs/ExportHtmlDialog.h"
 #include "engines/mugen/dialogs/OffsetViewerDialog.h"
 #include "engines/mugen/dialogs/PalFXDialog.h"
 #include "engines/mugen/dialogs/ThrowCreatorDialog.h"
+#include "engines/mugen/emulator/EmulatorSession.h"
 #include "engines/mugen/emulator/EmulatorWidget.h"
 
 #include <QDir>
@@ -36,6 +43,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QRegularExpression>
 #include <QTextDocument>
 
 namespace OFS::Mugen {
@@ -78,6 +86,7 @@ QList<EngineVersion> MugenEngine::versionList()
         {QStringLiteral("1.0"), tr("M.U.G.E.N 1.0")},
         {QStringLiteral("1.1"), tr("M.U.G.E.N 1.1")},
         {QStringLiteral("ext"), tr("MUGENext")},
+        {QStringLiteral("ikemen"), tr("Ikemen GO")},
     };
 }
 
@@ -101,6 +110,7 @@ QStringList MugenEngine::projectExtensions() const
 
 void MugenEngine::initialize(AppContext& context)
 {
+    m_context = &context;
     registerMugenActions(context.actions());
     registerMugenControls(context.controls());
 }
@@ -161,12 +171,24 @@ Project* MugenEngine::openProject(const QString& filePath, QString* error)
     return project;
 }
 
-Project* MugenEngine::newProject(const QString& typeId, const QString& folder, QString* error)
+Project* MugenEngine::newProject(const QString& typeId, const QString& folder, QString* error, const QString& variant)
 {
-    // Blank documents live in <data>/new/<type>/.
-    const QString blank = dataDir() + QStringLiteral("/new/") + typeId;
-    const QStringList definitions = QDir(blank).entryList({QStringLiteral("*.def")}, QDir::Files, QDir::Name);
-    if (typeId.isEmpty() || definitions.isEmpty())
+    // The type and variant names come from scripts, so they can't lead out of <data>/new/.
+    static const QRegularExpression plainName(QStringLiteral("^[a-z0-9]{1,20}$"));
+    if (!plainName.match(typeId).hasMatch())
+        return Engine::newProject(typeId, folder, error);
+    const bool knownVariant = variant.isEmpty() || plainName.match(variant).hasMatch();
+    const QString blank =
+        dataDir() + QStringLiteral("/new/") + typeId + (variant.isEmpty() ? QString() : QLatin1Char('-') + variant);
+    const QStringList definitions =
+        knownVariant ? QDir(blank).entryList({QStringLiteral("*.def")}, QDir::Files, QDir::Name) : QStringList();
+    if (definitions.isEmpty() && !variant.isEmpty()) {
+        if (error)
+            *error =
+                tr("%1 has no blank project of type '%2' in the variant '%3'.").arg(displayName(), typeId, variant);
+        return nullptr;
+    }
+    if (definitions.isEmpty())
         return Engine::newProject(typeId, folder, error);
     auto* project = new MugenProject(this, QDir(folder).filePath(definitions.first()));
     if (!project->createNew(typeId, blank, error)) {
@@ -174,6 +196,11 @@ Project* MugenEngine::newProject(const QString& typeId, const QString& folder, Q
         return nullptr;
     }
     return project;
+}
+
+QString MugenEngine::codeTemplateText(const QString& text, const QString& fileType) const
+{
+    return fileType == QLatin1String("zss") ? Zss::fromCnsController(text) : text;
 }
 
 Project* MugenEngine::openSingleFile(const QString& filePath, QString* error)
@@ -239,13 +266,15 @@ EngineWorkspace* MugenEngine::createWorkspace(const QString& editorId, Project& 
 
 EngineDebugSession* MugenEngine::createDebugSession(Project& project, QObject* parent)
 {
-    // Watching the engine from outside means reading its process's memory (Windows only).
-    if (!Debug::ProcessMemory::isAvailable())
-        return nullptr;
-    QList<DebugAddressMap> maps = DebugAddressMap::load(dataDir() + QStringLiteral("/debug.xml"));
-    if (maps.isEmpty())
-        return nullptr;
-    return new ExternalDebugSession(project, std::move(maps), parent);
+    // M.U.G.E.N is watched by reading its process's memory (Windows only), Ikemen GO through a Lua mod.
+    EngineDebugSession* memory = nullptr;
+    if (Debug::ProcessMemory::isAvailable()) {
+        QList<DebugAddressMap> maps = DebugAddressMap::load(dataDir() + QStringLiteral("/debug.xml"));
+        if (!maps.isEmpty())
+            memory = new ExternalDebugSession(project, std::move(maps));
+    }
+    auto* ikemen = new IkemenDebugSession(project, dataDir() + QStringLiteral("/ikemen-debug.lua"));
+    return new MugenDebugSession(memory, ikemen, parent);
 }
 
 QMap<int, QString> MugenEngine::scriptFileFilters() const
@@ -256,31 +285,40 @@ QMap<int, QString> MugenEngine::scriptFileFilters() const
 
 const SyntaxDatabase* MugenEngine::syntax() const
 {
-    if (!m_syntax) {
-        m_syntax = std::make_unique<SyntaxDatabase>();
+    std::call_once(m_syntaxLoaded, [this] {
+        auto syntax = std::make_unique<SyntaxDatabase>();
         QString error;
         const QString path = dataDir() + QStringLiteral("/syntax.xml");
-        if (!m_syntax->load(path, &error))
+        if (!syntax->load(path, &error))
             qWarning("could not load %s: %s", qPrintable(path), qPrintable(error));
-    }
+        // Made by tools/ikemen_syntax.py.
+        const QString ikemen = dataDir() + QStringLiteral("/syntax-ikemen.xml");
+        if (QFileInfo::exists(ikemen) && !syntax->merge(ikemen, &error))
+            qWarning("could not load %s: %s", qPrintable(ikemen), qPrintable(error));
+        m_syntax = std::move(syntax);
+    });
     return m_syntax.get();
 }
 
 const CompletionModels* MugenEngine::completion() const
 {
-    if (!m_completion) {
-        m_completion = std::make_unique<CompletionModels>();
+    std::call_once(m_completionLoaded, [this] {
+        auto completion = std::make_unique<CompletionModels>();
         QString error;
         const QString path = dataDir() + QStringLiteral("/completer.xml");
-        if (QFileInfo::exists(path) && !m_completion->load(path, &error))
+        if (QFileInfo::exists(path) && !completion->load(path, &error))
             qWarning("could not load %s: %s", qPrintable(path), qPrintable(error));
-    }
+        m_completion = std::move(completion);
+    });
     return m_completion.get();
 }
 
 QList<OutlineNode> MugenEngine::outline(const Project& project, const QString& editorId, const QString& text) const
 {
-    return mugenOutline(text, syntax(), syntaxFileTypeForText(project, editorId, text));
+    const QString fileType = syntaxFileTypeForText(project, editorId, text);
+    if (isPlainCode(fileType))
+        return {};
+    return mugenOutline(text, syntax(), fileType);
 }
 
 VariableUsage MugenEngine::variableUsage(const Project& project, const QString& editorId, const QString& text) const
@@ -386,6 +424,25 @@ RunCopy MugenEngine::prepareRun(const Project& project, const QString& engineDir
     return prepareRunCopy(project, engineDir);
 }
 
+RunPlan MugenEngine::planRun(const Project& project, const RunCopy& copy, const QString& executable,
+                             const QString& parameters) const
+{
+    RunPlan plan = planRunArguments(project.typeId(), copy.name, executable, parameters);
+    const EngineKind kind = engineKindOf(executable);
+    plan.problems = runProblems(project, copy, executable, kind) + opponentProblems(plan, copy.name, executable, kind);
+    return plan;
+}
+
+QString MugenEngine::runItemFile(const QString& engineDir, RunItem item, const QString& name) const
+{
+    return item == RunItem::Stage ? stageFile(engineDir, name) : characterFile(engineDir, name);
+}
+
+RunInstall MugenEngine::planRunInstall(RunItem item, const QString& source, const QString& engineDir) const
+{
+    return item == RunItem::Stage ? planStageInstall(source, engineDir) : planCharacterInstall(source, engineDir);
+}
+
 QString MugenEngine::runLogFile(const QString& engineDir) const
 {
     // Ikemen GO (run like M.U.G.E.N) writes its logs to save/logs, M.U.G.E.N to mugen.log.
@@ -424,7 +481,7 @@ QStringList MugenEngine::documentationVariants(const Project& project) const
 {
     // Version folders hold pages that differ from the common ones for that engine release.
     const QString version = project.versionId();
-    if (version == QLatin1String("1.1") || version == QLatin1String("ext"))
+    if (version == QLatin1String("1.1") || version == QLatin1String("ext") || version == QLatin1String("ikemen"))
         return {QStringLiteral("1.1"), QStringLiteral("1.0"), QStringLiteral("common")};
     if (version == QLatin1String("1.0"))
         return {QStringLiteral("1.0"), QStringLiteral("common")};
@@ -447,9 +504,28 @@ QString MugenEngine::syntaxFileType(const Project& project, const QString& edito
     return {};
 }
 
+bool MugenEngine::isPlainCode(const QString& fileType)
+{
+    return fileType == QLatin1String("lua") || fileType == QLatin1String("glsl") ||
+           fileType == QLatin1String("movelist");
+}
+
 QString MugenEngine::syntaxFileTypeForText(const Project& project, const QString& editorId, const QString& text) const
 {
+    if (project.isSingleFile()) {
+        const QString suffix = QFileInfo(project.filePath()).suffix().toLower();
+        if (suffix == QLatin1String("lua"))
+            return QStringLiteral("lua");
+        if (suffix == QLatin1String("glsl") || suffix == QLatin1String("frag") || suffix == QLatin1String("vert"))
+            return QStringLiteral("glsl");
+        if (suffix == QLatin1String("dat"))
+            return QStringLiteral("movelist");
+        if (suffix == QLatin1String("zss"))
+            return QStringLiteral("zss");
+    }
     const QString type = syntaxFileType(project, editorId);
+    if (editorId == EditorId::States && Zss::isZss(text))
+        return QStringLiteral("zss");
     if (editorId != EditorId::Definitions || text.isEmpty())
         return type;
     // A motif's select, fight or storyboard file tells what it is by its sections.
@@ -487,9 +563,13 @@ IssueList MugenEngine::validate(const Project& project, const QString& editorId,
     }
     const QString fileType = syntaxFileTypeForText(project, editorId, text);
     const SyntaxDatabase* db = syntax();
-    if (fileType.isEmpty() || !db || db->isEmpty())
+    if (fileType.isEmpty() || isPlainCode(fileType) || !db || db->isEmpty())
         return {};
-    return validateMugenCode(*db, fileType, project.isVersionDeclared() ? project.versionId() : QString(), text);
+    if (fileType == QLatin1String("zss"))
+        return Zss::validate(*db, text,
+                             SyntaxDatabase::isIkemen(project.syntaxVersion()) ? project.syntaxVersion()
+                                                                               : QStringLiteral("ikemen"));
+    return validateMugenCode(*db, fileType, project.syntaxVersion(), text);
 }
 
 } // namespace OFS::Mugen

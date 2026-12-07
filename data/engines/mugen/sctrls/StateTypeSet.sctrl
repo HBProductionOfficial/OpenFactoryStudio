@@ -5,5 +5,6 @@ trigger1 =
 statetype = S                   ; S, C, A, L
 movetype = I                    ; I, A, H
 physics = S                     ; S, C, A, N
+;value = S                      ; old name of statetype: S, C, A, L
 ;ignorehitpause = 0             ; 1 = also run during hit pauses
 ;persistent = 1                 ; 0 = once per state, n = every n-th time

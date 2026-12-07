@@ -59,6 +59,7 @@ const ActionDef kMugenActions[] = {
     {"spr_resize",                QT_TRANSLATE_NOOP("Actions", "Resize"),                                                       QT_TRANSLATE_NOOP("Actions", "Resize all layers"), SPR, false},
     {"spr_crop",                  QT_TRANSLATE_NOOP("Actions", "Crop image"),                                                   QT_TRANSLATE_NOOP("Actions", "Remove free borders from the current sprite"), SPR, false},
     {"spr_split_channels",        QT_TRANSLATE_NOOP("Actions", "Split channels"),                                               QT_TRANSLATE_NOOP("Actions", "Split the RGB channels of the current sprite as separate sprites"), SPR, false},
+    {"spr_link_identical",        QT_TRANSLATE_NOOP("Actions", "Link identical sprites"),                                       QT_TRANSLATE_NOOP("Actions", "Store each picture once: sprites with the same picture share it and keep their numbers"), SPR, false},
     {"spr_layer_add",             QT_TRANSLATE_NOOP("Actions", "Add"),                                                          QT_TRANSLATE_NOOP("Actions", "Add a new layer"), SPR, false},
     {"spr_layer_delete",          QT_TRANSLATE_NOOP("Actions", "Delete"),                                                       QT_TRANSLATE_NOOP("Actions", "Remove the current layer"), SPR, false},
     {"spr_layer_duplicate",       QT_TRANSLATE_NOOP("Actions", "Duplicate"),                                                    QT_TRANSLATE_NOOP("Actions", "Duplicate the current layer"), SPR, false},

@@ -30,6 +30,17 @@
     <shortcut action="code_comment" keys="Ctrl+;"/>
     <shortcut action="code_fold_all" keys="Ctrl+}"/>
     <shortcut action="code_unfold_all" keys="Ctrl+{"/>
+    <shortcut action="code_goto_definition" keys="F12"/>
+    <shortcut action="code_find_references" keys="Shift+F12"/>
+    <shortcut action="code_rename" keys="Shift+F6"/>
+    <shortcut action="code_bookmark_toggle" keys="Ctrl+F2"/>
+    <shortcut action="code_bookmark_next" keys="F2"/>
+    <shortcut action="code_bookmark_prev" keys="Shift+F2"/>
+    <shortcut action="view_command_palette" keys="Ctrl+Shift+K"/>
+    <shortcut action="view_quick_open" keys="Ctrl+Shift+G"/>
+    <shortcut action="nav_back" keys="Alt+Left"/>
+    <shortcut action="nav_forward" keys="Alt+Right"/>
+    <shortcut action="help_search" keys="Shift+F1"/>
     <shortcut action="edit_copy" keys="Ctrl+C"/>
     <shortcut action="edit_cut" keys="Ctrl+X"/>
     <shortcut action="edit_find_replace" keys="Ctrl+F"/>

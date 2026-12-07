@@ -1,6 +1,8 @@
 # The main window and app dialogs. Static so the GUI tests can link it without the executable.
 add_library(ofsshell STATIC
     AdvancedPaletteEditor.h
+    AppIcon.h
+    AppIcon.cpp
     AdvancedPaletteEditor.cpp
     AnimationPage.h
     AnimationPage.cpp
@@ -31,12 +33,26 @@ add_library(ofsshell STATIC
     DocumentationPopup.cpp
     MainWindow.h
     MainWindow.cpp
+    MainWindowRun.cpp
+    MainWindowActions.cpp
+    MainWindowEditActions.cpp
+    MainWindowFind.cpp
+    MainWindowFiles.cpp
+    MainWindowProjects.cpp
+    MainWindowState.cpp
+    MainWindowParts.h
+    EngineErrorBox.h
+    EngineErrorBox.cpp
     MenuBuilder.h
     MenuBuilder.cpp
     PalettesPanel.h
     PalettesPanel.cpp
     ProjectView.h
     ProjectView.cpp
+    CodeNavigator.h
+    CodeNavigator.cpp
+    QuickPicker.h
+    QuickPicker.cpp
     SaveChecks.h
     SaveChecks.cpp
     TaskbarTabs.h
@@ -54,6 +70,10 @@ add_library(ofsshell STATIC
     StatusBar.cpp
     UpdateChecker.h
     UpdateChecker.cpp
+    Updater.h
+    Updater.cpp
+    UpdatePrompt.h
+    UpdatePrompt.cpp
     QuickFindBar.h
     QuickFindBar.cpp
     WelcomePage.h
@@ -72,6 +92,8 @@ add_library(ofsshell STATIC
     dialogs/MugenOptionsPage.cpp
     dialogs/OptionsDialog.h
     dialogs/OptionsDialog.cpp
+    dialogs/OptionsSearch.h
+    dialogs/OptionsSearch.cpp
     dialogs/BreakpointDialog.h
     dialogs/BreakpointDialog.cpp
     DebuggerPanels.h
@@ -92,6 +114,24 @@ add_library(ofsshell STATIC
     dialogs/SnippetFieldsDialog.cpp
     dialogs/SpriteDialogs.h
     dialogs/SpriteDialogs.cpp
+    dialogs/ModelPreviewDialog.h
+    dialogs/ModelPreviewDialog.cpp
+    dialogs/LinkIdenticalDialog.h
+    dialogs/LinkIdenticalDialog.cpp
+    dialogs/OptimizeAnimationsDialog.h
+    dialogs/OptimizeAnimationsDialog.cpp
+    dialogs/OptimizeApply.h
+    dialogs/OptimizeApply.cpp
+    dialogs/OptimizeComparePane.h
+    dialogs/OptimizeComparePane.cpp
+    dialogs/AnimationPlayer.h
+    dialogs/AnimationPlayer.cpp
+    dialogs/OptimizeProjectDialog.h
+    dialogs/OptimizeRows.cpp
+    dialogs/OptimizeRows.h
+    dialogs/OptimizeSearchWindow.cpp
+    dialogs/OptimizeSearchWindow.h
+    dialogs/OptimizeProjectDialog.cpp
     dialogs/PaletteDialogs.h
     dialogs/PaletteDialogs.cpp
     dialogs/SoundDialogs.h
@@ -106,6 +146,8 @@ add_library(ofsshell STATIC
     dialogs/VariableLogDialog.cpp
     dialogs/RunChooserDialog.h
     dialogs/RunChooserDialog.cpp
+    dialogs/RunPlayersDialog.h
+    dialogs/RunPlayersDialog.cpp
     dialogs/RunConfigDialog.h
     dialogs/RunConfigDialog.cpp
     dialogs/ShortcutEditor.h
@@ -114,12 +156,13 @@ add_library(ofsshell STATIC
 add_library(OFS::shell ALIAS ofsshell)
 ofs_target_defaults(ofsshell)
 target_link_libraries(ofsshell PUBLIC OFS::core Qt6::Widgets Qt6::Network Qt6::Concurrent)
+target_link_libraries(ofsshell PRIVATE Qt6::OpenGL Qt6::OpenGLWidgets)
 if(WIN32)
     # TaskbarTabs uses these for the taskbar thumbnails.
     target_link_libraries(ofsshell PRIVATE dwmapi ole32 uuid)
 endif()
 
-# The About dialog reads the GPL text and the icon from embedded copies so they work with any install layout.
+# The GPL text and the logo are embedded so they work with any install layout.
 qt_add_resources(ofsshell "ofsshell_about"
     PREFIX "/ofs"
     BASE "${PROJECT_SOURCE_DIR}"

@@ -1,0 +1,21 @@
+<h2>[Characters]</h2>
+<p>The [Characters] section of select.def lists the characters on the select screen, one line each, in the order their boxes appear.</p>
+<p>A line starts with the character. A folder name in chars, like kfm, loads the .def file with the same name from that folder. A folder plus a file name, like kfm/kfm-old.def, loads a different .def from it. Zipped characters in chars work too: fighter.zip:fighter2.def, or just fighter.zip when the .def inside has the same name as the zip.</p>
+<p>After a comma comes the stage that goes with the character, a path like stages/dojo.def, or random for a random stage. Options can follow, each one after another comma and written as name=value.</p>
+<h3>Format</h3>
+<pre>character, stage, option=value, option=value
+randomselect</pre>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-includestage"></a><b>includestage</b></td><td>0 or 1</td><td>0 keeps this line's stage off the stage select list that players pick from in versus and training mode.</td></tr>
+<tr><td><a name="param-music"></a><b>music</b></td><td>file name</td><td>A song for this character, played in place of the bgmusic from the stage's .def file. Characters who share a stage can each get their own song this way.</td></tr>
+<tr><td><a name="param-order"></a><b>order</b></td><td>integer, 1 to 10 (1 to 30 in 1.1)</td><td>The character's group in arcade mode, with lower groups fought first. Arcade mode goes through the groups from the lowest number up and finishes the fights of one group before it starts the next. Without it the order is 1. arcade.maxmatches and team.maxmatches in [Options] set how many fights each group gets.</td></tr>
+<tr><td><a name="param-randomselect"></a><b>randomselect</b></td><td>a line on its own</td><td>Adds a random select box, and picking it gives a random character. It goes on a line by itself, with no stage or options.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Characters]
+kfm, stages/kfm.def
+kfm/kfm-old.def, random
+fighter.zip, stages/dojo.def, music=sound/dojo.mp3
+boss, stages/tower.def, order=3, includestage=0
+randomselect</pre>

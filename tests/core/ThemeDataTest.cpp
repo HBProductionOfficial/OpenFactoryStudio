@@ -169,9 +169,9 @@ private Q_SLOTS:
         theme.setSearchDirs({kDataDir});
         theme.setEngineDataDirs({kDataDir + QStringLiteral("/engines/mugen")});
         QCOMPARE(theme.availableIconSets(), (QStringList{"Classic", "Flat-Dark", "Flat-Light", "Nuvola", "Ultimate"}));
-        QCOMPARE(theme.availableStyles(), (QStringList{"Classic", "Dark", "Light", "Ultimate"}));
+        QCOMPARE(theme.availableStyles(), (QStringList{"Aero", "Classic", "Dark", "Light", "Ultimate"}));
         QCOMPARE(theme.availableColorSets(),
-                 (QStringList{"An Old Hope", "Classic", "Dark", "Light", "Monokai", "Ultimate"}));
+                 (QStringList{"Aero", "An Old Hope", "Classic", "Dark", "Light", "Monokai", "Ultimate"}));
         QVERIFY(theme.setIconSet(QStringLiteral("Nuvola")));
         QVERIFY(theme.iconSet().contains(QStringLiteral("st_a")));
         QVERIFY(theme.iconSet().contains(QStringLiteral("file_new")));
@@ -180,7 +180,7 @@ private Q_SLOTS:
     void colorSets_data()
     {
         QTest::addColumn<QString>("name");
-        for (const char* set : {"An Old Hope", "Classic", "Dark", "Light", "Monokai", "Ultimate"})
+        for (const char* set : {"Aero", "An Old Hope", "Classic", "Dark", "Light", "Monokai", "Ultimate"})
             QTest::newRow(set) << QString::fromLatin1(set);
     }
 
@@ -217,7 +217,7 @@ private Q_SLOTS:
     {
         QTest::addColumn<QString>("name");
         QTest::addColumn<double>("scale");
-        for (const char* style : {"Dark", "Light", "Classic", "Ultimate"}) {
+        for (const char* style : {"Dark", "Light", "Classic", "Ultimate", "Aero"}) {
             QTest::addRow("%s 1x", style) << QString::fromLatin1(style) << 1.0;
             QTest::addRow("%s 1.5x", style) << QString::fromLatin1(style) << 1.5;
         }
@@ -277,7 +277,7 @@ private Q_SLOTS:
     void shippedStylePalettes()
     {
         const QString data = QStringLiteral(OFS_SOURCE_DATA_DIR);
-        for (const char* name : {"Dark", "Light"}) {
+        for (const char* name : {"Dark", "Light", "Aero"}) {
             const auto palette =
                 ThemeManager::loadPalette(data + "/styles/" + QLatin1String(name) + "/palette.xml", QPalette());
             QVERIFY2(palette, name);

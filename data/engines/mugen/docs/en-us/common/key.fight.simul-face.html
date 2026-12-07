@@ -1,0 +1,60 @@
+<h2>[Simul Face]</h2>
+<p>The [Simul Face] section places the players' faces on the fight screen in simul matches, where a team's characters fight at the same time. Player 3 fights beside player 1 and player 4 beside player 2. Each player gets the same keys as in [Face]. In the key names, N is the player number, 1 to 4.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pn.pos"></a><b>pN.pos</b></td><td>2 floats</td><td>The base position of player N's face, as x, y from the top left of the screen. The face and its backgrounds are placed from here, each moved by its own offset.</td></tr>
+<tr><td><a name="param-pn.bg.anim"></a><b>pN.bg.anim</b></td><td>integer</td><td>The animation for the background behind player N's face, as an action number. The action has to be a [Begin Action] in fight.def itself, and its sprites come from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.bg.spr"></a><b>pN.bg.spr</b></td><td>2 integers</td><td>The sprite for the background behind player N's face, as group, number from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.bg.font"></a><b>pN.bg.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for the background behind player N's face when it's drawn as text, as font number, color bank, alignment. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.bg.text"></a><b>pN.bg.text</b></td><td>text</td><td>The text shown for the background behind player N's face when it uses a font.</td></tr>
+<tr><td><a name="param-pn.bg.offset"></a><b>pN.bg.offset</b></td><td>2 floats</td><td>Moves the background behind player N's face by x, y from pN.pos. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.bg.displaytime"></a><b>pN.bg.displaytime</b></td><td>integer</td><td>How many ticks the background behind player N's face is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-pn.bg.facing"></a><b>pN.bg.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the background behind player N's face left to right. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.bg.vfacing"></a><b>pN.bg.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the background behind player N's face upside down. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.bg.layerno"></a><b>pN.bg.layerno</b></td><td>integer, 0 to 2</td><td>The layer the background behind player N's face is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-pn.bg.scale"></a><b>pN.bg.scale</b></td><td>2 floats</td><td>Scales the background behind player N's face by x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.bgn.anim"></a><b>pN.bg0.anim, pN.bg1.anim, pN.bg2.anim</b></td><td>integer</td><td>The animation for an extra background piece behind player N's face, as an action number. The action has to be a [Begin Action] in fight.def itself, and its sprites come from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.bgn.spr"></a><b>pN.bg0.spr, pN.bg1.spr, pN.bg2.spr</b></td><td>2 integers</td><td>The sprite for an extra background piece behind player N's face, as group, number from the sff file in [Files]. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.bgn.font"></a><b>pN.bg0.font, pN.bg1.font, pN.bg2.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for an extra background piece behind player N's face when it's drawn as text, as font number, color bank, alignment. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.bgn.text"></a><b>pN.bg0.text, pN.bg1.text, pN.bg2.text</b></td><td>text</td><td>The text shown for an extra background piece behind player N's face when it uses a font.</td></tr>
+<tr><td><a name="param-pn.bgn.offset"></a><b>pN.bg0.offset, pN.bg1.offset, pN.bg2.offset</b></td><td>2 floats</td><td>Moves an extra background piece behind player N's face by x, y from pN.pos. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.bgn.displaytime"></a><b>pN.bg0.displaytime, pN.bg1.displaytime, pN.bg2.displaytime</b></td><td>integer</td><td>How many ticks an extra background piece behind player N's face is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-pn.bgn.facing"></a><b>pN.bg0.facing, pN.bg1.facing, pN.bg2.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip an extra background piece behind player N's face left to right. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.bgn.vfacing"></a><b>pN.bg0.vfacing, pN.bg1.vfacing, pN.bg2.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip an extra background piece behind player N's face upside down. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.bgn.layerno"></a><b>pN.bg0.layerno, pN.bg1.layerno, pN.bg2.layerno</b></td><td>integer, 0 to 2</td><td>The layer an extra background piece behind player N's face is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-pn.bgn.scale"></a><b>pN.bg0.scale, pN.bg1.scale, pN.bg2.scale</b></td><td>2 floats</td><td>Scales an extra background piece behind player N's face by x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.face.anim"></a><b>pN.face.anim</b></td><td>integer</td><td>An animation for player N's face element, as an action number. Faces are normally set with face.spr, which takes a sprite from the character's own sprite file. An element can only use one of anim, spr and font.</td></tr>
+<tr><td><a name="param-pn.face.spr"></a><b>pN.face.spr</b></td><td>2 integers</td><td>The sprite shown as player N's face, as group, number from the character's own sprite file. The usual choice is 9000,0, the small portrait that the select screen shows too. Before 1.1, PalFX on the player also tinted this face.</td></tr>
+<tr><td><a name="param-pn.face.font"></a><b>pN.face.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for player N's face when it's drawn as text, as font number, color bank, alignment. The font number matches a font line in [Files], so 2 picks font2. Alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later you can add R, G, B after these to tint the text, and 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.face.text"></a><b>pN.face.text</b></td><td>text</td><td>The text shown for player N's face when it uses a font.</td></tr>
+<tr><td><a name="param-pn.face.offset"></a><b>pN.face.offset</b></td><td>2 floats</td><td>Moves player N's face by x, y from pN.pos. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.face.displaytime"></a><b>pN.face.displaytime</b></td><td>integer</td><td>How many ticks player N's face is shown. The stock fight.def files don't set it in this section.</td></tr>
+<tr><td><a name="param-pn.face.facing"></a><b>pN.face.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip player N's face left to right. Default 1, which leaves it as it is. Player 2's face usually gets -1 so it looks toward the middle of the screen.</td></tr>
+<tr><td><a name="param-pn.face.vfacing"></a><b>pN.face.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip player N's face upside down. Default 1, which leaves it as it is. It has no effect on text drawn with a font.</td></tr>
+<tr><td><a name="param-pn.face.layerno"></a><b>pN.face.layerno</b></td><td>integer, 0 to 2</td><td>The layer player N's face is drawn on. 0 is behind the players but over the stage's background, 1 is over the players but under the stage's foreground, and 2 is over the foreground too. Left out, it's 0 for most elements.</td></tr>
+<tr><td><a name="param-pn.face.scale"></a><b>pN.face.scale</b></td><td>2 floats</td><td>Scales player N's face by x, y. Default 1,1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Simul Face]
+p1.pos = 2,10
+p1.bg.spr = 60,0
+p1.face.spr = 9000,0
+p1.face.scale = .6,.6
+p1.face.offset = 0,8
+p2.pos = 317,10
+p2.bg.spr = 60,0
+p2.bg.facing = -1
+p2.face.spr = 9000,0
+p2.face.scale = .6,.6
+p2.face.offset = 0,8
+p2.face.facing = -1
+; Partners sit next to their teammate
+p3.pos = 14,10
+p3.face.spr = 9000,0
+p3.face.scale = .6,.6
+p3.face.offset = 0,8
+p4.pos = 305,10
+p4.face.spr = 9000,0
+p4.face.scale = .6,.6
+p4.face.offset = 0,8
+p4.face.facing = -1</pre>

@@ -13,6 +13,7 @@
 #include <QSet>
 
 #include <memory>
+#include <optional>
 
 class QActionGroup;
 class QDockWidget;
@@ -58,6 +59,7 @@ public:
     bool openRecentProject(const QString& filePath);
 
     ProjectView* currentProjectView() const;
+    void showProjectView(ProjectView* view);
     QList<ProjectView*> projectViews() const;
     bool isWelcomeCurrent() const;
 
@@ -157,9 +159,18 @@ public:
 private:
     void finishEngineRun(QProcess* process);
     // Copies the project into the engine's folder (saving it first when it runs in place) and builds the command line.
-    bool prepareLaunch(ProjectView* view, const RunConfiguration& run, EngineLaunch* launch, QString* error);
-    void showEngineOutput(QString logPath, const QString& printed, const QDateTime& started);
+    // ask = false (Debug > Restart) reuses the last answers without the questions.
+    bool prepareLaunch(ProjectView* view, const RunConfiguration& run, EngineLaunch* launch, QString* error,
+                       bool ask = true);
+    QString showEngineOutput(QString logPath, const QString& printed, const QDateTime& started);
     void runEngineTool(Engine* engine, const QString& actionId);
+    std::optional<RunConfiguration> chooseRunConfiguration(Engine* engine);
+    bool locateEngine(Engine* engine, QList<RunConfiguration>& runs, int index);
+    bool stopEngineToRunAgain();
+    bool confirmRunProblems(const RunPlan& plan);
+    bool pickPlayers(const Engine* engine, const RunPlan& plan, const QString& engineDir, QStringList* arguments,
+                     QString* error, bool ask);
+    void showOptionsAt(int tab);
 
     AppContext& m_context;
     std::unique_ptr<MenuBuilder> m_menus;
@@ -187,9 +198,11 @@ private:
     QTimer* m_autosave = nullptr;
     QSet<ProjectFile*> m_reloadQuestions;
     RunCopy m_runCopy;
+    bool m_stoppingEngine = false;
     QString m_runLog;
     QDateTime m_runStarted;
     QString m_runOutput;
+    QString m_engineMessage;
     QPointer<MultiLineFindDialog> m_multiFind;
     bool m_welcomeTab = false;
 };

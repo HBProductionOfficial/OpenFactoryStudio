@@ -275,6 +275,11 @@ private Q_SLOTS:
         QVERIFY(cns.contains(QRegularExpression("\nheight\\s*=\\s*60\\s")));
         QVERIFY(cns.contains(QRegularExpression("\nlife\\s*=\\s*1000\\s")));
 
+        ProjectView* ikemen = newProject("Ikemen GO character");
+        QCOMPARE(ikemen->project()->versionId(), QStringLiteral("ikemen"));
+        QVERIFY(text(ikemen, "definitions").contains(QRegularExpression("\nikemenversion\\s*=\\s*1\\.0\\s")));
+        QVERIFY(text(ikemen, "states").contains("[Constants]"));
+
         ProjectView* stage = newProject("Stage");
         const QString stageDef = text(stage, "definitions");
         for (const char* section : {"[Info]", "[Camera]", "[PlayerInfo]", "[Bound]", "[StageInfo]", "[Shadow]",

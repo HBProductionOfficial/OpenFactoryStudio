@@ -27,6 +27,13 @@ OFS_CORE_EXPORT int renameGroup(SpriteDocument& doc, int from, int to, int first
 
 OFS_CORE_EXPORT int freeNumber(const SpriteDocument& doc, int group, int start = 0);
 OFS_CORE_EXPORT int duplicate(SpriteDocument& doc, int index);
+// Returns how many sprites were changed. In SFF v1, where the palette is part of the picture, the palettes must match.
+OFS_CORE_EXPORT int linkIdentical(SpriteDocument& doc);
+// The first sprite of a group keeps its picture and the others would share it.
+OFS_CORE_EXPORT QList<QList<int>> identicalGroups(const SpriteDocument& doc);
+// Returns how many sprites were changed.
+OFS_CORE_EXPORT int linkGroups(SpriteDocument& doc, const QList<QList<int>>& groups);
+OFS_CORE_EXPORT bool samePicture(const SpriteDocument& doc, int a, int b);
 
 // With allInstances the linked sprites get the new image too. Otherwise this sprite leaves the
 // link.

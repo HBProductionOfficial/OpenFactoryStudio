@@ -1,0 +1,11 @@
+<h2>[Defaults]</h2>
+<p>The [Defaults] section of the .cmd file sets the time and buffer.time for every [Command] that doesn't give its own.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-command.time"></a><b>command.time</b></td><td>integer, 1 or more</td><td>The time a command gets when it has none of its own, meaning how many ticks the player has to finish it.</td></tr>
+<tr><td><a name="param-command.buffer.time"></a><b>command.buffer.time</b></td><td>integer, 1 to 30</td><td>The buffer.time a command gets when it has none of its own, meaning how many ticks a finished command stays true.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Defaults]
+command.time = 15
+command.buffer.time = 2</pre>

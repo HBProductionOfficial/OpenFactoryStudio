@@ -19,6 +19,7 @@
 #include "shell/OrganizerBinding.h"
 #include "shell/SpriteExplorer.h"
 #include "shell/dialogs/AnimationDialogs.h"
+#include "shell/dialogs/OptimizeAnimationsDialog.h"
 #include "shell/dialogs/ProjectDialogs.h"
 
 #include <QAction>
@@ -166,12 +167,12 @@ void AnimationsEditor::bindPanel(QWidget* panel)
 
     if (m_selector)
         connect(m_selector, &QScrollBar::valueChanged, this, [this](int value) {
-            if (!m_updating && m_page && !m_page->isPlaying())
+            if (!m_updating && m_page)
                 m_page->setCurrent(value);
         });
     if (m_frameSelector)
         connect(m_frameSelector, &QScrollBar::valueChanged, this, [this](int value) {
-            if (!m_updating && m_page && !m_page->isPlaying())
+            if (!m_updating && m_page)
                 m_page->setCurrentFrame(value);
         });
     if (m_number)
@@ -227,10 +228,13 @@ void AnimationsEditor::bindPanel(QWidget* panel)
             }
             const int source = m_source ? m_source->value() : 256;
             const int dest = m_dest ? m_dest->value() : 256;
-            applyFrame([index, source, dest](AirFrame& f) {
+            // Only Ikemen GO reads an alpha for subtraction and SubAdd ("SS<s>D<d>", "SAS<s>D<d>").
+            const bool alpha = m_page && m_page->isIkemen() && (source != 256 || dest != 256);
+            applyFrame([index, source, dest, alpha](AirFrame& f) {
                 f.transparency.mode = AirTransparency::Mode(index);
                 f.transparency.source = source;
                 f.transparency.dest = dest;
+                f.transparency.alpha = alpha;
             });
         });
     }
@@ -241,16 +245,21 @@ void AnimationsEditor::bindPanel(QWidget* panel)
         box->setValue(256);
         box->setKeyboardTracking(false);
         connect(box, &QSpinBox::valueChanged, this, [this] {
-            // Only written to the file for Addition.
-            if (m_updating || !m_page || !m_page->frame() ||
-                m_page->frame()->transparency.mode == AirTransparency::Mode::None ||
-                m_page->frame()->transparency.mode == AirTransparency::Mode::Subtraction)
+            // Written to the file for Addition, and in Ikemen GO projects for subtraction and SubAdd too.
+            if (m_updating || !m_page || !m_page->frame())
+                return;
+            const AirTransparency::Mode mode = m_page->frame()->transparency.mode;
+            const bool subtractive =
+                mode == AirTransparency::Mode::Subtraction || mode == AirTransparency::Mode::SubAdd;
+            if (mode == AirTransparency::Mode::None || (subtractive && !m_page->isIkemen()))
                 return;
             const int source = m_source ? m_source->value() : 256;
             const int dest = m_dest ? m_dest->value() : 256;
-            applyFrame([source, dest](AirFrame& f) {
+            applyFrame([source, dest, subtractive](AirFrame& f) {
                 f.transparency.source = source;
                 f.transparency.dest = dest;
+                if (subtractive)
+                    f.transparency.alpha = source != 256 || dest != 256;
             });
         });
     }
@@ -456,13 +465,26 @@ void AnimationsEditor::refresh()
     }
     if (m_frameLabel) {
         // "6 / 11 - 83 ticks" shows the end tick of the frame (-1 for an endless one).
-        m_frameLabel->setText(frame ? tr("%1 / %2 - %3 ticks")
-                                          .arg(m_page->currentFrame() + 1)
-                                          .arg(frames)
-                                          .arg(animation->endTick(m_page->currentFrame()))
-                                    : QString());
+        QString text = frame ? tr("%1 / %2 - %3 ticks")
+                                   .arg(m_page->currentFrame() + 1)
+                                   .arg(frames)
+                                   .arg(animation->endTick(m_page->currentFrame()))
+                             : QString();
+        // Ikemen GO's Copy Action: the frames are another action's and are changed there.
+        if (animation && animation->isCopy())
+            text +=
+                (text.isEmpty() ? QString() : QStringLiteral(" - ")) + tr("copy of action %1").arg(animation->copyOf);
+        m_frameLabel->setText(text);
     }
-    const bool editable = frame && !playing;
+    if (m_transparency) {
+        const bool subAdd =
+            (m_page && m_page->isIkemen()) || (frame && frame->transparency.mode == AirTransparency::Mode::SubAdd);
+        if (subAdd && m_transparency->count() == 4)
+            m_transparency->addItem(tr("Subtraction and addition"));
+        else if (!subAdd && m_transparency->count() == 5)
+            m_transparency->removeItem(4);
+    }
+    const bool editable = frame && !playing && !animation->isCopy();
     for (QWidget* w :
          std::initializer_list<QWidget*>{m_group, m_index, m_x, m_y, m_time, m_flip, m_transparency, m_loop}) {
         if (w)
@@ -748,8 +770,16 @@ bool AnimationsEditor::performDialog(const QString& id)
                 });
         dialog.exec();
     } else if (id == QLatin1String("anim_optimize")) {
+        const QStringList lines = AirEdits::lines(page->file()->document());
+        const QList<AirEdits::OptimizeChange> changes = AirEdits::optimizeChanges(lines);
         int removed = 0;
-        page->edit([&removed](QStringList& lines) { removed = AirEdits::optimize(lines); });
+        if (!changes.isEmpty()) {
+            OptimizeAnimationsDialog dialog(lines, changes, parent);
+            if (dialog.exec() != QDialog::Accepted)
+                return true;
+            const QList<AirEdits::OptimizeChange> chosen = dialog.checkedChanges();
+            page->edit([&removed, &chosen](QStringList& text) { removed = AirEdits::applyOptimize(text, chosen); });
+        }
         QMessageBox::information(parent, tr("Optimize done!"),
                                  tr("Code clean, and %1 line(s) were removed in the optimization!").arg(removed));
     } else if (id == QLatin1String("anim_onion_find")) {

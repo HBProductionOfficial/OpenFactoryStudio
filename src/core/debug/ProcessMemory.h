@@ -61,6 +61,8 @@ private:
 
 // DLLs in a Windows program's import table, lower case. Empty for other files.
 OFS_CORE_EXPORT QStringList importedLibraries(const QString& executable);
+// The time a Windows program was linked, from its PE header. It tells builds of the same version apart.
+OFS_CORE_EXPORT std::optional<std::uint32_t> linkTime(const QString& executable);
 OFS_CORE_EXPORT void setImportReader(std::function<QStringList(const QString& executable)> reader);
 
 } // namespace OFS::Debug

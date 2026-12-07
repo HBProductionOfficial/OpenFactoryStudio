@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cleaning up a project</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">Contents</a></nav>
+<h1>Cleaning up a project</h1>
+
+<p>Characters pick up junk over time, like sprites nobody shows anymore or animations from moves you
+dropped. The tools on this page find that stuff and let you remove it, with undo.</p>
+
+<h2>Optimize project</h2>
+<p><b>Tools &gt; Optimize project</b> looks through a character or a stage for what can go and what could
+take less space. It doesn't change anything until you tick items and click <b>Apply checked</b>.</p>
+<p>A big character takes a few seconds. Meanwhile a small window shows what the search is doing, and
+<b>Cancel</b> stops it. Opening the list again is quick as long as nothing it depends on has changed.</p>
+
+<h3>The list</h3>
+<p>The list has an area for each part of the project: Sprites, Animations, Sounds, Palettes, Code and
+Files. Under each area, a row for every check says how many items it found and how much they save, in
+bytes or lines. The Reason column says why each item is there.</p>
+<p>The Change column says what ticking an item does, since not everything here removes something. Some
+changes merge numbers, crop a border or store a sound in mono. The line at the bottom sums up what all the
+ticked items will do.</p>
+<p>These are the checks:</p>
+<ul>
+  <li><b>Unused</b>: sprites, animations, sounds and palettes nothing uses. In the Code area that's
+  <b>States nothing goes to</b> and <b>Commands nothing checks</b>.</li>
+  <li><b>Numbers used more than once</b>: a sprite, animation or sound whose number shows up again. The
+  engine only ever finds the first copy. In the Code area the same check is <b>States used more than
+  once</b>, for a [Statedef] number.</li>
+  <li><b>Same frames, other numbers</b> and <b>Same sound, other numbers</b>: the same content saved under
+  different numbers.</li>
+  <li><b>Pictures stored twice</b>, <b>Transparent borders</b>, <b>Same colors</b> and <b>Two channels
+  that are the same</b>: ways to store sprites, palettes and sounds smaller without changing how they look
+  or sound.</li>
+  <li><b>Commented out</b> and <b>Repeated boxes</b>: animations and code left in comments, which the
+  engine skips anyway, and frames that repeat the same boxes. <b>Controllers that never run</b> lists
+  controllers that can't fire, like one with <code>triggerall = 0</code>.</li>
+  <li><b>Not named by a .def</b>: game files in the character's folder that no .def uses, like old copies of
+  state files. These are only listed, and <b>Show in folder</b> opens their folder.</li>
+</ul>
+
+<h3>Looking before you change</h3>
+<p>Click an item, and the pane on the right shows it the way its editor does. A sprite shows on the
+Sprites editor's canvas, an animation plays with its contact boxes, a sound shows its waveform with play
+and stop buttons, and code shows as code. <b>Show code</b> switches an animation to its code.</p>
+<p>When there are several copies, each one gets a card, and a card only lists what's different from the
+first copy, in bold. A change to the code shows the code now and after it. Double-click an item to open it
+in its editor.</p>
+
+<h3>Picking the copy that stays</h3>
+<p>For a number used more than once, you pick the copy that stays, and the others go. The number stays the
+same, so your animations and code find the copy you kept.</p>
+<p>A sprite that stays can <b>take the axis</b> and <b>take the palette</b> of the one the engine showed
+before, so it still shows in the same place and colors. In SFF v1, the first sprite holds the palette for
+the others, so it always stays.</p>
+<p>For the same content under different numbers, you pick the number that stays. Every place in the
+character's code that named one of the others then names that one instead.</p>
+<p>Some copies can't go, and each one says why. That happens when the code works the number out (like
+<code>random%5</code> or a variable), when another file or another character plays it, or when the engine
+plays it by itself.</p>
+
+<h3>Unused animations and their sprites</h3>
+<p>An unused animation goes with every copy of its number. Tick <b>Also remove its sprites</b> in the pane
+to take the sprites only that animation shows along with it. A sprite that another unused animation shows
+too only goes once both animations go.</p>
+
+<h3>What's never listed</h3>
+<p>Some things look unused but aren't. The engine uses sprite 0,0, the portraits, animations 0 to 199,
+sound 11,0, states below 200 and the character's colors in palette group 1 by itself, so those never show
+up. Click <b>Always kept</b> at the top of the window to see the whole list.</p>
+<p>For a character in a game's <code>chars</code> folder, whatever the other characters there use on it
+counts as used too. That covers the sprites their throws show with ChangeAnim2, and the animations, states
+and commands of their custom states. When one custom state goes on to another with ChangeState, the
+program follows the chain.</p>
+
+<h3>When it can't be sure</h3>
+<p>Sometimes the code works out a number in a way the program can't follow, like <code>anim * 2</code> or
+a variable that counts. Then an unused item of that kind might still be used after all. The window says
+where the number gets worked out, so you can go and look.</p>
+<p>Ticking a whole area or check row leaves those items out. You tick each one by hand once you've had a
+look.</p>
+
+<h3>Always keep</h3>
+<p>A character outside your game folder might still use something on yours. A throw from some other
+character, for example, can play one of your animations. To protect it, right-click the item and pick
+<b>Always keep</b>, after selecting several items if you like.</p>
+<p>A kept item counts as used from then on, so the sprites of a kept animation stay too. Kept items show
+under <b>Kept by you</b> in their area, and <b>Stop keeping</b> in the same menu lists them again.</p>
+<p>The list is saved for each character in your settings, so it's still there next time. It doesn't work
+for a project opened from an archive or one that isn't saved yet, since those don't have a fixed place on
+disk.</p>
+
+<h3>Making the changes</h3>
+<p>Tick an area or a check to tick everything under it, or tick items one by one. <b>Apply checked</b>
+makes the changes, with one undo step in each file, so Edit &gt; Undo in each editor takes them back.
+<b>Find again</b> always searches the whole project again.</p>
+<p>If a file changed after the search, nothing gets changed, and the list is made again so it's up to
+date.</p>
+
+<h2>Link identical sprites</h2>
+<p><b>Sprites &gt; Link identical sprites</b> finds sprites that store the same picture again and makes
+them share one picture. First it lists each group with every sprite's axis and palette and marks what's
+different. Untick the groups you want to leave alone.</p>
+<p>Each sprite keeps its group, number, axis and palette, and the saved file stores the picture only once.
+In SFF v1, only sprites with the same palette can share.</p>
+
+<h2>Animations &gt; Optimize</h2>
+<p>This one only looks at the AIR file. It lists the animations that are commented out and the boxes that
+frames in a row repeat, which become one default block. Pick a change to see the code now and after.</p>
+
+<h2>Palettes</h2>
+<p><b>Palettes &gt; Clear all unused</b> and <b>Remove all duplicates</b> clean up the palettes of a
+sprite file. They keep the palettes your code switches to by number, like the ones RemapPal and the
+remappal of Explod, Helper and Projectile use, and a character's colors in group 1.</p>
+<p>Remove all duplicates
+never moves sprites onto one of those palettes either, since RemapPal would then change their colors too.
+When a RemapPal works out its palette group, they remove nothing and tell you why.</p>
+</body>
+</html>

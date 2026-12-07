@@ -9,7 +9,10 @@
 #include <QThread>
 #include <QtEndian>
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
+#include <limits>
 #include <list>
 
 namespace OFS::Mugen {
@@ -91,8 +94,12 @@ constexpr Row kGameRows[] = {
     {"screen y", "screen_y"}, {"debug mode", "debug_mode"}, {"debug target", "debug_target"},
 };
 
-constexpr const char* kGlobals[] = {"game_time", "pause",      "frame_paused", "screen_x",
-                                    "screen_y",  "debug_mode", "debug_target"};
+// A double past the float range would be undefined to convert, so it stops at the largest float.
+float toFloat(double d)
+{
+    constexpr double most = std::numeric_limits<float>::max();
+    return std::isnan(d) ? float(d) : float(std::clamp(d, -most, most));
+}
 
 std::optional<std::uint32_t> wordAt(const QByteArray& bytes, qsizetype offset)
 {
@@ -101,8 +108,21 @@ std::optional<std::uint32_t> wordAt(const QByteArray& bytes, qsizetype offset)
     return qFromLittleEndian<std::uint32_t>(bytes.constData() + offset);
 }
 
+std::optional<double> doubleAt(const QByteArray& bytes, qsizetype offset)
+{
+    if (offset < 0 || offset + 8 > bytes.size())
+        return std::nullopt;
+    double d = 0;
+    std::memcpy(&d, bytes.constData() + offset, sizeof d);
+    return d;
+}
+
 std::optional<std::int32_t> intAt(const DebugAddress& a, const QByteArray& bytes, qsizetype offset)
 {
+    if (a.type == DebugAddress::Type::Double) {
+        const std::optional<double> d = doubleAt(bytes, offset);
+        return d ? std::optional<std::int32_t>(Value::real(toFloat(*d)).toInt()) : std::nullopt;
+    }
     if (a.type == DebugAddress::Type::Byte) {
         if (offset < 0 || offset >= bytes.size())
             return std::nullopt;
@@ -119,11 +139,13 @@ std::optional<std::int32_t> intAt(const DebugAddress& a, const QByteArray& bytes
     return static_cast<std::int32_t>(*word);
 }
 
-std::optional<float> floatAt(const DebugAddress& a, const QByteArray& bytes, qsizetype offset)
+std::optional<double> realAt(const DebugAddress& a, const QByteArray& bytes, qsizetype offset)
 {
+    if (a.type == DebugAddress::Type::Double)
+        return doubleAt(bytes, offset);
     if (a.type != DebugAddress::Type::Float) {
         const std::optional<std::int32_t> i = intAt(a, bytes, offset);
-        return i ? std::optional<float>(float(*i)) : std::nullopt;
+        return i ? std::optional<double>(*i) : std::nullopt;
     }
     const std::optional<std::uint32_t> word = wordAt(bytes, offset);
     if (!word)
@@ -131,6 +153,12 @@ std::optional<float> floatAt(const DebugAddress& a, const QByteArray& bytes, qsi
     float f = 0;
     std::memcpy(&f, &*word, sizeof f);
     return f;
+}
+
+std::optional<float> floatAt(const DebugAddress& a, const QByteArray& bytes, qsizetype offset)
+{
+    const std::optional<double> d = realAt(a, bytes, offset);
+    return d ? std::optional<float>(toFloat(*d)) : std::nullopt;
 }
 
 QString typeName(const DebugAddress* a)
@@ -141,6 +169,7 @@ QString typeName(const DebugAddress* a)
         return QStringLiteral("char");
     switch (a->type) {
     case DebugAddress::Type::Float:
+    case DebugAddress::Type::Double:
         return QStringLiteral("float");
     case DebugAddress::Type::String:
         return QStringLiteral("string");
@@ -157,24 +186,20 @@ QString notAvailable()
     return ExternalDebuggerTexts::tr("N/A");
 }
 
-const Debug::Variable* findVariable(const QList<Debug::Variable>& list, const QString& path)
-{
-    for (const Debug::Variable& v : list) {
-        if (v.path == path)
-            return &v;
-        // "32" holds "32.life" and "32.var" holds "32.var(3)". "320.life" belongs to another player.
-        const QChar next = path.size() > v.path.size() ? path.at(v.path.size()) : QChar();
-        if (path.startsWith(v.path) && (next == QLatin1Char('.') || next == QLatin1Char('('))) {
-            if (const Debug::Variable* found = findVariable(v.children, path))
-                return found;
-        }
-    }
-    return nullptr;
-}
-
 QString playerKey(const ExternalDebugger::Player& p, std::optional<std::int32_t> id)
 {
     return QStringLiteral("%1:%2").arg(p.address).arg(id.value_or(-1));
+}
+
+// The bytes a player's field is in and its offset in them. No bytes when its pointer led nowhere.
+std::pair<const QByteArray*, qsizetype> placeOf(const ExternalDebugger::Player& player, const DebugAddress& a,
+                                                int index)
+{
+    const qsizetype item = qsizetype(index) * a.elementSize();
+    if (!a.via)
+        return {&player.bytes, qsizetype(*a.value) + item};
+    const auto it = player.linked.constFind(a.name);
+    return {it == player.linked.cend() ? nullptr : &*it, item};
 }
 
 class PlayerContext : public Context
@@ -269,9 +294,13 @@ public:
                 return Value::undefined();
             return Value::real(facing.i < 0 ? -x.f : x.f);
         }
-        case Trigger::Pos:
-            // Pos X is measured from the screen's center, which the map does not give.
-            return call.keyword == QLatin1String("y") ? real("player_pos_y") : Value::undefined();
+        case Trigger::Pos: {
+            if (call.keyword == QLatin1String("y"))
+                return real("player_pos_y");
+            // Pos X counts from the screen's center, so the map has to take the camera away.
+            const DebugAddress* x = m_debugger.map().known(QStringLiteral("player_pos_x"));
+            return x && !x->minus.isEmpty() ? real("player_pos_x") : Value::undefined();
+        }
         default:
             break;
         }
@@ -318,6 +347,21 @@ private:
 
 } // namespace
 
+const Debug::Variable* findVariable(const QList<Debug::Variable>& list, const QString& path)
+{
+    for (const Debug::Variable& v : list) {
+        if (v.path == path)
+            return &v;
+        // "32" holds "32.life" and "32.var" holds "32.var(3)". "320.life" belongs to another player.
+        const QChar next = path.size() > v.path.size() ? path.at(v.path.size()) : QChar();
+        if (path.startsWith(v.path) && (next == QLatin1Char('.') || next == QLatin1Char('('))) {
+            if (const Debug::Variable* found = findVariable(v.children, path))
+                return found;
+        }
+    }
+    return nullptr;
+}
+
 QList<StatePlace> statedefs(const QString& text)
 {
     static const QRegularExpression header(QStringLiteral("^\\s*\\[\\s*statedef\\s+(-?\\d+)"),
@@ -352,8 +396,10 @@ QSet<int> playerSlotsOf(const QStringList& arguments, const QString& name)
                                       QStringLiteral("-help"),     QStringLiteral("-nosound"),
                                       QStringLiteral("-nomusic"),  QStringLiteral("-nojoy"),
                                       QStringLiteral("-windowed"), QStringLiteral("-fullscreen")};
+    // M.U.G.E.N reads -p1 to -p4, Ikemen GO up to -p8.
     static const QStringList players = {QStringLiteral("-p1"), QStringLiteral("-p2"), QStringLiteral("-p3"),
-                                        QStringLiteral("-p4")};
+                                        QStringLiteral("-p4"), QStringLiteral("-p5"), QStringLiteral("-p6"),
+                                        QStringLiteral("-p7"), QStringLiteral("-p8")};
     auto isProject = [&name](const QString& argument) {
         return !name.isEmpty() && QString(argument)
                                           .replace(QLatin1Char('\\'), QLatin1Char('/'))
@@ -421,8 +467,8 @@ void ExternalDebugger::read()
         m_game && table ? m_memory->bytes(m_game + *table->value, std::size_t(table->size())) : QByteArray();
     if (pointers.isEmpty())
         m_game = 0;
-    for (const char* name : kGlobals) {
-        const DebugAddress* a = m_map.known(QLatin1String(name));
+    for (const QString& name : DebugAddressMap::gameFields()) {
+        const DebugAddress* a = m_map.known(name);
         if (!a || (!a->absolute && !m_game))
             continue;
         const QByteArray bytes = m_memory->bytes(a->absolute ? *a->value : m_game + *a->value, std::size_t(a->size()));
@@ -441,8 +487,25 @@ void ExternalDebugger::read()
         if (active && m_memory->readInt(std::uint64_t(address) + *active->value) != std::optional<std::int32_t>(1))
             continue;
         const QByteArray bytes = m_memory->bytes(address, std::size_t(size));
+        if (bytes.isEmpty())
+            continue;
+        Player player{address, slot, bytes, {}};
+        readLinked(player);
+        m_players << player;
+    }
+}
+
+void ExternalDebugger::readLinked(Player& player) const
+{
+    for (const DebugAddress& a : m_map.addresses()) {
+        if (!a.isKnown() || !a.via)
+            continue;
+        const std::uint32_t pointer = wordAt(player.bytes, qsizetype(*a.via)).value_or(0);
+        if (pointer == 0)
+            continue;
+        const QByteArray bytes = m_memory->bytes(std::uint64_t(pointer) + *a.value, std::size_t(a.size()));
         if (!bytes.isEmpty())
-            m_players << Player{address, slot, bytes};
+            player.linked.insert(a.name, bytes);
     }
 }
 
@@ -451,7 +514,8 @@ std::optional<std::int32_t> ExternalDebugger::intField(const Player& player, con
     const DebugAddress* a = m_map.known(name);
     if (!a || index < 0 || index >= a->count || a->absolute)
         return std::nullopt;
-    return intAt(*a, player.bytes, qsizetype(*a->value) + qsizetype(index) * a->elementSize());
+    const auto [bytes, offset] = placeOf(player, *a, index);
+    return bytes ? intAt(*a, *bytes, offset) : std::nullopt;
 }
 
 std::optional<float> ExternalDebugger::floatField(const Player& player, const QString& name, int index) const
@@ -459,7 +523,28 @@ std::optional<float> ExternalDebugger::floatField(const Player& player, const QS
     const DebugAddress* a = m_map.known(name);
     if (!a || index < 0 || index >= a->count || a->absolute)
         return std::nullopt;
-    return floatAt(*a, player.bytes, qsizetype(*a->value) + qsizetype(index) * a->elementSize());
+    auto stored = [&player](const DebugAddress& field, int at) {
+        const auto [bytes, offset] = placeOf(player, field, at);
+        return bytes ? realAt(field, *bytes, offset) : std::nullopt;
+    };
+    std::optional<double> value = stored(*a, index);
+    if (!value)
+        return std::nullopt;
+    if (!a->minus.isEmpty()) {
+        const std::optional<float> minus = gameFloat(a->minus);
+        if (!minus)
+            return std::nullopt;
+        *value -= *minus;
+    }
+    *value += a->add;
+    if (!a->divide.isEmpty()) {
+        const DebugAddress* by = m_map.known(a->divide);
+        const std::optional<double> divide = by && !by->absolute ? stored(*by, 0) : std::nullopt;
+        if (!divide || *divide == 0)
+            return std::nullopt;
+        *value /= *divide;
+    }
+    return toFloat(*value);
 }
 
 std::optional<std::int32_t> ExternalDebugger::gameInt(const QString& name) const
@@ -469,6 +554,15 @@ std::optional<std::int32_t> ExternalDebugger::gameInt(const QString& name) const
     if (!a || it == m_globals.cend())
         return std::nullopt;
     return intAt(*a, *it, 0);
+}
+
+std::optional<float> ExternalDebugger::gameFloat(const QString& name) const
+{
+    const DebugAddress* a = m_map.known(name);
+    const auto it = m_globals.constFind(name);
+    if (!a || it == m_globals.cend())
+        return std::nullopt;
+    return floatAt(*a, *it, 0);
 }
 
 const ExternalDebugger::Player* ExternalDebugger::playerById(int id) const
@@ -700,22 +794,20 @@ QString ExternalDebugger::formatField(const Player* player, const QString& name,
     const DebugAddress* a = m_map.known(name);
     if (!a)
         return notAvailable();
-    QByteArray bytes;
-    qsizetype offset = qsizetype(index) * a->elementSize();
-    if (player) {
-        bytes = player->bytes;
-        offset += qsizetype(*a->value);
-    } else {
-        bytes = m_globals.value(name);
-    }
+    const QByteArray global = player ? QByteArray() : m_globals.value(name);
+    const auto [found, offset] =
+        player ? placeOf(*player, *a, index) : std::pair(&global, qsizetype(index) * a->elementSize());
+    if (!found)
+        return notAvailable();
+    const QByteArray& bytes = *found;
     if (a->type == DebugAddress::Type::String) {
         const QByteArray raw = bytes.mid(offset, a->size());
         if (raw.isEmpty())
             return notAvailable();
         return QString::fromLatin1(raw.left(raw.indexOf('\0') < 0 ? raw.size() : raw.indexOf('\0')));
     }
-    if (a->type == DebugAddress::Type::Float) {
-        const std::optional<float> f = floatAt(*a, bytes, offset);
+    if (a->type == DebugAddress::Type::Float || a->type == DebugAddress::Type::Double) {
+        const std::optional<float> f = player ? floatField(*player, name, index) : floatAt(*a, bytes, offset);
         return f ? QString::number(*f) : notAvailable();
     }
     const std::optional<std::int32_t> i = intAt(*a, bytes, offset);

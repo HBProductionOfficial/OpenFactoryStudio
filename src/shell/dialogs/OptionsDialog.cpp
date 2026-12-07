@@ -1,4 +1,5 @@
 #include "shell/dialogs/OptionsDialog.h"
+#include "shell/dialogs/OptionsSearch.h"
 
 #include "shell/FileDialogs.h"
 
@@ -188,7 +189,7 @@ QWidget* OptionsDialog::createGeneralTab()
     check(tr("Use system native open dialog"), QStringLiteral("use_native_open"), true, 1, 0);
     check(tr("Sort file names from the open dialog"), QStringLiteral("sort_file_names"), true, 1, 1);
     check(tr("Make a backup before loading a project"), QStringLiteral("backup_onload"), false, 2, 0);
-    check(tr("Automatically check updates on startup"), QStringLiteral("auto_update"), false, 2, 1);
+    check(tr("Automatically check updates on startup"), QStringLiteral("auto_update"), true, 2, 1);
 
     grid->addWidget(new QLabel(tr("Cache type:"), page), 3, 0);
     grid->addWidget(new QLabel(tr("Undo limit:"), page), 3, 1);
@@ -400,6 +401,8 @@ QWidget* OptionsDialog::createMessagesTab()
     grid->addWidget(separator(page), 14, 0, 1, 2);
     grid->addWidget(label(tr("Reload document after encoding changes:")), 15, 0);
     grid->addWidget(answerCombo(QStringLiteral("showmsg_enc_reload")), 16, 0);
+    grid->addWidget(
+        check(tr("Warn when the engine would stop with an error"), QStringLiteral("run_check_problems"), true), 16, 1);
     grid->setRowStretch(17, 1);
     return page;
 }
@@ -639,6 +642,8 @@ QWidget* OptionsDialog::createCodeTab()
         {tr("Highlight blocks"), QStringLiteral("code_highlight_blocks"), false},
         {tr("Parenthesis matching"), QStringLiteral("code_paren_matching"), true},
         {tr("Current line navigation"), QStringLiteral("auto_expand_tree"), false},
+        {tr("Descriptions on hover"), QStringLiteral("code_doc_tooltips"), true},
+        {tr("Color swatches"), QStringLiteral("code_color_swatches"), true},
     };
     for (const auto& [text, key, fallback] : checks) {
         auto* box = new QCheckBox(text, display);
@@ -773,9 +778,15 @@ QLayout* OptionsDialog::createButtonRow()
     connect(m_applyButton, &QPushButton::clicked, this, &OptionsDialog::applyClicked);
     connect(close, &QPushButton::clicked, this, &QDialog::reject);
 
+    auto* search = new QLineEdit(this);
+    search->setObjectName(QStringLiteral("optionsSearch"));
+    search->setFixedWidth(220);
+    new OptionsSearch(search, m_tabs);
+
     auto* row = new QHBoxLayout;
     row->addWidget(m_engines);
     row->addWidget(defaults);
+    row->addWidget(search);
     row->addStretch(1);
     row->addWidget(open);
     row->addWidget(save);

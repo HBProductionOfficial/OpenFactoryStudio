@@ -7,6 +7,8 @@
 
 namespace OFS::Mugen {
 
+inline constexpr qint64 kMaxDefinitionSize = 4 * 1024 * 1024;
+
 // Small reader for M.U.G.E.N definition files, used to identify projects and the files they name.
 // The code editors use the full code model.
 class DefFile
@@ -18,7 +20,8 @@ public:
         QList<QPair<QString, QString>> values;
     };
 
-    bool load(const QString& path);
+    // False when the file can't be read or, with `maxBytes`, is bigger than that.
+    bool load(const QString& path, qint64 maxBytes = -1);
     void parse(const QString& text);
 
     const QList<Section>& sections() const { return m_sections; }

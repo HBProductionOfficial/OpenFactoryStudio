@@ -2,6 +2,7 @@
 
 #include "engines/mugen/runtime/Value.h"
 
+#include <QHash>
 #include <QString>
 #include <QStringList>
 
@@ -24,6 +25,7 @@ enum class Trigger : std::uint16_t
     E,
     Exp,
     Floor,
+    Float, // Ikemen GO
     Ln,
     Log,
     Pi,
@@ -33,6 +35,7 @@ enum class Trigger : std::uint16_t
     Cond,
     // Character state
     AILevel,
+    AILevelF, // Ikemen GO
     Alive,
     Anim,
     AnimElem,
@@ -88,6 +91,8 @@ enum class Trigger : std::uint16_t
     MoveHit,
     MoveReversed,
     MoveType,
+    MugenVersion, // Ikemen GO: MugenVersion(major) and (minor)
+    Map,          // Ikemen GO: Map(name)
     Name,
     NumEnemy,
     NumExplod,
@@ -187,6 +192,8 @@ struct TriggerCall
     Compare second = Compare::Equal;
 };
 
+using LocalNames = QHash<QString, int>;
+
 class Context
 {
 public:
@@ -194,6 +201,21 @@ public:
     virtual Value trigger(const TriggerCall& call) = 0;
     virtual Context* redirect(Redirect kind, const Value& argument) = 0;
     virtual Value assign(Trigger kind, std::int32_t index, const Value& value) = 0;
+    virtual Value local(int index)
+    {
+        Q_UNUSED(index)
+        return Value::undefined();
+    }
+    virtual Value assignLocal(int index, const Value& value)
+    {
+        Q_UNUSED(index)
+        return value;
+    }
+    virtual Value assignMap(const QString& name, const Value& value)
+    {
+        Q_UNUSED(name)
+        return value;
+    }
     // Game units per unit of the context's localcoord. Positions, distances, velocities and sizes read
     // through a redirection come in the asker's units.
     virtual float unitScale() const { return 1; }
@@ -210,8 +232,10 @@ public:
     Expr(const Expr&);
     Expr& operator=(const Expr&);
 
-    static Expr compile(const QString& text, QString* error = nullptr);
-    static std::vector<Expr> compileList(const QString& text, QString* error = nullptr);
+    // locals names the $variables the text may use (ZSS).
+    static Expr compile(const QString& text, QString* error = nullptr, const LocalNames* locals = nullptr);
+    static std::vector<Expr> compileList(const QString& text, QString* error = nullptr,
+                                         const LocalNames* locals = nullptr);
     static Expr constant(Value value);
 
     bool isEmpty() const { return !m_root; }

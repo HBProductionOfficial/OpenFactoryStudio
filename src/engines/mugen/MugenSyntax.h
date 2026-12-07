@@ -13,6 +13,7 @@ public:
     void check(const QString& text, int offset, const Context& context, IssueList& issues) const override;
 
     static bool isValidKeySequence(const QString& text, QString* problem = nullptr);
+    static bool isValidIkemenKeySequence(const QString& text, QString* problem = nullptr);
 
 private:
     void checkHitAttr(const QString& text, int offset, int line, IssueList& issues) const;

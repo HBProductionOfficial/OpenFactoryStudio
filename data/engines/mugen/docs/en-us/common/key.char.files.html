@@ -1,0 +1,29 @@
+<h2>[Files]</h2>
+<p>The [Files] section of a character's .def file names the files the character is made of. Paths are relative to the character's folder.</p>
+<p>When the same state number is in more than one file, the first one read is the one used. M.U.G.E.N reads st first, then st1, st2 and up in order of their numbers, and the common states from stcommon last. That's how a state in the character's own files takes the place of the common state with the same number.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-cmd"></a><b>cmd</b></td><td>file name</td><td>The command file (.cmd), with the [Command] sections that define the move inputs. It usually holds [Statedef -1] too, where commands lead into moves.</td></tr>
+<tr><td><a name="param-cns"></a><b>cns</b></td><td>file name, <b>required</b></td><td>The constants file, with the [Data], [Size], [Velocity] and [Movement] sections. Many characters keep their states in the same file and name it again in st.</td></tr>
+<tr><td><a name="param-st"></a><b>st</b></td><td>file name</td><td>The main states file, read before all the others. It's often the same file as cns.</td></tr>
+<tr><td><a name="param-stcommon"></a><b>stcommon</b></td><td>file name</td><td>The common states that every character shares, usually common1.cns. M.U.G.E.N finds that file in its data folder or in the motif's folder. It's read after the character's own states files, so a state with the same number in those files is used in its place.</td></tr>
+<tr><td><a name="param-stn"></a><b>st1, st2, ...</b></td><td>file name</td><td>More states files, from st1 up to st9, for splitting the states over several files. They're read after st, in order of their numbers.</td></tr>
+<tr><td><a name="param-sprite"></a><b>sprite</b></td><td>file name, <b>required</b></td><td>The sprite file (.sff) with the character's graphics.</td></tr>
+<tr><td><a name="param-anim"></a><b>anim</b></td><td>file name, <b>required</b></td><td>The animation file (.air).</td></tr>
+<tr><td><a name="param-sound"></a><b>sound</b></td><td>file name</td><td>The sound file (.snd).</td></tr>
+<tr><td><a name="param-ai"></a><b>ai</b></td><td>file name</td><td>An AI hints file, which M.U.G.E.N doesn't use.</td></tr>
+<tr><td><a name="param-paln"></a><b>pal1, pal2, ...</b></td><td>file name</td><td>A palette file (.act) with one of the character's color sets, from pal1 up to pal12. The number is the palette number that [Palette Keymap] and the PalNo trigger use.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Files]
+cmd      = kunoichi.cmd
+cns      = kunoichi.cns
+st       = kunoichi.cns
+st1      = specials.cns
+st2      = supers.cns
+stcommon = common1.cns
+sprite   = kunoichi.sff
+anim     = kunoichi.air
+sound    = kunoichi.snd
+pal1     = red.act
+pal2     = blue.act</pre>

@@ -9,7 +9,9 @@
 #include <QMap>
 #include <QString>
 
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -50,6 +52,64 @@ struct Controller
     const Param* param(const QString& name) const;
 };
 
+// Goes by the first line that tells ZSS and CNS apart. An empty text is CNS.
+bool isZssText(const QString& text);
+
+struct ZssStatement;
+using ZssBlock = std::vector<ZssStatement>;
+
+struct ZssStatement
+{
+    enum class Kind : std::uint8_t
+    {
+        Block, // { }, if with its else, a switch's case, for, while
+        Controller,
+        Let,
+        Expression,
+        Call, // call Name(1); or let a = call Name(1);
+        Break,
+        Continue,
+    };
+    enum class Loop : std::uint8_t
+    {
+        None,
+        For,
+        While,
+    };
+
+    Kind kind = Kind::Block;
+    // A block with a condition gets one with only its file and line, for the debugger.
+    std::shared_ptr<const Controller> controller;
+
+    int persistent = 1;
+    int persistentIndex = -1;
+    // A block entered during a hit pause, and one whose own statements run then too.
+    bool runsInHitPause = false;
+    bool statementsInHitPause = false;
+    bool conditional = false;
+    Expr condition;
+    std::shared_ptr<const ZssStatement> otherwise; // else, or the next case of a switch
+    ZssBlock body;
+    Loop loop = Loop::None;
+    int forVariable = -1;
+    Expr forValues[3]; // first value, last value, step
+
+    std::vector<int> variables; // what let sets or where a call's returns go, -1 for _
+    std::vector<Expr> values;
+    Expr expression;
+    QString function;
+};
+
+struct ZssFunction
+{
+    QString file;
+    int line = 0;
+    int arguments = 0;
+    int returns = 0;
+    int variables = 0; // arguments, then returns, then the others
+    ZssBlock body;
+};
+
 struct StateDef
 {
     int number = 0;
@@ -57,8 +117,13 @@ struct StateDef
     int line = 0;
     QHash<QString, Param> params;
     std::vector<Controller> controllers;
+    // A ZSS state's local variables start at 0 each frame.
+    std::shared_ptr<const ZssBlock> zss;
+    int zssVariables = 0;
+    int zssPersistents = 0;
 
     const Param* param(const QString& name) const;
+    std::size_t counterCount() const { return zss ? std::size_t(zssPersistents) : controllers.size(); }
 };
 
 struct LoadIssue
@@ -96,9 +161,13 @@ public:
 
     // Constants are named as Const() reads them: "data.life", "size.head.pos.x", "velocity.jump.neu.y"
     // (also "velocity.jump.y").
-    void addConstants(const QString& text, const QString& file = QString());
+    // Ikemen GO's [Constants] keep their names. replace false keeps those already there.
+    void addConstants(const QString& text, const QString& file = QString(), bool replace = true);
     // The character's own files replace a state already loaded. The common states, loaded later, do not.
     void addStates(const QString& text, const QString& file = QString(), bool replace = true);
+    void addZssStates(const QString& text, const QString& file = QString(), bool replace = true);
+    // The first file that defines a function wins.
+    const ZssFunction* function(const QString& name) const;
 
     float constant(const QString& name, float fallback = 0) const;
     float lifeMax() const { return constant(QStringLiteral("data.life")); }
@@ -119,8 +188,10 @@ public:
     const QList<LoadIssue>& issues() const { return m_issues; }
 
 private:
-    void addSection(const IniSection& section, const QString& prefix);
-    Param compileParam(const QString& text, int line, const QString& file, bool report);
+    friend class ZssReader;
+    void addSection(const IniSection& section, const QString& prefix, bool replace = true);
+    Param compileParam(const QString& text, int line, const QString& file, bool report,
+                       const LocalNames* locals = nullptr);
 
     QString m_name;
     QString m_displayName;
@@ -134,6 +205,7 @@ private:
     AirDocument m_animations;
     CommandList m_commands;
     QMap<int, StateDef> m_states;
+    QHash<QString, ZssFunction> m_functions;
     QList<LoadIssue> m_issues;
     TextSource m_source;
 };

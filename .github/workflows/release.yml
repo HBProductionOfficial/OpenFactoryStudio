@@ -66,6 +66,9 @@ jobs:
           merge-multiple: true
       - name: Release notes
         run: python3 tools/release_notes.py "$GITHUB_REF_NAME" > notes.md
+      # The program's updater checks every file it downloads against this list.
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

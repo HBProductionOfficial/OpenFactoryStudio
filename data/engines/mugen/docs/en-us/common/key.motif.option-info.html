@@ -1,0 +1,22 @@
+<h2>[Option Info]</h2>
+<p>The [Option Info] section of system.def sets the sounds of the options screen, and in 1.0 and later the place and font of its title. The background is made in [OptionBGdef] and the [OptionBG] sections after it.</p>
+<p>In 1.0 and later the options screen uses font/options.def for its text when that file exists. Sounds come from the sound file named in the [Files] section of system.def.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the options screen takes to fade in.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the options screen takes to fade out.</td></tr>
+<tr><td><a name="param-cursor.move.snd"></a><b>cursor.move.snd</b></td><td>sound: group, number</td><td>The sound played when the cursor moves to another option.</td></tr>
+<tr><td><a name="param-cursor.done.snd"></a><b>cursor.done.snd</b></td><td>sound: group, number</td><td>The sound played when an option is chosen.</td></tr>
+<tr><td><a name="param-cancel.snd"></a><b>cancel.snd</b></td><td>sound: group, number</td><td>The sound played when the player backs out of the screen.</td></tr>
+<tr><td><a name="param-title.offset"></a><b>title.offset</b></td><td>2 numbers <i>(1.0 and later)</i></td><td>Where the title of the options screen is drawn, as x, y on the screen.</td></tr>
+<tr><td><a name="param-title.font"></a><b>title.font</b></td><td>font: number, bank, alignment <i>(1.0 and later)</i></td><td>The font for the title of the options screen, as font number, color bank, alignment.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Option Info]
+title.offset = 160,20
+title.font = 3,0,0
+cursor.move.snd = 100,0
+cursor.done.snd = 100,1
+cancel.snd = 100,2
+fadein.time = 10
+fadeout.time = 10</pre>

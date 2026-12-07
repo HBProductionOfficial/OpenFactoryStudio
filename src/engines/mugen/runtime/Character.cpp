@@ -120,7 +120,7 @@ void Character::start(int state)
     m_time = 0;
     setStateOwner(&m_data);
     const StateDef* def = m_data.state(m_stateNo);
-    m_counters.assign(def ? def->controllers.size() : 0, 0);
+    m_counters.assign(def ? def->counterCount() : 0, 0);
     m_pending = true; // entered at the next tick
 }
 
@@ -150,7 +150,7 @@ void Character::queueState(int number, const CharacterData* owner)
     const StateDef* def = m_stateData->state(m_stateNo);
     if (!def)
         m_messages << QStringLiteral("changed to invalid state %1 (from state %2)").arg(number).arg(m_prevStateNo);
-    m_counters.assign(def ? def->controllers.size() : 0, 0);
+    m_counters.assign(def ? def->counterCount() : 0, 0);
     m_pending = true;
 }
 
@@ -217,7 +217,7 @@ void Character::changeState(int number, int anim, int ctrl)
     const StateDef* def = m_stateData->state(m_stateNo);
     if (!def)
         m_messages << QStringLiteral("changed to invalid state %1 (from state %2)").arg(number).arg(m_prevStateNo);
-    m_counters.assign(def ? def->controllers.size() : 0, 0);
+    m_counters.assign(def ? def->counterCount() : 0, 0);
     m_pending = true;
     // A state change made by the current state runs the new state at once.
     if (m_nesting == 0 && m_minus == 0) {
@@ -327,8 +327,10 @@ bool Character::runState(const CharacterData& source, int number, std::vector<in
         return false;
     m_runningState = number;
     m_runningStateData = &source;
-    if (counters.size() != def->controllers.size())
-        counters.assign(def->controllers.size(), 0);
+    if (counters.size() != def->counterCount())
+        counters.assign(def->counterCount(), 0);
+    if (def->zss)
+        return runZss(*def, counters);
     for (std::size_t i = 0; i < def->controllers.size(); ++i) {
         const Controller& controller = def->controllers[i];
         if (m_hitPauseTime > 0 && !controller.ignoreHitPause)
@@ -494,12 +496,14 @@ void Character::runActions()
     }
     if (m_unhittableTime > 0)
         --m_unhittableTime;
+    m_acted = false;
     if (m_frozen) {
         m_minus = 1;
         return;
     }
     prepare();
     const bool paused = m_hitPauseTime > 0;
+    m_acted = !paused;
     // Helpers run -3 and -2 as "player" helpers only, and -1 with keyctrl.
     for (int special : {-3, -2, -1}) {
         if (!m_data.state(special) || (special == -1 ? !m_keyCtrl : !isPlayerType()))
@@ -586,7 +590,8 @@ void Character::runActions()
 void Character::finishTick()
 {
     m_minus = 2;
-    if (!m_frozen && m_hitPauseTime <= 0)
+    // A player whose states ran this tick still animates when its hit lands now, as in M.U.G.E.N.
+    if (!m_frozen && (m_acted || m_hitPauseTime <= 0))
         m_anim.step();
     if (m_gotHit) {
         m_gotHit = false;

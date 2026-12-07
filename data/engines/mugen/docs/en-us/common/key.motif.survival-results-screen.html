@@ -1,0 +1,32 @@
+<h2>[Survival Results Screen]</h2>
+<p>The [Survival Results Screen] section of system.def sets up the screen shown when a survival run ends, with the number of rounds the player won. The character does a win pose when the player lasted long enough and a lose pose when not.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 shows the results screen and 0 skips it.</td></tr>
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the results screen takes to fade in.</td></tr>
+<tr><td><a name="param-show.time"></a><b>show.time</b></td><td>integer</td><td>How long the results are shown, in ticks.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the results screen takes to fade out.</td></tr>
+<tr><td><a name="param-roundstowin"></a><b>roundstowin</b></td><td>integer</td><td>How many rounds the player has to win for the character to do a win pose on the results screen. With fewer wins, the character does a lose pose.</td></tr>
+<tr><td><a name="param-winstext.anim"></a><b>winstext.anim</b></td><td>integer</td><td>An animation for the results element, by its action number in system.def.</td></tr>
+<tr><td><a name="param-winstext.spr"></a><b>winstext.spr</b></td><td>sprite: group, number</td><td>A sprite for the results element, as group, number in the screenpack's sprite file.</td></tr>
+<tr><td><a name="param-winstext.font"></a><b>winstext.font</b></td><td>font: number, bank, alignment</td><td>The font for the results text, as font number, color bank, alignment.</td></tr>
+<tr><td><a name="param-winstext.text"></a><b>winstext.text</b></td><td>text in double quotes</td><td>The results text. %i is replaced by the win count, as in "Rounds survived: %i".</td></tr>
+<tr><td><a name="param-winstext.offset"></a><b>winstext.offset</b></td><td>2 numbers</td><td>Where the results element is drawn, as x, y on the screen.</td></tr>
+<tr><td><a name="param-winstext.displaytime"></a><b>winstext.displaytime</b></td><td>integer</td><td>How many ticks the results text stays on screen. Stock screenpacks use -1, which keeps it up for the whole screen.</td></tr>
+<tr><td><a name="param-winstext.facing"></a><b>winstext.facing</b></td><td>1 or -1</td><td>-1 flips the results element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-winstext.vfacing"></a><b>winstext.vfacing</b></td><td>1 or -1</td><td>-1 flips the results element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-winstext.layerno"></a><b>winstext.layerno</b></td><td>integer</td><td>The layer the results text is drawn on. Stock screenpacks use 2, which puts it in front of the stage's foreground.</td></tr>
+<tr><td><a name="param-winstext.scale"></a><b>winstext.scale</b></td><td>2 numbers</td><td>Scales the results element, as x, y. Default 1,1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Survival Results Screen]
+enabled = 1
+winstext.text = "Rounds survived: %i"
+winstext.font = 3,0,0
+winstext.offset = 160,72
+winstext.displaytime = -1
+winstext.layerno = 2
+fadein.time = 30
+show.time = 360
+fadeout.time = 60
+roundstowin = 8</pre>

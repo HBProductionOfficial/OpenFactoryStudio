@@ -27,6 +27,11 @@ struct SyntaxParam
     bool nil = false; // value may be omitted or -1
     QString minver;
     QString deprecated;
+    QString doc; // address of its documentation, for entries the program has no reference page for
+    // How Ikemen GO reads it where that differs (empty or 0: the same, -1: any number of values).
+    QString ikemenType;
+    int ikemenMax = 0;
+    QStringList ikemenList;
 };
 
 // syntax.xml <block type="Section>Type:Base">.
@@ -38,6 +43,7 @@ struct SyntaxBlock
     QString base; // inherited block ("Pause", "state.HitDef")
     QString minver;
     QString deprecated;
+    QString doc; // address of its documentation, for entries the program has no reference page for
     bool required = false;
     bool raw = false; // free text without parameters ([Infobox Text], [Characters])
     QList<SyntaxParam> params;
@@ -59,6 +65,9 @@ struct SyntaxTrigger
     QStringList context;
     QString minver;
     QString deprecated;
+    QString doc;        // address of its documentation, for entries the program has no reference page for
+    QString ikemenType; // as for SyntaxParam
+    QStringList ikemenList;
 };
 
 // The syntax.xml of an engine, used by the highlighter, the validator and the completer.
@@ -72,6 +81,8 @@ public:
 
     bool load(const QString& path, QString* error = nullptr);
     bool loadFromData(const QByteArray& xml, QString* error = nullptr);
+    bool merge(const QString& path, QString* error = nullptr);
+    bool mergeFromData(const QByteArray& xml, QString* error = nullptr);
     bool isEmpty() const { return m_files.isEmpty(); }
 
     const SyntaxFileType* fileType(const QString& type) const;
@@ -89,15 +100,23 @@ public:
 
     QList<SyntaxParam> params(const QString& fileType, const SyntaxBlock& block) const;
     const SyntaxParam* param(const QString& fileType, const SyntaxBlock& block, const QString& name) const;
+    // Its own address, or for a parameter or block only Ikemen GO has, the block's.
+    static QString paramDoc(const SyntaxParam& param, const SyntaxBlock& block);
 
     const SyntaxTrigger* trigger(const QString& name) const;
+    const QList<SyntaxTrigger>& triggers() const { return m_triggers; }
     QStringList triggerNames() const;
     const QStringList& redirectNames() const { return m_redirects; }
+    // Where a redirection only Ikemen GO has is documented, or nothing.
+    QString redirectDoc(const QString& name) const { return m_redirectDocs.value(name.toLower()); }
     bool isConst(const QString& group, const QString& name) const;
     QStringList constNames(const QString& group) const;
 
-    // "" (any) < dosbeta < winbeta < 1.0 < 1.1 < ext, case-insensitive.
+    // "" (any) < dosbeta < winbeta < 1.0 < 1.1 < ext < ikemen, case-insensitive.
     static int versionRank(const QString& version);
+    static bool isIkemen(const QString& version);
+    static SyntaxParam forVersion(const SyntaxParam& param, const QString& version);
+    static SyntaxTrigger forVersion(const SyntaxTrigger& trigger, const QString& version);
     static bool availableIn(const QString& minver, const QString& projectVersion);
     static bool deprecatedIn(const QString& deprecated, const QString& projectVersion);
 
@@ -105,6 +124,9 @@ public:
     static bool headerMatchesSection(const QString& header, const QString& section);
 
 private:
+    void clear();
+    bool read(const QByteArray& xml, QString* error);
+    void mergeFileType(const SyntaxFileType& incoming);
     const SyntaxBlock* resolveBase(const QString& fileType, const SyntaxBlock& block, QString* baseFileType) const;
     void collectParams(const QString& fileType, const SyntaxBlock& block, QList<SyntaxParam>& out, QSet<QString>& seen,
                        int depth) const;
@@ -113,6 +135,7 @@ private:
     QStringList m_fileOrder;
     QList<SyntaxTrigger> m_triggers;
     QStringList m_redirects;
+    QHash<QString, QString> m_redirectDocs;
     QHash<QString, QStringList> m_consts;
     mutable QHash<QString, QList<SyntaxParam>> m_paramCache;
     mutable QMutex m_cacheMutex;

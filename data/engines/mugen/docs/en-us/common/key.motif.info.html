@@ -1,0 +1,17 @@
+<h2>[Info]</h2>
+<p>The [Info] section of system.def names the screenpack and says which M.U.G.E.N version and screen size it was made for. A screenpack is also called a motif. versiondate, mugenversion and localcoord came with 1.0, so older screenpacks often have only name and author.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-name"></a><b>name</b></td><td>text in double quotes</td><td>The name of the screenpack, in double quotes.</td></tr>
+<tr><td><a name="param-author"></a><b>author</b></td><td>text in double quotes</td><td>The name of the person who made the screenpack, in double quotes.</td></tr>
+<tr><td><a name="param-versiondate"></a><b>versiondate</b></td><td>date or version number <i>(1.0 and later)</i></td><td>The screenpack's own version, as a date in month, day, year order like 03,14,2012, or as a number like 1.02.</td></tr>
+<tr><td><a name="param-mugenversion"></a><b>mugenversion</b></td><td>version number <i>(1.0 and later)</i></td><td>The M.U.G.E.N version the screenpack was made for, like 1.0. When you update an old screenpack for 1.0, set it to 1.0 and add versiondate and localcoord as well.</td></tr>
+<tr><td><a name="param-localcoord"></a><b>localcoord</b></td><td>2 integers <i>(1.0 and later)</i></td><td>The width and height of the screen the screenpack was made for, like 320,240 or 1280,720. Positions and sizes in system.def are in this space. M.U.G.E.N scales the screenpack to the game's size by comparing the two widths, and the height isn't used. In 1.0 the screens get cropped when the game's aspect ratio isn't the same as the screenpack's. In 1.1 the SystemFit option in mugen.cfg decides this, and SystemFit = 0 keeps the 1.0 behavior.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Info]
+name = "Night Arcade"
+author = "Robin"
+versiondate = 03,14,2012
+mugenversion = 1.0
+localcoord = 640,480</pre>

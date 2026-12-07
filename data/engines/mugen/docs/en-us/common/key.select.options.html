@@ -1,0 +1,11 @@
+<h2>[Options]</h2>
+<p>The [Options] section of select.def sets how many fights arcade mode and team mode have before the game ends, counted for each order group from [Characters].</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-arcade.maxmatches"></a><b>arcade.maxmatches</b></td><td>up to 10 integers (up to 30 in 1.1)</td><td>How many fights arcade mode has against each order group, starting with order 1. So 5,2,1 gives up to five fights from order 1, then two from order 2, and a last one from order 3, each against a character picked at random. A 0 skips that group.</td></tr>
+<tr><td><a name="param-team.maxmatches"></a><b>team.maxmatches</b></td><td>up to 10 integers (up to 30 in 1.1)</td><td>How many fights team mode has against each order group, counted the same way as arcade.maxmatches.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Options]
+arcade.maxmatches = 5,2,1,0,0,0,0,0,0,0
+team.maxmatches = 3,1,1,0,0,0,0,0,0,0</pre>

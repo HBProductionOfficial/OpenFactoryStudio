@@ -1,0 +1,23 @@
+<h2>[Remap]</h2>
+<p>The [Remap] section of the .cmd file changes what the character's buttons do, so one button can act as another. Each key is the button the player presses, and its value is the button it counts as. <code>x = x</code> leaves x the way it is, and an empty value makes the button do nothing.</p>
+<p><i>Available from WinMUGEN.</i></p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-x"></a><b>x</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing x counts as for this character.</td></tr>
+<tr><td><a name="param-y"></a><b>y</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing y counts as for this character.</td></tr>
+<tr><td><a name="param-z"></a><b>z</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing z counts as for this character.</td></tr>
+<tr><td><a name="param-a"></a><b>a</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing a counts as for this character.</td></tr>
+<tr><td><a name="param-b"></a><b>b</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing b counts as for this character.</td></tr>
+<tr><td><a name="param-c"></a><b>c</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing c counts as for this character.</td></tr>
+<tr><td><a name="param-s"></a><b>s</b></td><td>one of: x, y, z, a, b, c, s, or empty</td><td>The button that pressing Start counts as for this character.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>; Swap the top and bottom rows of buttons
+[Remap]
+x = a
+y = b
+z = c
+a = x
+b = y
+c = z
+s = s</pre>

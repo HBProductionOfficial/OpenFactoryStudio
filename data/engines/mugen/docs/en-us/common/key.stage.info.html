@@ -1,0 +1,17 @@
+<h2>[Info]</h2>
+<p>The [Info] section holds the stage's name and the M.U.G.E.N version it was made for. Only name is required. The other keys came with 1.0, so older stages often don't have them.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-name"></a><b>name</b></td><td>text in double quotes, <b>required</b></td><td>The name of the stage, written in double quotes. The stage select screen shows it when there is no displayname.</td></tr>
+<tr><td><a name="param-displayname"></a><b>displayname</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>The name shown in the stage select list. Put it in double quotes. When it's left out, name is shown instead.</td></tr>
+<tr><td><a name="param-versiondate"></a><b>versiondate</b></td><td>date or version number <i>(1.0 and later)</i></td><td>The version of the stage, as a date (MM,DD,YYYY) or a number like 1.23. It's only there for people reading the file. The engine doesn't use it.</td></tr>
+<tr><td><a name="param-mugenversion"></a><b>mugenversion</b></td><td>version number <i>(1.0 and later)</i></td><td>The M.U.G.E.N version the stage was made for, like 1.0 or 1.1. Leaving it out is the same as 2002,02,14, the old format. On an old stage the camera only moves in whole steps of the stage's coordinate space, while 1.0 and later let it stop between them. With a value below 1.0, trans = none on anim elements acts like trans = default. The value 1.1 needs M.U.G.E.N 1.1.</td></tr>
+<tr><td><a name="param-author"></a><b>author</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>The name of the person who made the stage, in double quotes. It's only there for information. The engine doesn't use it.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Info]
+name = "Sunset Pier"
+displayname = "Sunset Pier"
+versiondate = 06,14,2011
+mugenversion = 1.0
+author = "Sam"</pre>

@@ -632,7 +632,8 @@ void BackgroundsEditor::setGroup(int group)
 bool BackgroundsEditor::version11() const
 {
     auto* project = m_page && m_page->file() ? qobject_cast<Project*>(m_page->file()->parent()) : nullptr;
-    return project && (project->versionId() == QLatin1String("1.1") || project->versionId() == QLatin1String("ext"));
+    return project && (project->versionId() == QLatin1String("1.1") || project->versionId() == QLatin1String("ext") ||
+                       project->versionId() == QLatin1String("ikemen"));
 }
 
 double BackgroundsEditor::spriteWidth() const

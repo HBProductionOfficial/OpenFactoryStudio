@@ -1,0 +1,28 @@
+<h2>[SceneDef]</h2>
+<p>The [SceneDef] section names the files a storyboard uses. Every storyboard needs one.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-spr"></a><b>spr</b></td><td>file name, <b>required</b></td><td>The sprite file (.sff) with all the sprites the storyboard shows. It has to be in the same folder as the storyboard.</td></tr>
+<tr><td><a name="param-snd"></a><b>snd</b></td><td>file name</td><td>The sound file (.snd) the scenes play their sounds from.</td></tr>
+<tr><td><a name="param-fontn"></a><b>font0, font1, ...</b></td><td>file name <i>(1.0 and later)</i></td><td>A font for text layers, from font0 up to font9. layerN.font picks it by this number. M.U.G.E.N looks for the font in the storyboard's folder first, then in the font folder.</td></tr>
+<tr><td><a name="param-startscene"></a><b>startscene</b></td><td>integer</td><td>The scene to start from, counting the scenes in order from 0. It's handy for testing the later scenes of a long storyboard. Music from the skipped scenes doesn't play. Default 0.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Info]
+localcoord = 320,240
+
+[SceneDef]
+spr = ending.sff
+snd = ending.snd
+font0 = f-6x9.def
+startscene = 0
+
+[Scene 0]
+fadein.time = 30
+fadeout.time = 30
+clearcolor = 0,0,0
+layerall.pos = 160,120
+layer0.text = "Peace returns to the city."
+layer0.font = 0,0,0
+sound0.value = 1,0
+end.time = 240</pre>

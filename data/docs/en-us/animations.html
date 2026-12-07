@@ -10,24 +10,55 @@
 <h1>Animations</h1>
 
 <p>The Animations editor shows the current frame of an animation (an action in the AIR file) with its
-sprite, offset, flips, scale and angle. Under it is a timeline with the animation's frames.</p>
+sprite, offset, flips, scale and angle. Under it is a timeline with the animation's frames. Dragging on the
+timeline goes through them.</p>
 
 <h2>Frames</h2>
 <ul>
-  <li>In the left panel you edit the animation's number and name, and the frame's sprite, offset, time,
-  flips, transparency, loop start, scale, angle and interpolation. Drag the sprite to change its offset.</li>
-  <li><b>Animations</b> menu: add, delete and duplicate animations and frames, apply a frame's values to the
-  frames after it, the alignment tool, and optimize.</li>
-  <li><b>Play</b> runs the animation at 60 ticks a second. It loops back to the loop start.</li>
-  <li>An onion skin shows a frame from another animation under the current one.</li>
-  <li><b>Edit code</b> shows the whole file as text. The visual editor and the text always stay in sync.</li>
-  <li><b>Save as animated GIF</b> exports the animation.</li>
+  <li>In the left panel you change the animation's number and name. For the current frame you set its
+  sprite, offset, time, flips, transparency, loop start, scale, angle and interpolation. Drag the sprite on
+  the workspace to change its offset.</li>
+  <li>The <b>Animations</b> menu adds, deletes and duplicates animations and frames. <b>Apply offset to all
+  next frames</b> and the other Apply commands copy one value of the current frame to every frame after
+  it.</li>
+  <li><b>Play</b> runs the animation at 60 ticks a second and loops back to the loop start. Moving to another
+  animation while it plays stops playback, and the frame selector keeps it playing from the frame you
+  pick.</li>
+  <li>Ctrl+F finds an animation by its number or name, and <b>Previous animation</b> and <b>Next
+  animation</b> step through them.</li>
+  <li>In the Sprite explorer, <b>New animation with selected</b> makes an animation out of the sprites you
+  picked, and <b>Add selected to the current animation</b> adds them as frames.</li>
+  <li>An onion skin shows a frame of another animation under the current one, which helps you line frames
+  up. <b>Find animation</b>, next to it, picks that animation by number. The <b>Alignment Tool</b> moves offsets and resizes boxes for the animations you pick.</li>
+  <li><b>Edit code</b> shows the whole file as text, and <b>Edit animation code</b> just the current
+  animation. The text and the visual editor always stay in sync, and a change in the visual editor only
+  rewrites the lines it touches.</li>
+  <li><b>Import from another project</b> brings in animations from another open project, under new
+  numbers if you like.</li>
+  <li><b>Save as animated GIF</b> exports the current animation.</li>
 </ul>
 
 <h2>Contact boxes</h2>
-<p>You draw attack (Clsn1) and collision (Clsn2) boxes with the box tools. You can select, move and resize
-them, and nudge them with the arrow keys. You can also copy them from the previous frame, or copy them to
-every frame that uses the same sprite. Default boxes are used on frames that have no boxes of their own.
-<b>View &gt; Attack box</b> and <b>Collision box</b> show or hide them.</p>
+<p><b>Add Attack box</b> (Clsn1) and <b>Add Collision box</b> (Clsn2) turn on a drawing mode. It stays on
+while you draw box after box, until you right-click.</p>
+<ul>
+  <li>Click a box to select it. Move it by dragging, resize it by its handles, or nudge it with the arrow
+  keys.</li>
+  <li><b>Switch Contact box type</b> turns the selected boxes from attack into collision or back, and
+  <b>Switch Contact boxes to default</b> moves them between the frame's own boxes and the default
+  boxes.</li>
+  <li><b>Copy Contact boxes of previous frame</b> copies the boxes of the frame before. <b>Use these Contact
+  boxes in all other instances of this frame</b> gives every frame with the same sprite the same
+  boxes.</li>
+  <li>You can delete the selected boxes, every box of the frame, or every box of the animation.</li>
+</ul>
+<p>Default boxes show on the frames that don't have boxes of their own. <b>View &gt; Attack Box</b> and
+<b>View &gt; Collision Box</b> show or hide each kind.</p>
+
+<h2>Optimize</h2>
+<p><b>Animations &gt; Optimize</b> tidies up the AIR file. Before it changes anything, it lists every
+change it would make: the animations that are commented out, which it removes, and the boxes that frames
+in a row repeat, which become one default block. Pick a change to see the code now and after.</p>
+<p>For a cleanup of the whole project, see <a href="cleanup.html">Cleaning up a project</a>.</p>
 </body>
 </html>

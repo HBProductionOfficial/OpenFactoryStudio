@@ -4,6 +4,7 @@
 #include "core/engine/Engine.h"
 #include "core/project/ContentPaths.h"
 #include "core/project/ProjectFile.h"
+#include "core/project/ProjectSnapshot.h"
 #include "core/sounds/SoundFile.h"
 #include "core/sprites/SpriteFile.h"
 
@@ -137,8 +138,17 @@ QString Project::versionName() const
     return m_versionId;
 }
 
+QStringList Project::editorIds() const
+{
+    if (const ProjectSnapshot* snapshot = ProjectSnapshot::current(); snapshot && snapshot->project() == this)
+        return snapshot->editorIds();
+    return m_editorIds;
+}
+
 QStringList Project::editorFiles(const QString& editorId) const
 {
+    if (const ProjectSnapshot* snapshot = ProjectSnapshot::current(); snapshot && snapshot->project() == this)
+        return snapshot->editorFiles(editorId);
     return m_editorFiles.value(editorId);
 }
 

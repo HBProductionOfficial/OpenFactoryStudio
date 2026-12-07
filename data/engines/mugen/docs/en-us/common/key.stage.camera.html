@@ -1,0 +1,40 @@
+<h2>[Camera]</h2>
+<p>The [Camera] section sets how far the camera can scroll and how it follows the players. Distances are in the stage's coordinate space, the one set by localcoord in [StageInfo], with x going right and y going down. 1.0 added the overdraw and cut keys for screens of other shapes, and 1.1 added zoom and a second way to scroll up and down. The defaults below are what M.U.G.E.N 1.0 and 1.1 use when a key is left out.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-startx"></a><b>startx</b></td><td>float</td><td>Where the camera starts on the x axis. Leave it at 0.</td></tr>
+<tr><td><a name="param-starty"></a><b>starty</b></td><td>float</td><td>Where the camera starts on the y axis. Leave it at 0.</td></tr>
+<tr><td><a name="param-boundleft"></a><b>boundleft</b></td><td>float</td><td>How far the camera can scroll to the left of where it starts. It's the lowest x the camera can reach, so it must be negative. Set it so the camera never shows past the left edge of the background. For a centered background 1000 wide on a screen 640 wide, that's half the difference: -180. Default -75.</td></tr>
+<tr><td><a name="param-boundright"></a><b>boundright</b></td><td>float</td><td>How far the camera can scroll to the right of where it starts. It's the highest x the camera can reach, so it must be positive. It's usually the same size as boundleft, like -150 and 150. Default 75.</td></tr>
+<tr><td><a name="param-boundhigh"></a><b>boundhigh</b></td><td>float</td><td>How far up the camera can scroll. It must be negative, and a more negative value lets the camera go higher. The stock 320x240 stages use -25, which is also the default.</td></tr>
+<tr><td><a name="param-boundlow"></a><b>boundlow</b></td><td>float</td><td>How far down the camera can scroll. Keep it at 0, which is also the default.</td></tr>
+<tr><td><a name="param-tension"></a><b>tension</b></td><td>float</td><td>How close a player can get to the left or right edge of the screen before the camera scrolls to follow. The stock 320x240 stages use 50 or 60. Default 50.</td></tr>
+<tr><td><a name="param-tensionhigh"></a><b>tensionhigh</b></td><td>float <i>(1.1 and later)</i></td><td>How close a player can get to the top of the screen before the camera moves up. Set it together with tensionlow to switch to 1.1's edge-based vertical scrolling. When both are set, verticalfollow and floortension are ignored.</td></tr>
+<tr><td><a name="param-tensionlow"></a><b>tensionlow</b></td><td>float <i>(1.1 and later)</i></td><td>How close a player can get to the bottom of the screen before the camera moves down. It only works together with tensionhigh.</td></tr>
+<tr><td><a name="param-verticalfollow"></a><b>verticalfollow</b></td><td>float</td><td>How closely the camera follows the highest player upward, from 0 to 1. At 0 the camera never moves up, and at 1 it follows as closely as it can. Most stages use .2, which is also the default, and tall stages need more. It's ignored when tensionhigh and tensionlow are set.</td></tr>
+<tr><td><a name="param-floortension"></a><b>floortension</b></td><td>float</td><td>How high the highest player must get above the floor before the camera starts moving up. Give it as a positive number. On very tall stages, 20 to 30 with verticalfollow = .8 lets the camera keep up. It's ignored when tensionhigh and tensionlow are set. Default 0.</td></tr>
+<tr><td><a name="param-overdrawhigh"></a><b>overdrawhigh</b></td><td>integer <i>(1.0 and later)</i></td><td>How many pixels above the top of the screen may be drawn. That extra strip shows during an EnvShake, and when the screen's shape is taller than the stage's. Default 0, as in the stock 320x240 stages.</td></tr>
+<tr><td><a name="param-overdrawlow"></a><b>overdrawlow</b></td><td>integer <i>(1.0 and later)</i></td><td>How many pixels below the bottom of the screen may be drawn. It works like overdrawhigh. Default 0.</td></tr>
+<tr><td><a name="param-cuthigh"></a><b>cuthigh</b></td><td>integer <i>(1.0 and later)</i></td><td>How many pixels at the top of the stage may be cut off when the screen's shape is wider than the stage's, like a widescreen display showing a 4:3 stage. It's a guide, and the real amount depends on how different the two shapes are. The stock 320x240 stages use 35. Default 0.</td></tr>
+<tr><td><a name="param-cutlow"></a><b>cutlow</b></td><td>integer <i>(1.0 and later)</i></td><td>How many pixels at the bottom of the stage may be cut off on a wider screen. It works like cuthigh. The stock 320x240 stages use 25. Left out, it's the localcoord height minus zoffset, less a twentieth of the height. A 320x240 stage with zoffset = 190 gets 38.</td></tr>
+<tr><td><a name="param-startzoom"></a><b>startzoom</b></td><td>float <i>(1.1 and later)</i></td><td>The zoom the stage starts at. You see it best when no character is moving the camera. Default 1.</td></tr>
+<tr><td><a name="param-zoomout"></a><b>zoomout</b></td><td>float <i>(1.1 and later)</i></td><td>The scale of the stage when the camera is zoomed out all the way. A smaller number lets it zoom out more: .5 shows the stage at half size, so twice as much fits on the screen. Default 1, which means no zooming out.</td></tr>
+<tr><td><a name="param-zoomin"></a><b>zoomin</b></td><td>float <i>(1.1 and later)</i></td><td>The scale of the stage when the camera is zoomed in all the way. Default 1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Camera]
+startx = 0
+starty = 0
+boundleft = -150
+boundright = 150
+boundhigh = -25
+boundlow = 0
+tension = 60
+verticalfollow = .2
+floortension = 0
+overdrawhigh = 0
+overdrawlow = 0
+cuthigh = 35
+cutlow = 25
+zoomout = .8   ;1.1 only
+zoomin = 1</pre>

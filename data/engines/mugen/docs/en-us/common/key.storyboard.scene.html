@@ -1,0 +1,86 @@
+<h2>[Scene]</h2>
+<p>A [Scene n] section is one scene of a storyboard. Scenes play one after another in the order they're listed, and the storyboard ends after the last one. The name after Scene can be any word or number, but most storyboards count up from 0.</p>
+<p>A scene shows its pictures and text on layers. The keys of a layer start with layerN, where N is the layer number, and sounds work the same way with soundN. Times count in ticks from the start of the scene, and 60 ticks make a second. Some keys carry over: when a later scene leaves them out, it keeps the value from the scene before.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-end.time"></a><b>end.time</b></td><td>integer, <b>required</b></td><td>When the scene ends, in ticks from its start. The next scene starts right then, or the storyboard ends if this was the last one.</td></tr>
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the scene takes to fade in at its start. Default 0, no fade. The fade doesn't make the scene any longer.</td></tr>
+<tr><td><a name="param-fadein.col"></a><b>fadein.col</b></td><td>3 integers</td><td>The color the fade-in starts from, as red, green, blue. Only black (0,0,0) and white (255,255,255) work. Default 0,0,0.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the scene takes to fade out at its end. Default 0, no fade.</td></tr>
+<tr><td><a name="param-fadeout.col"></a><b>fadeout.col</b></td><td>3 integers</td><td>The color the fade-out goes to, as red, green, blue. Only black (0,0,0) and white (255,255,255) work. Default 0,0,0.</td></tr>
+<tr><td><a name="param-clearcolor"></a><b>clearcolor</b></td><td>3 integers</td><td>The color the screen is filled with before each tick is drawn, as red, green, blue. A red value of -1 leaves the screen as it is. The first scene defaults to -1, and a later scene that leaves it out keeps the color of the scene before.</td></tr>
+<tr><td><a name="param-layerall.pos"></a><b>layerall.pos</b></td><td>2 numbers</td><td>The base position of all the layers, as x, y. Each layer's layerN.offset counts from here. The first scene defaults to 0,0, and a later scene that leaves it out keeps the value of the scene before. Backgrounds from bg.name don't use it.</td></tr>
+<tr><td><a name="param-layern.anim"></a><b>layer0.anim, layer1.anim, ...</b></td><td>integer</td><td>The animation the layer shows, by its [Begin Action] number in the storyboard file. Without it, the layer shows no animation. Layers with higher numbers are drawn over lower ones. WinMUGEN has layers 0 to 9, and the 1.0 docs allow up to 99.</td></tr>
+<tr><td><a name="param-layern.text"></a><b>layer0.text, layer1.text, ...</b></td><td>text in double quotes <i>(1.0 and later)</i></td><td>Text to show on the layer. Inside double quotes, \n starts a new line. It needs a layerN.font on the same layer, and a layer can't show both text and an animation.</td></tr>
+<tr><td><a name="param-layern.font"></a><b>layer0.font, layer1.font, ...</b></td><td>font: number, bank, alignment, red, green, blue <i>(1.0 and later)</i></td><td>The font for the layer's text. The number picks fontN from [SceneDef], the bank is the color bank of a bitmap font, and the alignment is 1 left, 0 center or -1 right. Red, green and blue go from 0 to 255 and color the text.</td></tr>
+<tr><td><a name="param-layern.textdelay"></a><b>layer0.textdelay, layer1.textdelay, ...</b></td><td>integer <i>(1.0 and later)</i></td><td>Types the text out one letter at a time, waiting this many ticks between letters. Default 0, which shows all the text at once.</td></tr>
+<tr><td><a name="param-layern.offset"></a><b>layer0.offset, layer1.offset, ...</b></td><td>2 numbers</td><td>Where the layer is drawn, as x, y added to layerall.pos. Default 0,0.</td></tr>
+<tr><td><a name="param-layern.starttime"></a><b>layer0.starttime, layer1.starttime, ...</b></td><td>integer</td><td>The tick the layer shows up. Default 0, the start of the scene.</td></tr>
+<tr><td><a name="param-layern.endtime"></a><b>layer0.endtime, layer1.endtime, ...</b></td><td>integer <i>(1.0 and later)</i></td><td>The tick the layer goes away. Left out, the layer stays to the end of the scene.</td></tr>
+<tr><td><a name="param-soundn.value"></a><b>sound0.value, sound1.value, ...</b></td><td>sound: group, number <i>(1.0 and later)</i></td><td>A sound to play in the scene, as group, number in the snd file from [SceneDef]. The numbers after sound go from 0 to 99, so a scene can have up to 100 sounds.</td></tr>
+<tr><td><a name="param-soundn.starttime"></a><b>sound0.starttime, sound1.starttime, ...</b></td><td>integer <i>(1.0 and later)</i></td><td>The tick the sound plays. Default 0.</td></tr>
+<tr><td><a name="param-soundn.volumescale"></a><b>sound0.volumescale, sound1.volumescale, ...</b></td><td>float <i>(1.0 and later)</i></td><td>The sound's volume in percent. 100 is full volume and 50 is half. Default 100. A sound can't be made louder than it is.</td></tr>
+<tr><td><a name="param-soundn.volume"></a><b>sound0.volume, sound1.volume, ...</b></td><td>integer <i>(deprecated since 1.0)</i></td><td>The old volume key for scene sounds, which didn't work right. 1.0 replaced it with soundN.volumescale.</td></tr>
+<tr><td><a name="param-soundn.pan"></a><b>sound0.pan, sound1.pan, ...</b></td><td>integer <i>(1.0 and later)</i></td><td>Moves the sound left or right, from -127 to 127. Negative values are to the left and 0 is the center. Default 0.</td></tr>
+<tr><td><a name="param-bgm"></a><b>bgm</b></td><td>file name</td><td>Music to start at the beginning of the scene. It keeps playing through later scenes that don't set bgm, and an empty value stops it. If the first scene doesn't set it, there's no music. Put the music file in the storyboard's folder.</td></tr>
+<tr><td><a name="param-bgm.loop"></a><b>bgm.loop</b></td><td>0 or 1</td><td>1 loops the music and 0 plays it once. Default 0.</td></tr>
+<tr><td><a name="param-bgm.loopstart"></a><b>bgm.loopstart</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the music starts, as a sample number. The music plays from the beginning to loopend, then repeats the part from loopstart to loopend.</td></tr>
+<tr><td><a name="param-bgm.loopend"></a><b>bgm.loopend</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the music ends, as a sample number. When the music gets there it jumps back to loopstart. -1 is the end of the file.</td></tr>
+<tr><td><a name="param-window"></a><b>window</b></td><td>4 integers</td><td>Only what's inside this box is drawn, as x1, y1, x2, y2, with x1, y1 the top left corner and x2, y2 the bottom right. The first scene defaults to the whole screen, and a later scene that leaves it out keeps the box of the scene before. Backgrounds from bg.name aren't cut by it.</td></tr>
+<tr><td><a name="param-bg.name"></a><b>bg.name</b></td><td>text</td><td>Shows a background in the scene, built the same way as a stage background. The value is the start of the background's section names and can't have spaces: with bg.name = BG1, the sections are [BG1Def], then elements like [BG1 Sky], and controllers in [BG1CtrlDef] and [BG1Ctrl] sections. The background is drawn under all the layers, except its elements with layerno = 1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Info]
+localcoord = 320,240
+
+[SceneDef]
+spr = ending.sff
+snd = ending.snd
+font0 = f-6x9.def
+
+[Scene 0]
+fadein.time = 30
+fadeout.time = 30
+clearcolor = 0,0,0
+layerall.pos = 160,120
+layer0.anim = 0
+layer1.text = "The tournament is over.\nTime to go home."
+layer1.font = 0,0,0
+layer1.offset = 0,80
+layer1.textdelay = 3
+layer1.starttime = 60
+sound0.value = 1,0
+sound0.starttime = 60
+sound0.volumescale = 80
+bgm = ending.mp3
+bgm.loop = 1
+end.time = 400
+
+[Scene 1]
+fadein.time = 30
+fadein.col = 255,255,255
+fadeout.time = 60
+layer0.anim = 10
+layer0.endtime = 200
+end.time = 240
+
+[Scene 2]
+fadein.time = 30
+fadeout.time = 90
+bg.name = BG1
+end.time = 300
+
+[BG1Def]
+
+[BG1 Clouds]
+type = normal
+spriteno = 20,0
+start = 0,0
+velocity = -1,0
+tile = 1,0
+
+[Begin Action 0]
+0,0, 0,0, -1
+
+[Begin Action 10]
+10,0, 0,0, -1</pre>

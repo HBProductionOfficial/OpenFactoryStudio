@@ -6,6 +6,7 @@
 #include "engines/mugen/expr/Expression.h"
 
 #include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace OFS;
@@ -231,6 +232,36 @@ private Q_SLOTS:
             QVERIFY2(MugenExpressionChecker::isValidKeySequence(QString::fromLatin1(ok)), ok);
         for (const char* bad : {"", "D, Q", "x++y", "~D, DF, F, w"})
             QVERIFY2(!MugenExpressionChecker::isValidKeySequence(QString::fromLatin1(bad)), bad);
+
+        for (const char* ok : {"", "  ", "~D, DF, F, x", "w", "d+m", "a|b|c", "/30F, *$D, >~15UL, N", "s"})
+            QVERIFY2(MugenExpressionChecker::isValidIkemenKeySequence(QString::fromLatin1(ok)), ok);
+        for (const char* bad : {"A", "df", "a+b|c", "x, , y", "D, Q", "x++y", "DFx"})
+            QVERIFY2(!MugenExpressionChecker::isValidIkemenKeySequence(QString::fromLatin1(bad)), bad);
+    }
+
+    // Ikemen GO allows blank commands and has more buttons. Without a version either engine's form is fine.
+    void commandsByVersion()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.loadFromData("<syntax><file type=\"command\"><block type=\"Command\">"
+                                "<param name=\"name\" type=\"string\" required=\"true\"/>"
+                                "<param name=\"command\" type=\"keyseq\" required=\"true\"/></block></file></syntax>"));
+        auto messages = [&db](const char* command, const char* version) {
+            QStringList out;
+            const QString text = QStringLiteral("[Command]\nname = \"x\"\ncommand = %1\n").arg(QLatin1String(command));
+            for (const Issue& i : validateMugenCode(db, QStringLiteral("command"), QLatin1String(version), text))
+                out << i.message;
+            return out;
+        };
+        QCOMPARE(messages("", "1.1"), QStringList{"Empty command"});
+        QCOMPARE(messages("", "ikemen"), QStringList());
+        QCOMPARE(messages("", ""), QStringList());
+        QCOMPARE(messages("w", "1.1"), QStringList{"Invalid command element 'w'"});
+        QCOMPARE(messages("w", "ikemen"), QStringList());
+        QCOMPARE(messages("w", ""), QStringList());
+        QCOMPARE(messages("x+Y", "1.1"), QStringList());
+        QCOMPARE(messages("x+Y", "ikemen"), QStringList{"Invalid command element 'x+Y'"});
+        QCOMPARE(messages("x+Y", ""), QStringList());
     }
 
     void validateCnsFile()
@@ -350,6 +381,165 @@ private Q_SLOTS:
         QCOMPARE(commands[2].children[0].children.size(), 2);
         QCOMPARE(commands[2].children[0].icon, QStringLiteral("st_command"));
         QCOMPARE(commands[2].children[1].line, 7);
+    }
+
+    void ikemenOverlay()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.loadFromData(kSyntax));
+        QVERIFY(db.mergeFromData(
+            "<syntax engine=\"ikemen\"><file type=\"state\">"
+            "<block type=\"State>MapSet\" minver=\"ikemen\" "
+            "doc=\"https://github.com/ikemen-engine/Ikemen-GO/wiki/P#m\">"
+            "<param name=\"map\" type=\"any\" minver=\"ikemen\"/><param name=\"value\" type=\"any\" minver=\"ikemen\"/>"
+            "</block>"
+            "<block type=\"State>ChangeState\"><param name=\"redirectid\" type=\"any\" minver=\"ikemen\"/></block>"
+            "</file><trigger name=\"AILevelF\" type=\"any\" minver=\"ikemen\"/></syntax>"));
+        QCOMPARE(db.trigger(QStringLiteral("ailevelf"))->minver, QStringLiteral("ikemen"));
+        const QString cns = QStringLiteral("[State 200, 1]\ntype = MapSet\ntrigger1 = AILevelF > 0\n"
+                                           "map = \"x\"\nvalue = anything (1, 2\n"
+                                           "[State 200, 2]\ntype = ChangeState\ntrigger1 = AILevelF(1, \"a\") = 1\n"
+                                           "redirectid = 3\nvalue = 0\n");
+        auto messages = [&](const QString& version) {
+            QStringList out;
+            for (const Issue& i : validateMugenCode(db, QStringLiteral("state"), version, cns))
+                out << QStringLiteral("%1: %2").arg(i.line + 1).arg(i.message);
+            out.sort();
+            return out;
+        };
+        QCOMPARE(messages(QStringLiteral("1.1")),
+                 (QStringList{"1: Only Ikemen GO has 'MapSet'", "3: Only Ikemen GO has the trigger 'AILevelF'",
+                              "8: Only Ikemen GO has the trigger 'AILevelF'",
+                              "9: Only Ikemen GO has the parameter 'redirectid'"}));
+        QCOMPARE(messages(QStringLiteral("ikemen")), QStringList());
+    }
+
+    void shippedIkemenOverlay()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.load(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax.xml")));
+        QVERIFY(db.merge(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax-ikemen.xml")));
+        QVERIFY(db.trigger(QStringLiteral("Time")));
+        QVERIFY(db.isConst(QStringLiteral("const"), QStringLiteral("data.dizzypoints")));
+        auto messages = [&db](const char* type, const char* version, const char* text) {
+            QStringList out;
+            for (const Issue& i :
+                 validateMugenCode(db, QLatin1String(type), QLatin1String(version), QLatin1String(text)))
+                out << QStringLiteral("%1: %2").arg(i.line + 1).arg(i.message);
+            return out;
+        };
+        const char* def = "[Info]\nname = \"x\"\nikemenversion = 1.0\n"
+                          "[Files]\ncmd = x.cmd\ncns = x.cns\nst = x.cns\nsprite = x.sff\nanim = x.air\n";
+        const char* cns = "[Data]\nlife = 1000\ndizzypoints = 1000\n"
+                          "[Statedef 200]\ntype = S\n"
+                          "[State 200, 1]\ntype = MapSet\ntrigger1 = AILevelF > 0\nmap = \"m\"\nvalue = 1\n"
+                          "[State 200, 2]\ntype = ChangeState\ntrigger1 = Const(data.dizzypoints) > 0\nvalue = 0\n";
+        const char* stage =
+            "[Info]\nname = \"s\"\nikemenversion = 1.0\n[Reflection]\nintensity = 64\ncolor = 0, 0, 0\n";
+        QCOMPARE(messages("char", "ikemen", def), QStringList());
+        QCOMPARE(messages("state", "ikemen", cns), QStringList());
+        QCOMPARE(messages("stage", "ikemen", stage), QStringList());
+        QVERIFY(messages("char", "1.1", def)
+                    .contains(QStringLiteral("3: Only Ikemen GO has the parameter 'ikemenversion'")));
+        const QStringList state11 = messages("state", "1.1", cns);
+        QVERIFY(state11.contains(QStringLiteral("3: Only Ikemen GO has the parameter 'dizzypoints'")));
+        QVERIFY(state11.contains(QStringLiteral("6: Only Ikemen GO has 'MapSet'")));
+        QVERIFY(state11.contains(QStringLiteral("8: Only Ikemen GO has the trigger 'AILevelF'")));
+        QVERIFY(
+            messages("stage", "1.1", stage).contains(QStringLiteral("6: Only Ikemen GO has the parameter 'color'")));
+    }
+
+    void typoFixes()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.load(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax.xml")));
+        const QString cns = QStringLiteral("[Statedef 200]\ntype = S\n"
+                                           "[State 200, a]\ntype = HitDef\ntrigger1 = Tiem > 3\npausetim = 1, 1\n"
+                                           "[State 200, b]\ntype = ChangeStat\ntrigger1 = 1\nvalue = 0\n");
+        QStringList found;
+        for (const Issue& issue : validateMugenCode(db, QStringLiteral("state"), QStringLiteral("1.1"), cns)) {
+            if (!issue.fix.isEmpty())
+                found << QStringLiteral("%1:%2 %3").arg(issue.line + 1).arg(issue.column).arg(issue.fix);
+        }
+        found.sort();
+        QCOMPARE(found, (QStringList{"5:11 Time", "6:0 pausetime", "8:7 ChangeState"}));
+    }
+
+    void ikemenRedirects()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.load(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax.xml")));
+        QVERIFY(db.merge(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax-ikemen.xml")));
+        const QString cns = QStringLiteral("[Statedef 200]\ntype = S\n[State 200, a]\ntype = ChangeState\n"
+                                           "trigger1 = Player(2), Life > 0\ntrigger2 = StateOwner, StateNo = 200\n"
+                                           "trigger3 = PlayerIndex(1), Life > 0\n"
+                                           "trigger4 = Target(-1, 1), Life > 0 && Helper(5, 0), Var(1)\n"
+                                           "trigger5 = TeamMode = Tag\nvalue = 0\n");
+        auto messages = [&](const char* version) {
+            QStringList out;
+            for (const Issue& i : validateMugenCode(db, QStringLiteral("state"), QLatin1String(version), cns))
+                out << QStringLiteral("%1: %2").arg(i.line + 1).arg(i.message);
+            return out;
+        };
+        QCOMPARE(messages("ikemen"), QStringList());
+        QCOMPARE(messages("1.1"), (QStringList{"5: Only Ikemen GO has the redirection 'Player'",
+                                               "6: Only Ikemen GO has the redirection 'StateOwner'",
+                                               "7: Only Ikemen GO has the redirection 'PlayerIndex'",
+                                               "8: Unbalanced parentheses", "9: Unknown keyword 'Tag'"}));
+    }
+
+    void ikemenOverrides()
+    {
+        QTemporaryDir dir;
+        QFile overlay(dir.filePath(QStringLiteral("overlay.xml")));
+        QVERIFY(overlay.open(QIODevice::WriteOnly));
+        overlay.write("<syntax><file type=\"state\">"
+                      "<block type=\"State>Explod\"><param name=\"pos\" type=\"exp3f\"/></block>"
+                      "<block type=\"State>DevThing\" minver=\"ikemendev\"><param name=\"value\" type=\"int\"/></block>"
+                      "</file><trigger name=\"Pos\" type=\"keyword\" list=\"X,Y,Z\"/></syntax>");
+        overlay.close();
+        SyntaxDatabase db;
+        QVERIFY(db.load(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax.xml")));
+        QVERIFY(db.merge(overlay.fileName()));
+        const QString cns =
+            QStringLiteral("[Statedef 0]\n"
+                           "[State 0, a]\ntype = Explod\ntrigger1 = Pos Z > 0\nanim = 0\npos = 1.5, 2, 3\n"
+                           "[State 0, b]\ntype = DevThing\ntrigger1 = 1\nvalue = 1\n");
+        auto messages = [&](const char* version) {
+            QStringList out;
+            for (const Issue& i : validateMugenCode(db, QStringLiteral("state"), QLatin1String(version), cns))
+                out << QStringLiteral("%1: %2").arg(i.line + 1).arg(i.message);
+            return out;
+        };
+        const QStringList mugen = messages("1.1");
+        QVERIFY2(mugen.filter(QStringLiteral("4: ")).size() == 1, qPrintable(mugen.join(" | "))); // Pos Z
+        QVERIFY2(!mugen.filter(QStringLiteral("6: ")).isEmpty(), qPrintable(mugen.join(" | ")));  // pos values
+        const QStringList ikemen = messages("ikemen");
+        QVERIFY2(ikemen == QStringList{"7: Only Ikemen GO builds newer than 1.0 have 'DevThing'"},
+                 qPrintable(ikemen.join(" | ")));
+        QCOMPARE(messages("ikemendev"), QStringList());
+        QVERIFY(SyntaxDatabase::isIkemen(QStringLiteral("ikemendev")));
+        QVERIFY(!SyntaxDatabase::isIkemen(QStringLiteral("1.1")));
+    }
+
+    // Ikemen GO characters name constants of their own in [Constants] and the engine's data/common.const.
+    void ikemenConstants()
+    {
+        SyntaxDatabase db;
+        QVERIFY(db.load(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax.xml")));
+        QVERIFY(db.merge(QStringLiteral(OFS_SOURCE_DATA_DIR "/engines/mugen/syntax-ikemen.xml")));
+        const QString cns = QStringLiteral("[Constants]\nMyState = 1000\n[Statedef const(MyState)]\ntype = S\n"
+                                           "[State 0, a]\ntype = ChangeState\ntrigger1 = Const(StateDizzy) > 0\n"
+                                           "value = const(MyState)\n");
+        auto messages = [&](const char* version) {
+            QStringList out;
+            for (const Issue& i : validateMugenCode(db, QStringLiteral("state"), QLatin1String(version), cns))
+                out << QStringLiteral("%1: %2").arg(i.line + 1).arg(i.message);
+            return out;
+        };
+        const QStringList ikemen = messages("ikemen");
+        QVERIFY2(ikemen.isEmpty(), qPrintable(ikemen.join(QStringLiteral(" | "))));
+        QVERIFY(messages("1.1").contains(QStringLiteral("7: Unknown constant 'StateDizzy'")));
     }
 
     void matchingRules()

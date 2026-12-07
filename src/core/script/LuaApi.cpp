@@ -271,7 +271,10 @@ void registerApi(sol::state& lua, Session& session)
     // Widgets without a parent belong to the run and go away with it.
     api.set_function("wizard", [s](sol::object parent) {
         QWidget* owner = widgetOf(parent);
-        return s->track(new QWizard(owner ? owner : s->environment.parent));
+        auto* wizard = new QWizard(owner ? owner : s->environment.parent);
+        // Windows' own wizard look paints its pages white whatever the theme.
+        wizard->setWizardStyle(QWizard::ModernStyle);
+        return s->track(wizard);
     });
     api.set_function("wizardPage", [s](sol::object parent) { return s->track(new QWizardPage(widgetOf(parent))); });
     api.set_function("radioButton", [s](sol::object text, sol::object parent) {
@@ -303,21 +306,24 @@ void registerApi(sol::state& lua, Session& session)
         return toStd(QCoreApplication::translate(context.constData(), text->c_str()));
     });
 
-    api.set_function("emptyProject", [s](sol::object engineName, sol::object type) -> Project* {
-        if (engineName.get_type() != sol::type::string)
-            return nullptr;
-        Engine* engine = findEngine(*s, fromStd(engineName.as<std::string>()));
-        if (!engine)
-            return nullptr;
-        const QString typeId = projectTypeOf(*engine, type);
-        if (typeId.isEmpty())
-            throw std::runtime_error("unknown project type");
-        QString error;
-        Project* project = engine->newProject(typeId, s->environment.projectFolder, &error);
-        if (!project)
-            throw std::runtime_error(toStd(error));
-        return adoptProject(*s, project);
-    });
+    // FF.emptyProject(engine, type[, variant]): the variant names other blank files, like "ikemen".
+    api.set_function("emptyProject",
+                     [s](sol::object engineName, sol::object type, sol::optional<std::string> variant) -> Project* {
+                         if (engineName.get_type() != sol::type::string)
+                             return nullptr;
+                         Engine* engine = findEngine(*s, fromStd(engineName.as<std::string>()));
+                         if (!engine)
+                             return nullptr;
+                         const QString typeId = projectTypeOf(*engine, type);
+                         if (typeId.isEmpty())
+                             throw std::runtime_error("unknown project type");
+                         QString error;
+                         Project* project = engine->newProject(typeId, s->environment.projectFolder, &error,
+                                                               fromStd(variant.value_or(std::string())));
+                         if (!project)
+                             throw std::runtime_error(toStd(error));
+                         return adoptProject(*s, project);
+                     });
     api.set_function("projectFromFile", [s](const std::string& fileName, sol::optional<bool> asCopy) -> Project* {
         QString path = QDir::fromNativeSeparators(fromStd(fileName));
         if (QDir::isRelativePath(path) && !s->scriptPath.isEmpty())

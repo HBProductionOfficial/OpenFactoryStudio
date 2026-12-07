@@ -308,9 +308,26 @@ private Q_SLOTS:
         ProjectView* view = window.currentProjectView();
         QMenu* code = menu(window, "menu_code");
         QVERIFY(code);
-        QCOMPARE(menuIds(code), (QStringList{"code_goto", "code_prev_error", "code_next_error", "code_prev_deprecation",
-                                             "code_next_deprecation", "|", "code_comment", "code_fold_all",
-                                             "code_unfold_all", "|", "code_autoindent", "code_autoformat"}));
+        QCOMPARE(menuIds(code), (QStringList{"code_goto",
+                                             "code_prev_error",
+                                             "code_next_error",
+                                             "code_prev_deprecation",
+                                             "code_next_deprecation",
+                                             "|",
+                                             "code_comment",
+                                             "code_fold_all",
+                                             "code_unfold_all",
+                                             "|",
+                                             "code_autoindent",
+                                             "code_autoformat",
+                                             "|",
+                                             "code_goto_definition",
+                                             "code_find_references",
+                                             "code_rename",
+                                             "|",
+                                             "code_bookmark_toggle",
+                                             "code_bookmark_next",
+                                             "code_bookmark_prev"}));
         QCOMPARE(actions.action("code_unfold_all")->text().section(QLatin1Char('\t'), 0, 0),
                  QStringLiteral("Unfold all code blocks"));
         for (const char* editor : {"editor_st", "editor_cmd", "editor_def"}) {

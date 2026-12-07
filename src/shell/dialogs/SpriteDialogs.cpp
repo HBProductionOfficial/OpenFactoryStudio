@@ -406,7 +406,7 @@ AddSpritesDialog::AddSpritesDialog(const QPoint& currentAxis, QWidget* parent)
     auto* axisLayout = new QGridLayout(axisBox);
     static const char* const names[] = {"AxisNO", "AxisN",  "AxisNL", "AxisO", "AxisC",
                                         "AxisL",  "AxisSO", "AxisS",  "AxisSL"};
-    static const char* const arrows[] = {"\u2196", "\u2191", "\u2197", "\u2190", "\u00b7",
+    static const char* const arrows[] = {"\u2196", "\u2191", "\u2197", "\u2190", "+",
                                          "\u2192", "\u2199", "\u2193", "\u2198"};
     for (int i = 0; i < 9; ++i) {
         auto* button = new QToolButton(axisBox);

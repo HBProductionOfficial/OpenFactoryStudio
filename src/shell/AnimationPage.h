@@ -4,6 +4,7 @@
 #include "core/anims/AirEdits.h"
 #include "core/widgets/GraphicsView.h"
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QPointer>
 #include <QWidget>
@@ -34,6 +35,7 @@ public:
 
     CodeFile* file() const { return m_file; }
     CodePage* codePage() const { return m_code; }
+    bool isIkemen() const;
     GraphicsView* view() const { return m_view; }
     TimelineWidget* timeline() const { return m_timeline; }
     const AirDocument& document() const { return m_doc; }
@@ -105,6 +107,8 @@ private:
     GraphicsView* m_view;
     TimelineWidget* m_timeline;
     QTimer* m_timer;
+    QElapsedTimer m_clock;
+    qint64 m_ticksRun = 0;
     AirDocument m_doc;
     int m_current = -1;
     int m_frame = -1;

@@ -10,6 +10,8 @@
 #include <QStringConverter>
 #include <QTextDocument>
 
+#include <atomic>
+
 #include <uchardet.h>
 
 namespace OFS {
@@ -25,9 +27,17 @@ ProjectFile::ProjectFile(const QString& path, const QString& editorId, QObject* 
     : QObject(parent)
     , m_path(QDir::fromNativeSeparators(path))
     , m_editorId(editorId)
-{}
+{
+    changeRevision();
+}
 
 ProjectFile::~ProjectFile() = default;
+
+void ProjectFile::changeRevision()
+{
+    static std::atomic<quint64> next{1};
+    m_revision = next++;
+}
 
 void ProjectFile::saveAsync(std::function<void(bool ok, const QString& error)> done)
 {
@@ -107,6 +117,7 @@ CodeFile::CodeFile(const QString& path, const QString& editorId, QObject* parent
 {
     m_document->setDocumentLayout(new QPlainTextDocumentLayout(m_document));
     connect(m_document, &QTextDocument::modificationChanged, this, &ProjectFile::modifiedChanged);
+    connect(m_document, &QTextDocument::contentsChanged, this, &CodeFile::changeRevision);
 }
 
 CodeFile::~CodeFile()

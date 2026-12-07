@@ -62,13 +62,19 @@ EmulatorSession::~EmulatorSession() = default;
 
 QString EmulatorSession::engineFolderOf(const QString& projectFile)
 {
-    // <engine>/chars/<name>/<file>. The engine folder is the one with data/common1.cns.
+    // <engine>/chars/<name>/<file>.
     QDir dir = QFileInfo(projectFile).absoluteDir();
     for (int up = 0; up < 4 && dir.cdUp(); ++up) {
-        if (QFileInfo(dir.filePath(QStringLiteral("data/common1.cns"))).isFile())
+        if (isEngineFolder(dir.absolutePath()))
             return QDir::cleanPath(dir.absolutePath());
     }
     return QString();
+}
+
+bool EmulatorSession::isEngineFolder(const QString& dir)
+{
+    return QFileInfo(QDir(dir).filePath(QStringLiteral("data/common1.cns"))).isFile() ||
+           QFileInfo(QDir(dir).filePath(QStringLiteral("data/common1.cns.zss"))).isFile();
 }
 
 QString EmulatorSession::defaultStage(const QString& engineDir)
@@ -319,9 +325,10 @@ bool EmulatorSession::start(Project& project, const Options& options, QString* e
     m_music = BackgroundMusic();
     m_project = &project;
     const QString engineDir = options.engineDir;
-    if (engineDir.isEmpty() || !QFileInfo(QDir(engineDir).filePath(QStringLiteral("data/common1.cns"))).isFile()) {
+    if (engineDir.isEmpty() || !isEngineFolder(engineDir)) {
         if (error)
-            *error = QStringLiteral("Choose the engine directory: a M.U.G.E.N folder (with data/common1.cns).");
+            *error = QStringLiteral("Choose the engine directory: a M.U.G.E.N folder with data/common1.cns, or an "
+                                    "Ikemen GO folder with data/common1.cns.zss.");
         return false;
     }
     const QString type = project.typeId();

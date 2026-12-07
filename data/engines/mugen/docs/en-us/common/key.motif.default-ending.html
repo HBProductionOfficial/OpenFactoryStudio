@@ -1,0 +1,11 @@
+<h2>[Default Ending]</h2>
+<p>The [Default Ending] section of system.def picks a storyboard to play after the win screen when the player beats arcade mode with a character that has no ending of its own.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 plays the default ending and 0 skips it. Stock screenpacks leave it at 0 with no storyboard.</td></tr>
+<tr><td><a name="param-storyboard"></a><b>storyboard</b></td><td>file name</td><td>The storyboard to play, a .def file with [SceneDef] and [Scene] sections, usually kept in the same folder as system.def.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Default Ending]
+enabled = 1
+storyboard = ending.def</pre>

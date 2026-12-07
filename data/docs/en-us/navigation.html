@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finding your way in the code</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">Contents</a></nav>
+<h1>Finding your way in the code</h1>
+
+<p>A character's code is spread over several files, and the numbers in it point all over the place. The
+tools on this page help you look things up and jump around. They work in the Definitions, Commands and
+States editors.</p>
+
+<h2>Documentation on a word</h2>
+<p>Ctrl+click a word in the code to read about it in a small window. Controllers, triggers and their
+parameters have entries. So does every key of a .def, CNS, CMD or stage file, and every section header
+like [Statedef] or [Camera]. Holding Ctrl over a word that has documentation underlines it like a link, so
+you can see what's clickable.</p>
+<p>A value opens the key it belongs to. The S in <code>type = S</code> opens [Statedef] type, and
+<code>normal</code> in a [BG] opens the background types. A word in an expression opens the trigger it goes
+with, so the S in <code>StateType = S</code> opens StateType. Inside <code>const(velocity.walk.fwd.x)</code>
+you get the walk.fwd key of [Velocity]. When a number points somewhere, like <code>anim = 40</code>,
+Ctrl+click goes there instead (see Go to definition below).</p>
+<p>In an animation file, Ctrl+click the sprite numbers of a frame line to go to that sprite in the Sprites
+editor. Ctrl+click a box line or another part of a frame line to see what that field does. In
+ZSS, keywords like if, let and call have their own entries. Redirections like root and helper have them in
+both kinds of code.</p>
+<p>The text comes from Elecbyte's own documentation, read from the <code>docs</code> folder of your
+M.U.G.E.N folder, or of an engine in your run configurations. A parameter opens with the page scrolled to
+it.</p>
+<p>If there's no docs folder, you get the program's own reference instead. It covers every key of
+characters, stages, screen packs, fight screens, storyboards, fonts and select files. A key it doesn't know
+gets a short description made from what the program knows about its section. For names that only Ikemen
+GO has, the window shows the Ikemen GO wiki (see <a href="ikemen.html">Ikemen GO</a>).</p>
+<p>Links in the window lead to other entries. Backspace or Alt+Left goes back, and Esc closes the window.
+The line at the bottom says where the text came from.</p>
+<p>Resting the mouse on a word shows the first sentence of its description. Numbers don't show one, so the
+tooltips stay out of the way while you move around. If they still bother you, untick Options &gt; Code &gt;
+Descriptions on hover.</p>
+
+<h2>Search help</h2>
+<p><b>Help &gt; Search help</b> (Shift+F1) lists every name the documentation window knows, from
+controllers and triggers to section headers and keys. It starts with the word at the text cursor, and you narrow it down by typing. The
+documentation window has the same search box at the top.</p>
+
+<h2>Go to definition</h2>
+<p>Put the cursor on a number or a name and press F12, or Ctrl+click it, to go to what it names:</p>
+<ul>
+  <li>a state number, like the value of ChangeState, SelfState or HitDef's p2stateno, opens its [Statedef]
+  in whichever state file has it, the common states included</li>
+  <li>an animation number opens the Animations editor at that action</li>
+  <li>a sound opens the Sounds editor at that sound</li>
+  <li>a command name opens its [Command]</li>
+  <li>a sprite number in a stage opens the Sprites editor at that sprite</li>
+</ul>
+<p>Alt+Left takes you back to where you were, and Alt+Right goes forward again. Both are in the View menu
+too, as Back and Forward.</p>
+<p>Resting the mouse on one of these references tells you what it is. You see the comment above a state
+(like "Light punch"), the keys of a command, the first sprite of an animation or the length of a
+sound.</p>
+
+<h2>Find references</h2>
+<p>Shift+F12 lists every place in the project that uses a state, animation, sound, sprite or command. For a
+sprite that includes the animation frames that show it. The list
+shows up in the Advanced Search panel, and a double-click opens the line. Ctrl+click on the number of a
+[Statedef] does the same thing.</p>
+
+<h2>Renaming a state</h2>
+<p>Put the cursor on a state number and press Shift+F6 (<b>Rename state</b>) to give the state a new
+number. It changes in the [Statedef] and in every place the project uses it.</p>
+<p>Before anything changes, you get a list of those places to look over. Afterwards, one undo in each file
+takes the change back.</p>
+
+<h2>Bookmarks</h2>
+<p>Ctrl+F2 puts a bookmark on the current line, or takes it off again. F2 jumps to the next bookmark and
+Shift+F2 to the one before.</p>
+
+<h2>Command palette and Go to</h2>
+<p><b>View &gt; Command palette</b> (Ctrl+Shift+K) finds any menu command by part of its name, and the
+list shows each command's keys. It's handy when you remember what a command does but not where it
+lives.</p>
+<p><b>View &gt; Go to</b> (Ctrl+Shift+G) does the same for your project. Type part of the name of a state,
+animation, sound, sprite or file, and pick it to jump there.</p>
+
+<h2>The right-click menu</h2>
+<p>Right-clicking in a code editor gives you Go to, Find references and Search help for the word under the
+mouse, and Rename on a state number. When the checker has a suggestion for a mistyped word, it shows up in this menu too.</p>
+<p>You can change the keys of everything on this page in Tools &gt; Options &gt; Interface, like any other
+command.</p>
+</body>
+</html>

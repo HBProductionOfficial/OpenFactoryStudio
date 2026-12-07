@@ -26,7 +26,8 @@ public:
     ~EngineDebugSession() override;
 
     virtual bool canDebug(const RunConfiguration& run) const = 0;
-    virtual bool start(Prepare prepare, QString* error) = 0;
+    // prepare makes the run copy and fills in the launch, again for each restart.
+    virtual bool start(const RunConfiguration& run, Prepare prepare, QString* error) = 0;
     virtual EngineLaunch launch() const = 0;
     virtual QDateTime startTime() const = 0;
     virtual QString output() const = 0;

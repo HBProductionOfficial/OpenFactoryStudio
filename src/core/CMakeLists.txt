@@ -26,11 +26,31 @@ add_library(ofscore SHARED
     code/CodeBlockData.cpp
     code/CodeEditor.h
     code/CodeEditor.cpp
+    code/CodeEditorLinks.cpp
+    code/DocumentationTopic.h
+    code/DocumentationTopic.cpp
+    code/DocumentationTopicParts.h
+    code/DocumentationTopicParts.cpp
+    docs/Documentation.h
+    docs/DocumentationUpdates.h
+    docs/DocumentationUpdates.cpp
+    docs/SafeHtml.h
+    docs/SafeHtml.cpp
+    docs/ReferencePages.h
+    docs/ReferencePages.cpp
     code/CodeCompletion.h
     code/CodeCompletion.cpp
     code/CodeFormatter.h
     code/CodeFormatter.cpp
     code/CodeOutline.h
+    code/CodeReference.h
+    code/CodeReference.cpp
+    code/LineDiff.h
+    code/LineDiff.cpp
+    code/Suggestions.h
+    code/Suggestions.cpp
+    code/ZssContext.h
+    code/ZssContext.cpp
     code/CodeOutline.cpp
     code/VariableUsage.h
     code/VariableUsage.cpp
@@ -64,6 +84,8 @@ add_library(ofscore SHARED
     actions/MenuSpec.cpp
     engine/Engine.h
     engine/Engine.cpp
+    engine/RunCopy.cpp
+    engine/RunInstall.cpp
     engine/EngineManager.h
     engine/EngineManager.cpp
     editors/EditorInfo.h
@@ -88,10 +110,14 @@ add_library(ofscore SHARED
     project/ProjectFile.cpp
     project/ProjectSearch.h
     project/ProjectSearch.cpp
+    project/ProjectSnapshot.h
+    project/ProjectSnapshot.cpp
     settings/Config.h
     settings/Config.cpp
     settings/History.h
     settings/History.cpp
+    settings/KeptItems.h
+    settings/KeptItems.cpp
     settings/SettingsBundle.h
     settings/SettingsBundle.cpp
     settings/SettingsFiles.h
@@ -165,6 +191,8 @@ add_library(ofscore SHARED
     sprites/ImageDocument.cpp
     bg/BgDocument.h
     bg/BgDocument.cpp
+    bg/GltfModel.h
+    bg/GltfModel.cpp
     bg/BgEdits.h
     bg/BgEdits.cpp
     bg/BgRenderer.h

@@ -2,6 +2,189 @@
 
 What changed in each version.
 
+## Version 1.2.0 (7 December 2026)
+
+### Highlights
+
+- Ikemen GO characters open as Ikemen GO projects, ZSS state files included. The code editors, the checker, the emulator and the debugger all work with them, and F12 on an Ikemen GO stage's model line shows the 3D model.
+- Ctrl+click almost any word in the code to read its documentation, or hover over it.
+- The command palette (Ctrl+Shift+K) finds any menu command as you type, and Go to (Ctrl+Shift+G) finds any state, animation, sound, sprite or file of the project. Search help (Shift+F1) searches the documentation, and Options has a search box for its settings.
+- F12 jumps to the state, animation or sound a number points to;
+Shift+F12 shows everywhere it's used;
+Shift+F6 gives a state a new number everywhere at once;
+Ctrl+F2 bookmarks a line.
+- Colors in the code get a small color box you can click to pick a new color. A typo gets a "Did you mean" suggestion, and the checker warns about states, animations and sounds the project doesn't have.
+- Tools > Optimize project finds what a character or stage doesn't use and what could take less space, and shows each change before making it.
+- Run in engine can copy a missing character or stage into the engine, and warns you about files the engine won't find. Debug > Start on Engine now works with M.U.G.E.N 1.0, 1.1 beta 1 and Ikemen GO.
+- Help > Check updates can now install the new version and restart.
+- New Aero theme and a new pixelart icon.
+
+### Added
+
+#### Documentation
+
+- Ctrl+click in the code editors opens Elecbyte's documentation, from the docs folder of your M.U.G.E.N or of an engine in your run configurations. Controller and [Statedef] parameters open it too, scrolled to that parameter. You can follow links, and Backspace goes back. Without a docs folder, the program's own reference opens like before.
+- Ctrl+click works on almost every word. A key in a .def, CNS, CMD, stage or select file opens its section's page at that key, and a section header opens the page itself. A value opens its key, a word in an expression opens its trigger, and a constant opens its key.
+Example: the S in type = S opens [Statedef] type, the S in StateType = S opens StateType, and const(velocity.walk.fwd.x) opens the walk.fwd key of [Velocity].
+- In animation files, every box line and every field of a frame has its own entry. Ctrl+click on a frame's sprite numbers opens that sprite in the Sprites editor, and Find references lists the frames that use it. ZSS keywords have entries too, and so do redirections, in CNS and ZSS.
+Example: if, let and call, or root and helper.
+- The program's own reference now covers [Statedef], the keys every controller has, constants, the command file, the character's .def, stages, screenpacks, fight screens, storyboards, fonts and select files. The index of the M.U.G.E.N reference lists the new pages by type of file.
+- The stage pages give the value M.U.G.E.N 1.0 and 1.1 use when a camera, floor or scale key is missing, which Elecbyte's docs mostly leave out. They also mark the [PlayerInfo] and [Bound] keys a stage won't load without, and say that a missing autoturn counts as 0.
+- Hold Ctrl over a word that has documentation and it's underlined like a link.
+- Hover over a word to see the first sentence of its documentation (not on numbers). Options > Code > Descriptions on hover turns this off.
+- Shift+F1 opens Search help, a list of every name in the documentation, starting at the word under the text cursor. The documentation window has the same search box at the top.
+
+#### Navigation
+
+- F12 or Ctrl+click on a value jumps to what it points to. A state number opens its [Statedef] in whatever state file has it, the common states included. An animation number opens the Animations editor at that action, a sound number the Sounds editor at that sound, a command name its [Command], and a stage's sprite number the Sprites editor.
+Example: value = 200 in a ChangeState opens [Statedef 200] and SelfState and HitDef's p2stateno work the same way.
+- View > Back (Alt+Left) and Forward (Alt+Right) move between the places you jumped to.
+- Shift+F12 lists every place in the project that uses a state, animation, sound or command, in the Advanced Search tab. Ctrl+click on a [Statedef] number does the same.
+- Go to and Find references are in the code editor's right-click menu, with Search help. They and the checker also follow [Data] sparkno, SuperPause's anim and sound, a stage's BGCtrl with type = Anim, and Ikemen GO's ModifyHitDef, ModifyReversalDef, ModifyProjectile, TagIn, TagOut and RemapSprite.
+- Hovering over a reference shows what it is: the comment above a state, the keys of a command, the first sprite of an animation or the length of a sound.
+Example: hovering over value = 200 shows the ; Light punch comment above [Statedef 200].
+- Shift+F6 on a state number gives the state a new number, in its [Statedef] and everywhere the project uses it. You see the list of places first, and one undo in each file puts it back.
+- Ctrl+F2 bookmarks the current line in a code editor, and F2 and Shift+F2 jump to the next and previous bookmark.
+- View > Command palette (Ctrl+Shift+K) finds any menu command as you type part of its name, and shows its shortcut.
+- View > Go to (Ctrl+Shift+G) jumps to any state, animation, sound, sprite or file of the project as you type part of its name.
+- You can change all these shortcuts in Options > Interface.
+
+#### Writing code
+
+- Colors in the code get a small color box at the end of the line.
+Example: EnvColor's value, PalFX's add and mul, or a stage's shadow color.
+Click the box to pick another color, and the program writes the new numbers for you. Options > Code > Color swatches turns them off.
+- From the second letter of a new line, completion lists the parameters the section can still take, and shows the first sentence of the selected one's description.
+- The checker warns when the code uses a state, animation, sound, sprite or command the project doesn't have. A controller whose triggers check first gets no warning.
+Example: a ChangeAnim to 200 with trigger1 = SelfAnimExist(200).
+- A typo in a controller, trigger, parameter or keyword gets a suggestion, which the right-click menu of the code editor or of the Issues panel puts in.
+Example: Tiem gets "Did you mean Time?".
+
+#### Options and panels
+
+- Options has a search box. Type part of a setting's name and pick it from the list to go there.
+- Hovering over a field in the editor panels tells you what it's for.
+
+#### Look
+
+- New Aero theme: in the style of Windows from 2007 to 2012. It has its own code colors. Pick it in the window that opens the first time, or in Options > Interface.
+
+#### Cleaning up
+
+- Sprites > Link identical sprites finds sprites that store the same picture and makes them share it, so the SFF stores it only once. You see each group first, with every sprite's axis and palette and the differences marked, and you can untick groups to leave them alone. Every sprite keeps its group, number, axis and palette. In SFF v1 only sprites with the same palette can share.
+- Tools > Optimize project goes through a character or stage and lists what can be removed and what can take less space, sorted into sprites, animations, sounds, palettes, code and files. Each check shows how many items it found and how much you'd save, in bytes or lines.
+- The list has sprites, animations, sounds and palettes that nothing uses, states nothing goes to, controllers that can never run, commands no state checks, and animations and code left commented out.
+Example: a controller with triggerall = 0.
+Removing an unused animation removes every copy of its number, and can also remove the sprites only it uses. A sprite that two unused animations share goes when both go.
+- A sprite, animation, sound or [Statedef] number used more than once is listed too, since the engine only ever finds the first one. You choose which copy to keep, and the number stays the same, so the code and the animations find it. A kept sprite can take the axis and palette of the one the engine showed, so it looks the same in the game. In SFF v1 the first sprite always stays, because it holds the palette for the others.
+- Sounds with the same data and animations with the same frames under different numbers can become one. You pick the number to keep, and the program changes the character's code to use it. When the code can't be changed for a copy, the copy stays and the list tells you why: the code works the number out, a file outside the character or another character plays it, Ikemen GO's animplayerno plays it, or the engine plays it on its own.
+Example: value = 5, random%5 in a PlaySnd, or a number kept in a variable.
+An animation the code checks for keeps its number, since merging it would change what the code does.
+Example: a trigger with anim = 210, PrevAnim = 210 or anim >= 3000.
+- To save space, it also does what Link identical sprites does, cuts the transparent border off a sprite without moving it on screen, merges palettes with the same colors, turns a stereo sound with two identical channels into mono, and gives frames in a row with the same boxes one default block. Portraits in group 9000 keep their borders, because screenpacks show them as they are.
+- Next to the list you see every copy of the selected item the way its editor shows it: the sprite with its axis, the animation playing with its boxes, the sound's waveform with play and stop buttons, the palette grid, or the code. Show code switches an animation to its code. What differs from the first copy is written in bold.
+Example: another picture, axis or palette.
+Changed lines are marked in the code, and a change to the code shows the code before and after.
+- The Reason column and the top of the pane say why an item is listed. The Change column says what ticking it will do, since not every change deletes something: some merge numbers, cut a border or make a sound mono. The line at the bottom, and the question before Apply checked, sum up what the ticked items do.
+- What the engine uses by itself is never listed, and Always kept, at the top of the window, shows all of it.
+Example: sprite 0,0, the portraits, animations 0 to 199, sound 11,0, states below 200 and the character's colors in palette group 1.
+- Numbers the code works out are followed. ifelse and cond count both results, a comparison is 0 or 1, random%5 is 0 to 4, StateNo is the number of its own state, and var(42) counts every value the code puts in it with :=, VarSet, VarRandom or VarRangeSet. A sound played as 3, random%5 keeps all of group 3. Anim + 10 counts 10 more than every animation the character plays, and StateNo + 1 in a state that always runs counts one more than every state the character goes to. Palettes that RemapPal or a remappal parameter switches to count as used, and no sprite is moved onto them.
+- When a number can't be followed, a warning says that unused items of that kind may still be used and shows where the number is worked out. Those items aren't ticked with the rest, so you tick them one by one after a look.
+Example: anim * 2, or a variable the code counts with.
+- For a character in a game's chars folder, what the other characters there use on it counts as used: the sprites their throws show with ChangeAnim2, and the animations, states and commands of their custom states. Custom states are followed through ChangeState until they reach a state every character has.
+Example: a curse that walks the opponent through three states and then to state 0.
+Files in the character's folder that no .def uses are only listed, and Show in folder opens their folder.
+Example: an old copy of a state file.
+- Right-click > Always keep takes an unused sprite, animation, sound or state off the list for that character, for things a character outside the game folder uses on it.
+Example: the animations of a throw.
+It counts as used from then on, so the sprites of a kept animation stay too. Kept items show under Kept by you in their area, and Stop keeping puts them back on the list.
+- Double-click an item to open it in its editor. Ticking an area or a check ticks everything under it, and Apply checked makes the changes with one undo step in each file. If a file changed since the search, nothing changes and the list is made again.
+- The window can be maximized, and the columns share its width so the Reason column always shows. Hover over a cut-off item or change to read all of it.
+- The search runs in the background, so the program doesn't freeze. A small window shows what it's doing and has a Cancel button. Opening the list again is quick, because only the files that changed are read again, and Find again starts a new search.
+
+#### Ikemen GO
+
+- Ikemen GO is a project version of its own. A character opens as one when its [Info] section has `ikemenversion` or it has ZSS state files, whatever its mugenversion says.
+- The code editors know what Ikemen GO adds to M.U.G.E.N: 73 state controllers, 141 triggers, new parameters for the old controllers, and new keys in character, constants, command and stage files. Ikemen GO projects get them highlighted and completed, and in a M.U.G.E.N project the checker points out names only Ikemen GO has.
+- Ctrl+click on one of these names opens its page from the Ikemen GO wiki. The program downloads the page from GitHub the first time and gets a fresh copy once the saved one is a week old.
+- The new redirections work in Ikemen GO projects, and Helper and Target can take an index after the ID.
+Example: Player(2) and StateOwner.
+- Commands in Ikemen GO projects can use the extra keys (the d, w and m buttons and the L, R and N directions), `|` between keys, the `*` prefix and an empty command.
+- The checker and completion know Ikemen GO's keys for screenpacks, lifebars, select files and storyboards, and the type of value each one takes.
+- Characters can use their own constants in Const(...), from their [Constants] section or from the engine's data/common.const.
+- Project > New > Empty project can make an Ikemen GO character, with `ikemenversion = 1.0`, the d and w buttons in the commands and a [Constants] section. Lua scripts can make one too, with `"ikemen"` as the third argument of `FF.emptyProject`.
+- Run configurations have Ikemen GO presets, which use -p1 and -p2 for the players and -s for the stage. Picking an Ikemen GO program as the executable switches to them.
+- With Ikemen GO, Debug > Start on Engine puts a small Lua mod in the engine's external/mods folder while you debug, and removes it when the engine closes. A breakpoint stops the game when the character or one of its helpers enters the breakpoint's state, and the Debug panel shows every player and helper with their values and variables. ESC doesn't open the pause menu, same as in a quick match without the debugger.
+- The emulator runs Ikemen GO characters, ZSS states included. It follows Ikemen GO's rules for if and else, switch, for and while loops, let, functions, persistent and ignorehitpause. In an Ikemen GO folder it uses the engine's common states, functions and constants, and for a character outside one it takes them from the folder of an Ikemen GO run configuration. It supports maps (MapSet, MapAdd, Map and map(name) := value) and the MugenVersion, Float and AILevelF triggers, and skips the other additions.
+- For a character inside an Ikemen GO folder, Go to and the warnings also look at what the engine loads for every character: common1.cns.zss, the common commands, animations and constants, and the state files listed in save/config.ini.
+- ZSS state files get their own highlighting and an outline of their [StateDef] and [Function] headers with the controllers under them. Completion, Ctrl+click documentation, Go to, Find references and color boxes work in them, and Go to on `call` opens the [Function]. Toggle comment uses `#`, controller templates go in written the ZSS way, and Format code indents ZSS by its braces.
+- The checker finds unknown controllers and parameters in ZSS, and gives its conditions, assignments, let values, loop headers and switch cases the same checks as CNS triggers, at their place in the ZSS text. A `$variable` that no let declares gets a warning.
+- The Animations editor reads Ikemen GO's Copy Action and the SS, SA and SAS transparencies, and saves them back unchanged. An action that copies another one shows that action's frames, and you edit them in the action it copies.
+- Values that Ikemen GO reads differently from M.U.G.E.N are checked its way in Ikemen GO projects, and the M.U.G.E.N way in M.U.G.E.N projects.
+Example: positions with a Z part, and the extra AssertSpecial flags.
+- A character with an ikemenversion above 1.0 can use what Ikemen GO's development builds added. For 1.0 or lower, the checker points out names only newer builds have.
+- Lua scripts, shaders (.frag, .vert, .glsl) and move lists (movelist.dat) open as single files with their own highlighting, and so do ZSS and .const files.
+- F12 on the model line of a stage shows the 3D model.
+Example: model = stage.glb in [BGdef].
+It first shows the model the way the engine's camera sees it at the start of a round, with the [Model] offset and scale and the camera's fov, and you can turn it around with the mouse. glTF and GLB files work, but animations don't play.
+- `tools/ikemen_syntax.py` rebuilds the list of Ikemen GO additions (`data/engines/mugen/syntax-ikemen.xml`) from Ikemen GO's source and wiki, so it can follow new Ikemen GO releases.
+
+#### Updates
+
+- Help > Check updates can now install a new version. The installed program runs the new setup, the portable one swaps in the new files, and the Linux AppImage replaces itself. Every download is checked against the release's checksum list before anything changes, and then the program restarts into the new version. If you built it from source, you still get a link to the download page.
+
+#### Running in the engine
+
+- Run in engine puts the project in the right place on the command line, whatever the run configuration says. A character plays as player 1 unless the parameters already place it, a stage goes after -s and a screenpack after -r, so one configuration works for both characters and stages.
+Example: with %0 kfm, a character plays against Kung Fu Man, and a stage loads as the stage with Kung Fu Man as one fighter while you pick the other.
+Before, Run in engine passed a stage as a character, and M.U.G.E.N stopped with "Cannot find character".
+- If the command line names a character the engine doesn't have, a small window asks which of the engine's characters to use instead, or lets you keep the name.
+Example: kfm in a game without Kung Fu Man.
+For a stage, it asks for both fighters. It remembers your last picks, and Debug > Restart uses them without asking again.
+- The same window asks for a stage when the one after -s isn't in the engine's stages folder.
+- Add... next to each pick copies the missing character or stage into the engine, so a test copy of M.U.G.E.N or Ikemen GO can have what your main game has. It copies from another engine in your run configurations or from a file you choose: a character's .def with its whole folder, a .zip or .7z for Ikemen GO, or a stage's .def with the sprite file and music it uses. It never replaces anything already in the engine, asks first when a folder is much bigger than a character, and Cancel during the copy undoes all of it. The window also opens when the engine has no characters at all, so you can add a first one.
+- Before starting the engine, the program warns you about problems that would make it stop with an error: a file of the character, stage, screenpack or storyboard that the engine won't find (a screenpack's fight screen and storyboards included), a file missing from an opponent, or a project made for another engine. That last one covers an Ikemen GO character in M.U.G.E.N, a 1.0 character in WinMUGEN and a 1.1 character in 1.0, which the program tells apart by the version Elecbyte put in each program file. Run anyway still runs it, and Options > Messages turns the warning off.
+- If the engine has moved, Find it... in the error lets you point the run configuration to its new place. If no engine is set up, Add an engine... opens the options to add one. Either way, the run goes on afterwards.
+- If the engine is still running, Run in engine offers to close it and start again.
+- When the engine stops with an error, Engine Output comes up with its log. M.U.G.E.N doesn't write its errors to a log, so on Windows the program reads the error box M.U.G.E.N shows and puts its text there and in the status bar.
+Example: "Cannot find character".
+- Run in engine can play a storyboard with -storyboard.
+Example: a character's intro or ending.
+A storyboard or screenpack copied into the engine folder brings its fonts, sounds and music along, and a screenpack also its fight screen and storyboards with the files they use.
+- If the program crashes during a run, it deletes the copy left in the engine folder the next time it starts, unless another open window of the program is still using it.
+- Debug > Start on Engine works with M.U.G.E.N 1.0 and 1.1 beta 1 on Windows, and with Ikemen GO on Windows and Linux. Breakpoints, Interrupt, Continue and Step frame work like with WinMUGEN. With M.U.G.E.N, the Debug panel shows the same values plus unhitable time, fall damage and the two hit fields. The debugger reads the engine's memory there, so it only starts Elecbyte's own program for those versions. A rebuilt or patched program keeps its values in other places.
+
+### Changed
+
+- New pixelart icon: 32x32 and only scaled up by whole multiples, so it stays sharp.
+- Engine plugins now use version 2 of the plugin interface, because the engine interface has new functions. Older plugins are skipped with a message and need to be built again.
+- The guide in Help > Reference Documentation covers the whole program again, with new pages on moving around the code, cleaning up a project and Ikemen GO.
+- The program checks for a new version when it starts. Options > General > Automatically check updates on startup turns this off.
+- Animations > Optimize now lists its changes first: the commented-out animations it would remove, and the boxes that frames in a row share, which become one default block. Click a change to see the code before and after, with the lines that change marked. Only the ticked changes are made, in one undo step.
+
+### Fixed
+
+- The windows of Project > New now follow the theme.
+On Windows their pages were white, so a dark theme's light text couldn't be read.
+- The Animations and Backgrounds editors now play at 60 ticks a second of real time. Before, they counted timer ticks, and Windows often fires timers late, so animations played slower than in M.U.G.E.N.
+- The animation and frame selectors work while an animation plays, like in Fighter Factory. Picking another animation stops playback, and the frame selector keeps it playing. Before, they did nothing until playback stopped.
+- Help > Reference Documentation in a browser set to dark mode: code, keys and table headers had light boxes behind light text and couldn't be read. They're dark now, like the rest of the page.
+- Shift+Enter in the code editors starts a new line like Enter. Before, it put a line break inside the line that neither the line numbers nor the saved file counted as a new line.
+- Palettes > Clear all unused and Remove all duplicates no longer remove palettes the code switches to: the ones RemapPal and the remappal of Explod, Helper and Projectile use, and the character's colors in group 1. If a RemapPal works out its palette group with a formula, they remove nothing and tell you why. Remove all duplicates also never moves sprites onto these palettes, since RemapPal would then change their colors too.
+- Load backup now tries again for about half a second when another program has one of the files open.
+Example: an antivirus scanning it.
+Before, the restore could stop with an error.
+- Emulator: when a state file has the same [Statedef] twice, the first one runs, like in M.U.G.E.N. Before, the last one did.
+- Debug > Start on Engine: pos x in the Debug panel is now the number the Pos X trigger gives, counted from the middle of the screen. Before, with WinMUGEN it showed the position on the stage plus 160. Breakpoint conditions can use Pos X now too.
+- StateTypeSet accepts value as an old name for statetype, like every version of M.U.G.E.N and Ikemen GO does. Before, the checker called it an unknown parameter.
+- Emulator: an attack started by AnimElem now hits once. Before, it hit again every time the hit pause ended, so the attacker stayed frozen on one frame while the hits kept counting.
+- The checker now has the right M.U.G.E.N version for 41 more parameters, controllers, triggers and sections, checked against Elecbyte's release notes, docs and stock files:
+  - WinMUGEN: the Trans controller, the command file's buffer.time, and a stage's alpha, [Reflection] intensity, and [Shadow] intensity and fade.range.
+  - M.U.G.E.N 1.0: RemapPal, HitDef's forcenofall, a stage's p3 and p4 start positions, the team1 and team2 keys of [Combo], the versus screen's match element, pN.name.spacing on the select and versus screens, a storyboard layer's endtime, and bgm.loopstart and bgm.loopend in a storyboard scene.
+  - M.U.G.E.N 1.1: sysexplodN.angle on the select screen.
+  - Ignored since 1.0: [Data] volume, and a stage's bgvolume, which 1.0 replaced with bgmvolume.
+- The checker no longer warns that a WinMUGEN stage using alpha or [Reflection] intensity needs M.U.G.E.N 1.0. It takes up to 30 numbers in a select file's arcade.maxmatches and team.maxmatches, like M.U.G.E.N 1.1, where it used to stop at 10. Zoom's camerabound and stagebound are Ikemen GO parameters, which the checker used to take for M.U.G.E.N 1.1 ones.
+
 ## Version 1.1.2 (9 November 2026)
 
 ### Added

@@ -63,7 +63,9 @@ QString AirTransparency::text() const
     case Mode::None:
         return {};
     case Mode::Subtraction:
-        return QStringLiteral("S");
+        return alpha ? QStringLiteral("SS%1D%2").arg(source).arg(dest) : QStringLiteral("S");
+    case Mode::SubAdd:
+        return alpha ? QStringLiteral("SAS%1D%2").arg(source).arg(dest) : QStringLiteral("SA");
     case Mode::Addition:
     case Mode::Addition50:
         if (source == 256 && dest == 256)
@@ -81,7 +83,16 @@ AirTransparency AirTransparency::parse(const QString& field)
     const QString text = field.trimmed().toUpper();
     if (text.isEmpty())
         return result;
-    if (text == QLatin1String("S")) {
+    // Ikemen GO's forms first: "SAS<s>D<d>", "SA" and "SS<s>D<d>".
+    static const QRegularExpression withAlpha(QStringLiteral("^(SAS|SS)(\\d+)D(\\d+)$"));
+    if (const QRegularExpressionMatch m = withAlpha.match(text); m.hasMatch()) {
+        result.mode = m.captured(1) == QLatin1String("SAS") ? Mode::SubAdd : Mode::Subtraction;
+        result.source = std::clamp(m.captured(2).toInt(), 0, 256);
+        result.dest = std::clamp(m.captured(3).toInt(), 0, 256);
+        result.alpha = true;
+    } else if (text == QLatin1String("SA")) {
+        result.mode = Mode::SubAdd;
+    } else if (text.startsWith(QLatin1Char('S'))) {
         result.mode = Mode::Subtraction;
     } else if (text == QLatin1String("A1")) {
         result.mode = Mode::Addition50;
@@ -259,6 +270,14 @@ AirDocument AirDocument::parse(const QStringList& lines)
         if (!current || code.isEmpty())
             continue;
         current->lastLine = n;
+        // Ikemen GO's "Copy Action 20". The engine reads nothing else of the action.
+        static const QRegularExpression copy(QStringLiteral("^copy\\s+action\\s+(-?\\d+)$"),
+                                             QRegularExpression::CaseInsensitiveOption);
+        if (const QRegularExpressionMatch m = copy.match(code.simplified()); m.hasMatch()) {
+            current->copyOf = m.captured(1).toInt();
+            current->copyLine = n;
+            continue;
+        }
         QRegularExpressionMatch match = header.match(code);
         if (match.hasMatch()) {
             AirBoxBlock block;
@@ -350,7 +369,53 @@ AirDocument AirDocument::parse(const QStringList& lines)
         current->frames << frame;
     }
     close(int(lines.size()));
+    doc.resolveCopies();
     return doc;
+}
+
+void AirDocument::resolveCopies()
+{
+    // Like Ikemen GO: a copy of a copy follows the chain, at most 8 steps.
+    QList<QList<AirFrame>> resolved(m_animations.size());
+    for (int a = 0; a < m_animations.size(); ++a) {
+        const AirAnimation& animation = m_animations.at(a);
+        if (!animation.isCopy())
+            continue;
+        int target = animation.copyOf;
+        bool found = false;
+        for (int step = 0; step < 8; ++step) {
+            const int index = indexOf(target);
+            if (index < 0 || index == a)
+                break;
+            if (m_animations.at(index).isCopy()) {
+                target = m_animations.at(index).copyOf;
+                continue;
+            }
+            for (AirFrame frame : m_animations.at(index).frames) {
+                frame.line = -1;
+                frame.sectionStart = -1;
+                frame.loopStartLines.clear();
+                frame.interpolateLines.clear();
+                for (AirBoxBlock& block : frame.blocks) {
+                    block.line = -1;
+                    for (AirBox& box : block.boxes)
+                        box.line = -1;
+                }
+                resolved[a] << frame;
+            }
+            found = true;
+            break;
+        }
+        if (!found)
+            m_problems << Problem{
+                animation.copyLine,
+                QCoreApplication::translate("OFS::AirDocument", "Copy Action %1: there is no action %1 to copy")
+                    .arg(animation.copyOf)};
+    }
+    for (int a = 0; a < m_animations.size(); ++a) {
+        if (m_animations.at(a).isCopy())
+            m_animations[a].frames = resolved.at(a);
+    }
 }
 
 int AirDocument::indexOf(int number) const

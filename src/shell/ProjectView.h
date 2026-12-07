@@ -36,6 +36,7 @@ class Target;
 class AppContext;
 class BottomDock;
 class CodeEditor;
+class CodeNavigator;
 class CodePage;
 class Engine;
 class Project;
@@ -74,6 +75,8 @@ public:
     void setOrganizerVisible(bool visible);
 
     void adoptBottomDock(BottomDock* dock);
+    BottomDock* bottomDock() const;
+    CodeNavigator* navigator() const { return m_navigator; }
     void setBreakpoints(Debug::BreakpointList* breakpoints);
     void adoptQuickFind(QWidget* bar);
 
@@ -104,6 +107,9 @@ public:
     void updateOutline(CodePage* page);
     void followCursorInOutline(CodePage* page);
     void refreshOutlines();
+    const QHash<QString, QList<OutlineNode>>& outlines() const { return m_outlines; }
+    // Opens at the text cursor of `editor`, or in the middle without one.
+    void searchHelp(const QString& word, CodeEditor* editor = nullptr);
     ProjectFile* currentFile() const;
     ProjectFile* newFile(const QString& editorId);
     bool openFile(const QString& editorId, const QString& path, QString* error = nullptr);
@@ -151,12 +157,16 @@ private:
         IssueList issues;
         QList<OutlineNode> outline;
         VariableUsage variables;
+        QString fileType;
     };
+    QString codeFileType(const QString& editorId, const QString& path, const QString& text) const;
     bool showsVariables(CodePage* page) const;
     void analyze(CodePage* page);
     // A sprite or sound file that can't be read shows why in the Issues panel.
     void reportLoadError(const QString& path, const QString& message);
-    Analysis computeAnalysis(const QString& editorId, const QString& text) const;
+    Analysis computeAnalysis(const QString& editorId, const QString& text, const CodeTargets& targets) const;
+    // Gathered again only when a file changed.
+    const CodeTargets& codeTargets();
     void applyAnalysis(CodePage* page, Analysis analysis);
     void updateTabTitles();
     // The file name, nothing for never saved documents of a new project, and "*" when modified.
@@ -188,6 +198,10 @@ private:
     EPanelWidget* m_right;
     QStackedWidget* m_rightStack;
     QPointer<BottomDock> m_dock;
+    CodeNavigator* m_navigator = nullptr;
+    CodeTargets m_targets;
+    quint64 m_targetsStamp = 0;
+    bool m_targetsKnown = false;
 
     QHash<QString, QScrollArea*> m_editorPanels;
     QHash<QString, QTabWidget*> m_fileTabs;

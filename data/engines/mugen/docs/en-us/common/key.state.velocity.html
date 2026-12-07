@@ -1,0 +1,47 @@
+<h2>[Velocity]</h2>
+<p>The [Velocity] group holds the speeds the built-in movement states use, from walking to air jumps.</p>
+<p>Speeds are in pixels per tick in the character's own coordinate space. Positive x moves the player forward and negative y moves the player up. Code reads them with Const, as in Const(velocity.walk.fwd.x) or Const(velocity.run.back.y).</p>
+<p>Only the neu entries give a jump its height. Every ground jump takes its y from jump.neu, read with Const(velocity.jump.y), and every air jump takes it from airjump.neu, read with Const(velocity.airjump.y). The back and fwd entries need only an x.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-walk.fwd"></a><b>walk.fwd</b></td><td>float</td><td>Speed when walking forward. KFM uses 2.4.</td></tr>
+<tr><td><a name="param-walk.back"></a><b>walk.back</b></td><td>float</td><td>Speed when walking backward, so it is a negative number. KFM uses -2.2.</td></tr>
+<tr><td><a name="param-run.fwd"></a><b>run.fwd</b></td><td>2 floats</td><td>X and y velocity of the forward run. Most characters keep y at 0, like KFM's 4.6, 0.</td></tr>
+<tr><td><a name="param-run.back"></a><b>run.back</b></td><td>2 floats</td><td>X and y velocity of the back dash, which is a small hop backward in the built-in state. KFM uses -4.5, -3.8.</td></tr>
+<tr><td><a name="param-jump.neu"></a><b>jump.neu</b></td><td>2 floats</td><td>X and y velocity of a straight-up jump. Its y sets the height of every ground jump. KFM uses 0, -8.4.</td></tr>
+<tr><td><a name="param-jump.back"></a><b>jump.back</b></td><td>float</td><td>X speed of a backward jump; the height comes from jump.neu. KFM uses -2.55.</td></tr>
+<tr><td><a name="param-jump.fwd"></a><b>jump.fwd</b></td><td>float</td><td>X speed of a forward jump; the height comes from jump.neu. KFM uses 2.5.</td></tr>
+<tr><td><a name="param-runjump.back"></a><b>runjump.back</b></td><td>float</td><td>X speed for a jump out of a backward run. The built-in states in common1.cns don't use it, but your own code can read it with Const(velocity.runjump.back.x).</td></tr>
+<tr><td><a name="param-runjump.fwd"></a><b>runjump.fwd</b></td><td>float</td><td>X speed of a jump started from a forward run while holding forward. The height still comes from jump.neu. KFM writes 4, -8.1, and the built-in jump only uses the 4.</td></tr>
+<tr><td><a name="param-airjump.neu"></a><b>airjump.neu</b></td><td>2 floats</td><td>X and y velocity of a straight-up air jump. Its y sets the height of every air jump. KFM uses 0, -8.1.</td></tr>
+<tr><td><a name="param-airjump.back"></a><b>airjump.back</b></td><td>float</td><td>X speed of a backward air jump. KFM uses -2.55.</td></tr>
+<tr><td><a name="param-airjump.fwd"></a><b>airjump.fwd</b></td><td>float</td><td>X speed of a forward air jump. KFM uses 2.5.</td></tr>
+<tr><td><a name="param-air.gethit.groundrecover"></a><b>air.gethit.groundrecover</b></td><td>2 floats <i>(1.0 and later)</i></td><td>X and y velocity given to a falling player who recovers just before landing. KFM uses -.15, -3.5, a small hop.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.mul"></a><b>air.gethit.airrecover.mul</b></td><td>2 floats <i>(1.0 and later)</i></td><td>Multiplies the x and y velocity of a falling player who recovers in mid-air. KFM uses .5, .2.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.add"></a><b>air.gethit.airrecover.add</b></td><td>2 floats <i>(1.0 and later)</i></td><td>X and y velocity added right after that multiply in a mid-air recovery. KFM uses 0, -4.5.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.back"></a><b>air.gethit.airrecover.back</b></td><td>float <i>(1.0 and later)</i></td><td>Extra x velocity in a mid-air recovery when the player holds back. KFM uses -1.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.fwd"></a><b>air.gethit.airrecover.fwd</b></td><td>float <i>(1.0 and later)</i></td><td>Extra x velocity in a mid-air recovery when the player holds forward. KFM uses 0.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.up"></a><b>air.gethit.airrecover.up</b></td><td>float <i>(1.0 and later)</i></td><td>Extra y velocity in a mid-air recovery when the player holds up. KFM uses -2.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.down"></a><b>air.gethit.airrecover.down</b></td><td>float <i>(1.0 and later)</i></td><td>Extra y velocity in a mid-air recovery when the player holds down. KFM uses 1.5.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Velocity]
+walk.fwd = 2.5
+walk.back = -2.3
+run.fwd = 5, 0
+run.back = -4.6, -3.6
+jump.neu = 0, -8.6
+jump.back = -2.6
+jump.fwd = 2.6
+runjump.back = -2.6
+runjump.fwd = 4.2
+airjump.neu = 0, -8
+airjump.back = -2.6
+airjump.fwd = 2.6
+air.gethit.groundrecover = -.15, -3.5
+air.gethit.airrecover.mul = .5, .2
+air.gethit.airrecover.add = 0, -4.5
+air.gethit.airrecover.back = -1
+air.gethit.airrecover.fwd = 0
+air.gethit.airrecover.up = -2
+air.gethit.airrecover.down = 1.5</pre>

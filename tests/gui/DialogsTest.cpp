@@ -2,22 +2,33 @@
 #include "core/app/Messages.h"
 #include "core/settings/Config.h"
 #include "core/tools/ClipboardStore.h"
+#include "shell/AppIcon.h"
 #include "shell/dialogs/AboutDialog.h"
 #include "shell/dialogs/CalculatorDialog.h"
 #include "shell/dialogs/ClipboardContainer.h"
+#include "shell/dialogs/ModelPreviewDialog.h"
 
 #include <QAction>
 #include <QApplication>
 #include <QClipboard>
 #include <QDialogButtonBox>
+#include <QDir>
+#include <QFile>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QMimeData>
+#include <QOpenGLContext>
+#include <QOpenGLWidget>
+#include <QPixmap>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QScreen>
+#include <QSet>
 #include <QSignalSpy>
 #include <QTabWidget>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTextBrowser>
 
@@ -87,6 +98,42 @@ private Q_SLOTS:
 
         auto* buttons = dialog.findChild<QDialogButtonBox*>();
         QVERIFY(buttons->button(QDialogButtonBox::Ok));
+    }
+
+    void logoScalesPixelByPixel()
+    {
+        const QImage logo =
+            QImage(QStringLiteral(":/ofs/data/icons/ofs.png")).convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        QCOMPARE(logo.size(), QSize(32, 32));
+        const QList<std::pair<qreal, int>> cases = {{1.0, 64}, {1.25, 64}, {1.5, 96}, {1.75, 96}, {2.0, 128}};
+        for (const auto& [ratio, device] : cases) {
+            const QPixmap pixmap = AppIcon::pixmap(64, ratio);
+            QCOMPARE(pixmap.size(), QSize(device, device));
+            QCOMPARE(pixmap.devicePixelRatio(), ratio);
+            const QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+            const int scale = device / logo.width();
+            for (int y = 0; y < device; ++y) {
+                for (int x = 0; x < device; ++x) {
+                    if (image.pixel(x, y) != logo.pixel(x / scale, y / scale))
+                        QFAIL(qPrintable(QStringLiteral("pixel %1,%2 at %3").arg(x).arg(y).arg(ratio)));
+                }
+            }
+        }
+        const QList<QSize> sizes = AppIcon::icon().availableSizes();
+        QCOMPARE(sizes.size(), 5);
+        QVERIFY(sizes.contains(QSize(32, 32)));
+        QVERIFY(sizes.contains(QSize(96, 96)));
+        QVERIFY(sizes.contains(QSize(256, 256)));
+
+        AppIcon::Logo label(64, nullptr);
+        const qreal ratio = label.devicePixelRatioF();
+        QCOMPARE(label.pixmap().devicePixelRatio(), ratio);
+        // As if the window had been on a screen at three times the scale before.
+        label.setPixmap(AppIcon::pixmap(64, ratio * 3));
+        QEvent change(QEvent::DevicePixelRatioChange);
+        QApplication::sendEvent(&label, &change);
+        QCOMPARE(label.pixmap().devicePixelRatio(), ratio);
+        QCOMPARE(label.pixmap().size(), AppIcon::pixmap(64, ratio).size());
     }
 
     void calculatorLayout()
@@ -249,6 +296,66 @@ private Q_SLOTS:
         container.setEditActions(nullptr, nullptr, nullptr);
         container.copy();
         QCOMPARE(container.store().count(), 0);
+    }
+
+    void modelPreview()
+    {
+        ModelPreviewDialog missing(QDir::temp().filePath("none/none.glb"), {}, nullptr);
+        QVERIFY(!missing.isLoaded());
+        QVERIFY(!missing.findChild<QLabel*>("modelStatus")->text().isEmpty());
+        QVERIFY(!missing.findChild<QOpenGLWidget*>("modelView"));
+
+        QTemporaryDir dir;
+        QString file = dir.filePath("square.gltf");
+        GltfModel::Placement placement;
+        const QString ikemen = qEnvironmentVariable("OFS_IKEMEN_DIR");
+        if (!ikemen.isEmpty()) {
+            file = QDir(ikemen).filePath("stages/stage3d.glb");
+            QFile def(QDir(ikemen).filePath("stages/stage3d.def"));
+            QVERIFY(def.open(QIODevice::ReadOnly));
+            placement = GltfModel::Placement::fromStage(QString::fromUtf8(def.readAll()));
+        } else {
+            QByteArray bin;
+            for (float f :
+                 {-1.f, -1.f, -4.f, 1.f, -1.f, -4.f, 1.f, 1.f, -4.f, -1.f, -1.f, -4.f, 1.f, 1.f, -4.f, -1.f, 1.f, -4.f})
+                bin.append(reinterpret_cast<const char*>(&f), sizeof f);
+            QFile gltf(file);
+            QVERIFY(gltf.open(QIODevice::WriteOnly));
+            gltf.write(R"({"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],)"
+                       R"("meshes":[{"primitives":[{"attributes":{"POSITION":0},"material":0}]}],)"
+                       R"("materials":[{"pbrMetallicRoughness":{"baseColorFactor":[0,1,0,1]}}],)"
+                       R"("accessors":[{"bufferView":0,"componentType":5126,"count":6,"type":"VEC3"}],)"
+                       R"("bufferViews":[{"buffer":0,"byteLength":72}],)"
+                       R"("buffers":[{"byteLength":72,"uri":"data:application/octet-stream;base64,)" +
+                       bin.toBase64() + R"("}]})");
+            gltf.close();
+        }
+        ModelPreviewDialog dialog(file, placement, nullptr);
+        QVERIFY2(dialog.isLoaded(), qPrintable(dialog.error()));
+        QVERIFY(dialog.findChild<QLabel*>("modelStatus")->text().contains("triangles"));
+        auto* view = dialog.findChild<QOpenGLWidget*>("modelView");
+        QVERIFY(view);
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        auto distinctColors = [](const QImage& image) {
+            QSet<QRgb> colors;
+            for (int y = 0; y < image.height(); y += 7) {
+                for (int x = 0; x < image.width(); x += 7)
+                    colors.insert(image.pixel(x, y));
+            }
+            return colors.size();
+        };
+        const QImage engineView = view->grabFramebuffer();
+        if (!view->context() || !view->context()->isValid() || engineView.isNull())
+            QSKIP("No OpenGL here to draw the model with.");
+        QVERIFY(distinctColors(engineView) > 1);
+        dialog.findChild<QRadioButton*>("freeView")->setChecked(true);
+        const QImage freeView = view->grabFramebuffer();
+        QVERIFY(distinctColors(freeView) > 1);
+        if (const QString shots = qEnvironmentVariable("OFS_MODEL_SHOTS"); !shots.isEmpty()) {
+            engineView.save(QDir(shots).filePath("engine.png"));
+            freeView.save(QDir(shots).filePath("free.png"));
+        }
     }
 
     void clipboardSingleton()

@@ -2,6 +2,7 @@
 #include "core/app/ImageCache.h"
 #include "core/settings/Config.h"
 #include "core/settings/History.h"
+#include "core/settings/KeptItems.h"
 #include "core/settings/ShortcutSettings.h"
 #include "core/settings/XmlRecordFile.h"
 
@@ -198,6 +199,71 @@ private Q_SLOTS:
         QCOMPARE(reloaded.entries(), history.entries());
         reloaded.remove("C:/chars/a/a.def");
         QCOMPARE(reloaded.entries().size(), 2);
+    }
+
+    void keptItems()
+    {
+        using Kind = OptimizeItem::Kind;
+        QTemporaryDir dir;
+        const QString path = dir.filePath("optimize.xml");
+        KeptItems kept;
+        kept.load(path);
+        QSignalSpy changed(&kept, &KeptItems::changed);
+        const OptimizeKept animation{Kind::Animation, 9020, 0};
+        const OptimizeKept sprite{Kind::Sprite, 9020, 3};
+        const OptimizeKept sound{Kind::Sound, 5, 1};
+        kept.add("C:/chars/a/a.def", {animation, sprite, animation});
+        kept.add("C:/chars/b/b.def", {sound});
+        kept.add("C:/chars/b/b.def", {sound});
+        QCOMPARE(changed.count(), 2);
+        QCOMPARE(kept.of("C:/chars/a/a.def"), (QList<OptimizeKept>{animation, sprite}));
+        QCOMPARE(kept.of("C:/chars/x/../a/a.def"), (QList<OptimizeKept>{animation, sprite}));
+#if defined(Q_OS_WIN)
+        QCOMPARE(kept.of("c:\\Chars\\A\\a.def"), (QList<OptimizeKept>{animation, sprite}));
+#endif
+        QVERIFY(kept.of("C:/chars/c/c.def").isEmpty());
+        QVERIFY(kept.save());
+        QVERIFY(readFile(path).contains("kind=\"animation\" number=\"9020\""));
+
+        KeptItems reloaded;
+        reloaded.load(path);
+        QCOMPARE(reloaded.of("C:/chars/a/a.def"), (QList<OptimizeKept>{animation, sprite}));
+        QCOMPARE(reloaded.of("C:/chars/b/b.def"), (QList<OptimizeKept>{sound}));
+        reloaded.remove("C:/chars/a/a.def", {animation});
+        QCOMPARE(reloaded.of("C:/chars/a/a.def"), (QList<OptimizeKept>{sprite}));
+        reloaded.clear();
+        QVERIFY(reloaded.of("C:/chars/b/b.def").isEmpty());
+
+        // What it can't keep, or can't read, is left out, and a line again is kept once.
+        writeFile(path, "<optimize><keep project=\"C:/x.def\" kind=\"palette\" number=\"1\" index=\"1\"/>"
+                        "<keep project=\"C:/x.def\" kind=\"state\" number=\"abc\"/>"
+                        "<keep project=\"\" kind=\"state\" number=\"3\"/>"
+                        "<keep project=\"C:/x.def\" kind=\"state\" number=\"600\" index=\"4\"/>"
+                        "<keep project=\"C:/x.def\" kind=\"state\" number=\"600\"/></optimize>");
+        reloaded.load(path);
+        QCOMPARE(reloaded.of("C:/x.def"), (QList<OptimizeKept>{OptimizeKept{Kind::State, 600, 0}}));
+
+        // Two copies of the program: each change reads the file first, so neither loses what the other kept.
+        KeptItems first;
+        KeptItems second;
+        first.load(path);
+        second.load(path);
+        first.add("C:/x.def", {animation});
+        QVERIFY(first.save());
+        second.add("C:/x.def", {sound});
+        QVERIFY(second.save());
+        KeptItems both;
+        both.load(path);
+        QCOMPARE(both.of("C:/x.def"), (QList<OptimizeKept>{OptimizeKept{Kind::State, 600, 0}, animation, sound}));
+
+        writeFile(path, "<optimize><keep project=");
+        KeptItems broken;
+        broken.load(path);
+        QVERIFY(!broken.isReadable());
+        broken.add("C:/x.def", {animation});
+        QCOMPARE(broken.of("C:/x.def"), (QList<OptimizeKept>{animation}));
+        QVERIFY(!broken.save());
+        QCOMPARE(readFile(path), QByteArray("<optimize><keep project="));
     }
 };
 

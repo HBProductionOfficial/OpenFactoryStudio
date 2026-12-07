@@ -1,0 +1,16 @@
+<h2>[Shadow]</h2>
+<p>The [Shadow] section sets how the shadows under the players look. A shadow is the player's own sprite, squashed vertically and darkened. Every key here is optional.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-intensity"></a><b>intensity</b></td><td>integer <i>(WinMUGEN and later)</i></td><td>How dark the shadows are, from 0 (lightest) to 256 (darkest). Default 128.</td></tr>
+<tr><td><a name="param-color"></a><b>color</b></td><td>3 integers <i>(ignored since 1.1)</i></td><td>The color of the shadow, as red, green, blue, each from 0 to 255. A higher number takes more of that color out of the shadow, and lower numbers give a lighter shadow. Its effect adds to intensity. Default 0,0,0.</td></tr>
+<tr><td><a name="param-yscale"></a><b>yscale</b></td><td>float</td><td>The vertical scale of the shadow. A bigger number makes it longer. A negative number flips it so it falls back into the screen. Default 0.4.</td></tr>
+<tr><td><a name="param-fade.range"></a><b>fade.range</b></td><td>2 integers <i>(WinMUGEN and later)</i></td><td>Makes the shadow fade out as the player goes higher. Both numbers are player y positions: first the high level, then the middle level. Above the high level the shadow is gone, below the middle level it's fully visible, and in between it fades. y is negative above the floor, so the first number must be the smaller one, like -400,-100. Left out, the shadow never fades.</td></tr>
+<tr><td><a name="param-xshear"></a><b>xshear</b></td><td>float <i>(1.1 and later)</i></td><td>Slants the shadow sideways. A positive value slants it toward the left of the screen. Default 0.</td></tr>
+<tr><td><a name="param-reflect"></a><b>reflect</b></td><td>integer <i>(deprecated since WinMUGEN)</i></td><td>The old switch for floor reflections, from the DOS versions. 1 showed a reflection of the players, and of their projectiles and explods with a shadow. WinMUGEN moved it to [Reflection], where intensity = 128 gives the same look as reflect = 1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Shadow]
+intensity = 96
+yscale = .3
+fade.range = -400,-100</pre>

@@ -146,6 +146,7 @@ public:
     float stereoPan(int playerId, float pan, bool absolute) const;
 
     static QString engineFolderOf(const QString& projectFile);
+    static bool isEngineFolder(const QString& dir);
     // stages/stage0.def, else the first stage of the engine folder.
     static QString defaultStage(const QString& engineDir);
     // chars/kfm, else the first one.

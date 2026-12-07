@@ -27,8 +27,9 @@ struct StatePlace
 
 QList<StatePlace> statedefs(const QString& text);
 std::optional<StatePlace> stateOfLine(const QList<StatePlace>& statedefs, int line);
-// The first two plain arguments are P1 and P2, "-p3 name" and "-p4 name" the others.
+// The first two plain arguments are P1 and P2, "-p3 name" to "-p8 name" the others (from 0).
 QSet<int> playerSlotsOf(const QStringList& arguments, const QString& name);
+const Debug::Variable* findVariable(const QList<Debug::Variable>& list, const QString& path);
 
 // Debugger for Debug > Start on Engine. It reads a running engine's memory through an address map
 // and writes its pause flag. It cannot see the lines the engine runs, so a file/line breakpoint stops
@@ -41,6 +42,7 @@ public:
         std::uint64_t address = 0;
         int slot = 0; // 0 to 3 are P1 to P4, then the helpers
         QByteArray bytes;
+        QHash<QString, QByteArray> linked; // fields read through a pointer, by name
     };
 
     struct Location
@@ -85,14 +87,17 @@ public:
     QList<Debug::StackFrame> stack() const;
 
     std::optional<std::int32_t> intField(const Player& player, const QString& name, int index = 0) const;
+    // In the units of the triggers, after the map's minus, add and divide.
     std::optional<float> floatField(const Player& player, const QString& name, int index = 0) const;
     std::optional<std::int32_t> gameInt(const QString& name) const;
+    std::optional<float> gameFloat(const QString& name) const;
     const Player* playerById(int id) const;
     const Player* playerAt(std::uint64_t address) const;
     QString label(const Player& player) const;
 
 private:
     void read();
+    void readLinked(Player& player) const;
     bool isProject(const Player& player) const;
     QList<const Player*> projectPlayers() const;
     QString dataValue(const QString& address) const;

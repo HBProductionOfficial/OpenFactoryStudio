@@ -1,0 +1,23 @@
+<h2>[Info]</h2>
+<p>The [Info] section of a storyboard sets the size of the screen the storyboard was made for.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-localcoord"></a><b>localcoord</b></td><td>2 integers <i>(1.0 and later)</i></td><td>The width and height the storyboard was made for, in pixels. Positions in the scenes use this size, and the storyboard is scaled to fit when the game runs at another size. Default 320,240. When the screen has a different shape, 1.1 scales the storyboard to fit where 1.0 crops it.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Info]
+localcoord = 640,480
+
+[SceneDef]
+spr = logo.sff
+
+[Scene 0]
+fadein.time = 60
+fadeout.time = 60
+clearcolor = 0,0,0
+layerall.pos = 320,240
+layer0.anim = 0
+end.time = 240
+
+[Begin Action 0]
+0,0, 0,0, -1</pre>

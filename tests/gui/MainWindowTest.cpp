@@ -39,6 +39,7 @@
 #include "shell/AnimationsEditor.h"
 #include "shell/BackgroundsEditor.h"
 #include "shell/BackgroundsPage.h"
+#include "shell/BottomDock.h"
 #include "shell/BusyWindow.h"
 #include "shell/CodePage.h"
 #include "shell/ControllerTemplatesWidget.h"
@@ -83,6 +84,7 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
@@ -93,9 +95,11 @@
 #include <QScopeGuard>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSignalSpy>
 #include <QSlider>
 #include <QSpinBox>
 #include <QStandardItemModel>
+#include <QStatusBar>
 #include <QStyleFactory>
 #include <QTabWidget>
 #include <QTableView>
@@ -109,6 +113,7 @@
 #include <QToolTip>
 #include <QTreeView>
 #include <QUndoStack>
+#include <QUrl>
 #include <QWizard>
 
 #include <cstdlib>
@@ -135,6 +140,8 @@ void answerEmptyWizard(const QString& choice)
 {
     whenModal<QWizard>([choice](QWizard* wizard) {
         QCOMPARE(wizard->windowTitle(), QStringLiteral("Empty project"));
+        // Not Windows' own look, which ignores the theme.
+        QCOMPARE(wizard->wizardStyle(), QWizard::ModernStyle);
         for (QRadioButton* radio : wizard->currentPage()->findChildren<QRadioButton*>()) {
             if (radio->text() == choice)
                 radio->setChecked(true);
@@ -660,9 +667,21 @@ private Q_SLOTS:
         };
         QCOMPARE(target("ChangeState", 3), (std::pair<QString, QString>{"sctrl", "ChangeState"}));
         QCOMPARE(target("AnimTime"), (std::pair<QString, QString>{"trigger", "AnimTime"}));
-        QCOMPARE(target("type = S").first, QString()); // a parameter name
-        QCOMPARE(target("Time\n").first, QString());   // inside a comment
-        QCOMPARE(target("S\n").first, QString());      // a StateDef type value
+        QCOMPARE(target("type = S").first, QStringLiteral("statedef"));
+        QCOMPARE(target("Time\n").first, QString());               // inside a comment
+        QCOMPARE(target("S\n").first, QStringLiteral("statedef")); // a value opens its key
+        QVERIFY(editor->documentationTopic(int(text.indexOf("S\n"))).weak);
+
+        // A number that points somewhere goes there, though its key has documentation too.
+        {
+            QSignalSpy docs(editor, &CodeEditor::documentationRequested);
+            QSignalSpy goes(editor, &CodeEditor::referenceRequested);
+            QTextCursor at(editor->document());
+            at.setPosition(int(text.indexOf("0 ; Time")));
+            QTest::mouseClick(editor->viewport(), Qt::LeftButton, Qt::ControlModifier, editor->cursorRect(at).center());
+            QCOMPARE(goes.size(), 1);
+            QCOMPARE(docs.size(), 0);
+        }
 
         Engine* engine = view->engine();
         QVERIFY(engine->documentationPage(*view->project(), "sctrl", "Explod").endsWith("/1.1/sctrl.explod.html"));
@@ -704,6 +723,140 @@ private Q_SLOTS:
         }
         QVERIFY(window.findChild<QMenu*>("menu_code"));
         QVERIFY(window.findChild<QMenu*>("menu_code")->menuAction()->isVisible());
+    }
+
+    void elecbyteDocumentation()
+    {
+        QTemporaryDir engine;
+        for (const char* folder : {"data", "docs", "chars/doc"})
+            QVERIFY(QDir(engine.path()).mkpath(QString::fromLatin1(folder)));
+        writeFile(engine.filePath("data/common1.cns"), "[Statedef 0]\ntype = S\n");
+        writeFile(engine.filePath("docs/sctrls.html"),
+                  "<div class=\"section\" id=\"hitdef\"><h2>HitDef</h2><p>Starts an attack here. More.</p>"
+                  "<dl><dt>pausetime = <em>p1</em>, <em>p2</em> (int)</dt><dd>How long both players stop.</dd></dl>"
+                  "<p>See <a href=\"#changestate\">ChangeState</a>.</p></div>"
+                  "<div class=\"section\" id=\"changestate\"><h2>ChangeState</h2><p>Goes to a state.</p></div>");
+        writeFile(engine.filePath("docs/trigger.html"),
+                  "<div class=\"section\" id=\"animelem\"><h2>AnimElem</h2><p>The element test.</p></div>");
+        writeFile(engine.filePath("docs/cns.html"), "<div class=\"section\" id=\"movetype\"><h4>movetype</h4>"
+                                                    "<p>What the player does.</p></div>");
+        writeFile(engine.filePath("chars/doc/doc.def"), "[Info]\nname = \"Doc\"\nmugenversion = 1.1\n"
+                                                        "[Files]\ncns = doc.cns\nsprite = doc.sff\nanim = doc.air\n");
+        writeFile(engine.filePath("chars/doc/doc.cns"),
+                  "[Statedef 200]\ntype = S\nmovetype = A\n"
+                  "[State 200, a]\ntype = HitDef\ntrigger1 = AnimElem = 2\npausetime = 10, 10\n");
+        MainWindow window(*m_context);
+        window.show();
+        QVERIFY(window.openProject(engine.filePath("chars/doc/doc.def")));
+        m_context->actions().action("editor_st")->trigger();
+        ProjectView* view = window.currentProjectView();
+        CodeEditor* editor = view->currentCodeEditor();
+        QVERIFY(editor);
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        const QString text = editor->toPlainText();
+        auto pointAt = [&](const char* word, int skip = 2) {
+            QTextCursor cursor(editor->document());
+            cursor.setPosition(int(text.indexOf(QLatin1String(word))) + skip);
+            return editor->cursorRect(cursor).center();
+        };
+
+        const DocPage page = view->engine()->documentation(
+            *view->project(), editor->documentationTopic(int(text.indexOf("pausetime")) + 2));
+        QCOMPARE(page.title, QStringLiteral("HitDef"));
+        QCOMPARE(page.anchor, QStringLiteral("param-pausetime"));
+        QCOMPARE(page.summary, QStringLiteral("How long both players stop."));
+        QVERIFY(page.source.contains(QDir::toNativeSeparators(engine.filePath("docs"))));
+        QCOMPARE(view->engine()
+                     ->documentation(*view->project(), editor->documentationTopic(int(text.indexOf("movetype")) + 2))
+                     .summary,
+                 QStringLiteral("What the player does."));
+
+        QTest::mouseClick(editor->viewport(), Qt::LeftButton, Qt::ControlModifier, pointAt("pausetime"));
+        QFrame* popup = nullptr;
+        for (QWidget* w : QApplication::topLevelWidgets()) {
+            if (w->objectName() == QLatin1String("docPopup") && w->isVisible())
+                popup = qobject_cast<QFrame*>(w);
+        }
+        QVERIFY(popup);
+        auto* browser = popup->findChild<QTextBrowser*>("docBrowser");
+        QVERIFY(browser->toPlainText().contains(QStringLiteral("Starts an attack here.")));
+        QVERIFY(popup->findChild<QLabel*>("docSource")->text().contains(QStringLiteral("Elecbyte")));
+        Q_EMIT browser->anchorClicked(QUrl(QStringLiteral("ofsdoc:sctrls/changestate")));
+        QVERIFY(browser->toPlainText().contains(QStringLiteral("Goes to a state.")));
+        QTest::keyClick(popup, Qt::Key_Backspace);
+        QVERIFY(browser->toPlainText().contains(QStringLiteral("Starts an attack here.")));
+        QTest::keyClick(popup, Qt::Key_Escape);
+        QTRY_VERIFY(!popup->isVisible());
+
+        QTest::mouseMove(editor->viewport(), pointAt("AnimElem"));
+        QMouseEvent move(QEvent::MouseMove, pointAt("AnimElem"), editor->viewport()->mapToGlobal(pointAt("AnimElem")),
+                         Qt::NoButton, Qt::NoButton, Qt::ControlModifier);
+        QApplication::sendEvent(editor->viewport(), &move);
+        bool underlined = false;
+        for (const QTextEdit::ExtraSelection& s : editor->extraSelections()) {
+            if (s.format.fontUnderline() && s.cursor.selectedText() == QLatin1String("AnimElem"))
+                underlined = true;
+        }
+        QVERIFY(underlined);
+        QCOMPARE(editor->viewport()->cursor().shape(), Qt::PointingHandCursor);
+        QTest::keyRelease(editor, Qt::Key_Control);
+        for (const QTextEdit::ExtraSelection& s : editor->extraSelections())
+            QVERIFY(!s.format.fontUnderline());
+
+        QHelpEvent help(QEvent::ToolTip, pointAt("AnimElem"), editor->viewport()->mapToGlobal(pointAt("AnimElem")));
+        QApplication::sendEvent(editor->viewport(), &help);
+        QTRY_VERIFY(QToolTip::isVisible());
+        QVERIFY(QToolTip::text().contains(QStringLiteral("The element test.")));
+        QToolTip::hideText();
+    }
+
+    void ikemenDocumentation()
+    {
+        QTemporaryDir dir;
+        writeFile(dir.filePath("ik.def"), "[Info]\nname = \"Ik\"\nikemenversion = 1.0\n"
+                                          "[Files]\ncns = ik.cns\nsprite = ik.sff\nanim = ik.air\n");
+        writeFile(dir.filePath("ik.cns"), "[Statedef 200]\ntype = S\n"
+                                          "[State 200, a]\ntype = MapSet\ntrigger1 = AILevelF > 1\nmap = \"m\"\n");
+        MainWindow window(*m_context);
+        window.show();
+        QVERIFY(window.openProject(dir.filePath("ik.def")));
+        ProjectView* view = window.currentProjectView();
+        QCOMPARE(view->project()->versionId(), QStringLiteral("ikemen"));
+        const QString cache = view->engine()->userDataDir() + QStringLiteral("/docs-cache/ikemen");
+        QVERIFY(QDir().mkpath(cache));
+        writeFile(cache + QStringLiteral("/State-controllers-(new).md"),
+                  "## <a name=\"new_mapset\">MapSet</a>\nSets a map value. More text.\n## Next\nOther.\n");
+        writeFile(cache + QStringLiteral("/Character-features.md"),
+                  "### <a name=\"def_info_ikemenversion\">IkemenVersion</a>\nThe Ikemen GO version.\n");
+        QFile::remove(cache + QStringLiteral("/Triggers-(new).md"));
+
+        m_context->actions().action("editor_st")->trigger();
+        CodeEditor* editor = view->currentCodeEditor();
+        QVERIFY(editor);
+        QString text = editor->toPlainText();
+        DocPage page = view->engine()->documentation(*view->project(),
+                                                     editor->documentationTopic(int(text.indexOf("MapSet")) + 2));
+        QCOMPARE(page.title, QStringLiteral("MapSet"));
+        QVERIFY(page.html.contains(QStringLiteral("Sets a map value.")));
+        QVERIFY(!page.html.contains(QStringLiteral("Other.")));
+        QCOMPARE(page.summary, QStringLiteral("Sets a map value."));
+        QCOMPARE(page.source, QStringLiteral("From the Ikemen GO wiki"));
+
+        // A hover never fetches: without a saved page the description says where the text is.
+        DocTopic trigger = editor->documentationTopic(int(text.indexOf("AILevelF")) + 2);
+        trigger.forTooltip = true;
+        page = view->engine()->documentation(*view->project(), trigger);
+        QVERIFY(!page.pending);
+        QVERIFY(page.summary.contains(QStringLiteral("Ikemen GO wiki")));
+
+        m_context->actions().action("editor_def")->trigger();
+        editor = view->currentCodeEditor();
+        QVERIFY(editor);
+        text = editor->toPlainText();
+        page = view->engine()->documentation(*view->project(),
+                                             editor->documentationTopic(int(text.indexOf("ikemenversion")) + 2));
+        QCOMPARE(page.title, QStringLiteral("IkemenVersion"));
+        QVERIFY(page.html.contains(QStringLiteral("The Ikemen GO version.")));
     }
 
     void codeBlockTree()
@@ -865,7 +1018,8 @@ private Q_SLOTS:
 #endif
         const QString exe = engineDir.filePath("mugen" + suffix);
         QVERIFY(QFile::copy(QCoreApplication::applicationDirPath() + "/fake_mugen" + suffix, exe));
-        QDir().mkpath(engineDir.filePath("chars"));
+        QDir().mkpath(engineDir.filePath("chars/kfm"));
+        writeFile(engineDir.filePath("chars/kfm/kfm.def"), "[Files]\ncns = kfm.cns\n");
 
         MainWindow window(*m_context);
         window.show();
@@ -920,7 +1074,8 @@ private Q_SLOTS:
         QTemporaryDir ikemenDir;
         const QString ikemen = ikemenDir.filePath("Ikemen_GO" + suffix);
         QVERIFY(QFile::copy(QCoreApplication::applicationDirPath() + "/fake_mugen" + suffix, ikemen));
-        QDir().mkpath(ikemenDir.filePath("chars"));
+        QDir().mkpath(ikemenDir.filePath("chars/kfm"));
+        writeFile(ikemenDir.filePath("chars/kfm/kfm.def"), "[Files]\ncns = kfm.cns\n");
         RunConfiguration::save(engineConfig, {{"Ikemen GO", QDir::toNativeSeparators(ikemen), "", "%0 kfm"}});
         output->clear();
         window.runInEngine();
@@ -929,6 +1084,258 @@ private Q_SLOTS:
         QVERIFY(!QFileInfo::exists(ikemenDir.filePath("mugen.log")));
         QVERIFY(!QFileInfo::exists(ikemenDir.filePath("chars/ofs_0")));
 
+        RunConfiguration::save(engineConfig, {});
+    }
+
+    void runStageWithPlayers()
+    {
+        QTemporaryDir engineDir;
+#ifdef Q_OS_WIN
+        const QString suffix = QStringLiteral(".exe");
+#else
+        const QString suffix;
+#endif
+        const QString exe = engineDir.filePath("mugen" + suffix);
+        QVERIFY(QFile::copy(QCoreApplication::applicationDirPath() + "/fake_mugen" + suffix, exe));
+        for (const char* name : {"kfm", "Goku"}) {
+            QDir().mkpath(engineDir.filePath(QStringLiteral("chars/%1").arg(QLatin1String(name))));
+            writeFile(engineDir.filePath(QStringLiteral("chars/%1/%1.def").arg(QLatin1String(name))),
+                      "[Files]\ncns = x.cns\n");
+        }
+        QTemporaryDir stageDir;
+        writeFile(stageDir.filePath("ball.def"), "[Info]\nname = \"Ball\"\n[Camera]\nstartx = 0\n"
+                                                 "[StageInfo]\nzoffset = 200\n[BGdef]\nspr = ball.sff\n");
+        MainWindow window(*m_context);
+        window.show();
+        QVERIFY(window.openProject(stageDir.filePath("ball.def")));
+        QCOMPARE(window.currentProjectView()->project()->typeId(), QStringLiteral("stage"));
+        Config& engineConfig = m_context->engineConfig("mugen");
+        RunConfiguration::save(engineConfig, {{"Test engine", QDir::toNativeSeparators(exe), "", "%0 %0"}});
+        m_context->config().setValue("run_players", "Goku|nobody");
+        auto* output = window.findChild<QTextEdit*>("engineOutput");
+        QVERIFY(output);
+
+        // The stage's sprite file isn't there, so the engine would stop: that is asked first.
+        m_context->config().setValue("run_check_problems", true);
+        QString problems;
+        QTimer::singleShot(0, this, [&problems] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            QVERIFY(box);
+            QCOMPARE(box->objectName(), QStringLiteral("runProblems"));
+            problems = box->informativeText();
+            box->button(QMessageBox::Cancel)->click();
+        });
+        window.runInEngine();
+        QVERIFY2(problems.contains(QStringLiteral("spr = ball.sff")), qPrintable(problems));
+        QVERIFY(!window.isEngineRunning());
+        QVERIFY(!QFileInfo::exists(engineDir.filePath("stages/ofs_0.def")));
+
+        QString asked;
+        QTimer::singleShot(0, this, [this, &asked] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            QVERIFY(box);
+            box->findChild<QCheckBox*>("runProblemsQuiet")->setChecked(true);
+            QTimer::singleShot(0, this, [&asked] {
+                auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                QCOMPARE(dialog->objectName(), QStringLiteral("runPlayers"));
+                asked = dialog->findChild<QLabel*>("runPlayersText")->text();
+                dialog->reject();
+            });
+            for (QAbstractButton* button : box->buttons()) {
+                if (button->text() == QLatin1String("Run anyway"))
+                    button->click();
+            }
+        });
+        window.runInEngine();
+        QVERIFY(!m_context->config().boolValue("run_check_problems", true));
+        QCOMPARE(asked, QStringLiteral("Pick the characters that fight on the stage."));
+        QVERIFY(!window.isEngineRunning());
+        QVERIFY(!QApplication::activeModalWidget());
+        QVERIFY(!QFileInfo::exists(engineDir.filePath("stages/ofs_0.def")));
+
+        // Player 1 starts at the last pick, player 2 at the first character, since its last pick isn't there.
+        QStringList offered;
+        QTimer::singleShot(0, this, [&offered] {
+            auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            auto* first = dialog->findChild<QComboBox*>("runPlayer1");
+            auto* second = dialog->findChild<QComboBox*>("runPlayer2");
+            QVERIFY(first && second);
+            offered << first->currentText() << second->currentText() << QString::number(second->count());
+            second->setCurrentText(QStringLiteral("kfm"));
+            dialog->accept();
+        });
+        output->clear();
+        window.runInEngine();
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isEngineRunning(), 15000);
+        QCOMPARE(offered, (QStringList{"Goku", "Goku", "2"}));
+        QVERIFY2(output->toPlainText().contains("Arguments: Goku kfm -s ofs_0"), qPrintable(output->toPlainText()));
+        QVERIFY2(output->toPlainText().contains("Character definition: found"), qPrintable(output->toPlainText()));
+        QCOMPARE(m_context->config().value("run_players"), QStringLiteral("Goku|kfm"));
+        QVERIFY(!QFileInfo::exists(engineDir.filePath("stages/ofs_0.def")));
+
+        auto pickAndRun = [this] {
+            QTimer::singleShot(0, this, [] {
+                auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                dialog->accept();
+            });
+        };
+
+        auto* dock = window.findChild<BottomDock*>();
+        QVERIFY(dock);
+        dock->showPage(BottomDock::Issues);
+        dock->setExpanded(false);
+        qputenv("OFS_FAKE_ENGINE_FAIL", "1");
+        pickAndRun();
+        window.runInEngine();
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isEngineRunning(), 15000);
+        qunsetenv("OFS_FAKE_ENGINE_FAIL");
+        QCOMPARE(dock->currentPage(), int(BottomDock::EngineOutput));
+        QVERIFY(dock->isExpanded());
+        QVERIFY2(window.statusBar()->currentMessage().contains(QStringLiteral("stopped with an error")),
+                 qPrintable(window.statusBar()->currentMessage()));
+
+        RunConfiguration::save(
+            engineConfig,
+            {{"Test engine", QDir::toNativeSeparators(engineDir.filePath("old/mugen.exe")), "", "%0 %0"}});
+        FileDialogs::setOpenPromptOverride([&exe](const QString&, const QString&, const QString&) { return exe; });
+        QString missing;
+        QTimer::singleShot(0, this, [&missing, pickAndRun] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            QVERIFY(box);
+            missing = box->text();
+            pickAndRun();
+            for (QAbstractButton* button : box->buttons()) {
+                if (button->text() == QLatin1String("Find it..."))
+                    button->click();
+            }
+        });
+        window.runInEngine();
+        FileDialogs::setOpenPromptOverride({});
+        QCOMPARE(missing, QStringLiteral("Executable not found!"));
+        QVERIFY(window.isEngineRunning());
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isEngineRunning(), 15000);
+        QCOMPARE(RunConfiguration::load(engineConfig).value(0).executable, QDir::toNativeSeparators(exe));
+
+        // Without characters nothing can be picked, so Run waits for one to be added.
+        QVERIFY(QDir(engineDir.filePath("chars")).removeRecursively());
+        QString warning;
+        QTimer::singleShot(0, this, [&warning] {
+            auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            warning = dialog->findChild<QLabel*>("runPlayersText")->text();
+            auto* buttons = dialog->findChild<QDialogButtonBox*>("buttonBox");
+            warning += buttons->button(QDialogButtonBox::Ok)->isEnabled() ? "|run" : "|no run";
+            dialog->reject();
+        });
+        window.runInEngine();
+        QVERIFY2(warning.contains(QStringLiteral("has no characters in its chars folder")), qPrintable(warning));
+        QVERIFY2(warning.endsWith(QStringLiteral("|no run")), qPrintable(warning));
+        QVERIFY(!window.isEngineRunning());
+        QVERIFY(!QFileInfo::exists(engineDir.filePath("stages/ofs_0.def")));
+        RunConfiguration::save(engineConfig, {});
+    }
+
+    void runAddsWhatIsMissing()
+    {
+#ifdef Q_OS_WIN
+        const QString suffix = QStringLiteral(".exe");
+#else
+        const QString suffix;
+#endif
+        // A test build without kfm or stage0, and the main engine that has both.
+        QTemporaryDir testBuild;
+        QTemporaryDir mainEngine;
+        const QString exe = testBuild.filePath("mugen" + suffix);
+        QVERIFY(QFile::copy(QCoreApplication::applicationDirPath() + "/fake_mugen" + suffix, exe));
+        QDir().mkpath(testBuild.filePath("chars/other"));
+        writeFile(testBuild.filePath("chars/other/other.def"), "[Files]\ncns = other.cns\n");
+        const QString mainExe = mainEngine.filePath("mugen" + suffix);
+        writeFile(mainExe, "");
+        QDir().mkpath(mainEngine.filePath("chars/kfm"));
+        QDir().mkpath(mainEngine.filePath("stages"));
+        writeFile(mainEngine.filePath("chars/kfm/kfm.def"), "[Files]\ncns = kfm.cns\n");
+        writeFile(mainEngine.filePath("chars/kfm/kfm.cns"), "[Data]\nlife = 1000\n");
+        writeFile(mainEngine.filePath("stages/stage0.def"), "[BGdef]\nspr = stage0.sff\n");
+        writeFile(mainEngine.filePath("stages/stage0.sff"), "sprites");
+
+        MainWindow window(*m_context);
+        window.show();
+        QVERIFY(window.openProject(m_dir.filePath("fighter.def")));
+        Config& engineConfig = m_context->engineConfig("mugen");
+        RunConfiguration::save(engineConfig, {{"Test build", QDir::toNativeSeparators(exe), "", "%0 kfm -s stage0"},
+                                              {"Main", QDir::toNativeSeparators(mainExe), "", "%0 kfm"}});
+        m_context->config().setValue("run_check_problems", false);
+        auto* output = window.findChild<QTextEdit*>("engineOutput");
+        QVERIFY(output);
+        output->clear();
+
+        auto addFrom = [](QDialog* dialog, const char* name, const QString& pick) {
+            auto* button = dialog->findChild<QToolButton*>(name);
+            if (!button || !button->menu())
+                return QStringLiteral("no button");
+            QMenu* menu = button->menu();
+            Q_EMIT menu->aboutToShow();
+            QStringList offered;
+            QAction* chosen = nullptr;
+            for (QAction* action : menu->actions()) {
+                if (action->isSeparator())
+                    continue;
+                offered << action->text();
+                if (action->text() == pick)
+                    chosen = action;
+            }
+            if (chosen)
+                chosen->trigger();
+            return offered.join(QLatin1Char('|'));
+        };
+        QStringList seen;
+        QTimer::singleShot(0, this, [this, &seen, addFrom] {
+            auto* chooser = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            QVERIFY(chooser);
+            QCOMPARE(chooser->objectName(), QStringLiteral("RunDlg"));
+            chooser->findChild<QListWidget*>("list")->setCurrentRow(0);
+            QTimer::singleShot(0, this, [&seen, addFrom] {
+                auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                QCOMPARE(dialog->objectName(), QStringLiteral("runPlayers"));
+                seen << dialog->findChild<QLabel*>("runPlayersText")->text().section(QLatin1Char(' '), 0, 6);
+                seen << addFrom(dialog, "runAddPlayer2", "Copy kfm from Main");
+                seen << addFrom(dialog, "runAddStage", "Copy stage0 from Main");
+                seen << dialog->findChild<QComboBox*>("runPlayer2")->currentText();
+                seen << dialog->findChild<QComboBox*>("runStage")->currentText();
+                for (const QString& line :
+                     dialog->findChild<QLabel*>("runPlayersNote")->text().split(QLatin1Char('\n')))
+                    seen << line.section(QLatin1Char(' '), 0, 2);
+                dialog->accept();
+            });
+            chooser->accept();
+        });
+        window.runInEngine();
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isEngineRunning(), 15000);
+        QCOMPARE(seen,
+                 (QStringList{"These characters and the stage aren't in", "Copy kfm from Main|Character from a file...",
+                              "Copy stage0 from Main|Stage from a file...", "kfm", "stage0", "Copied kfm to",
+                              "Copied stage0 to"}));
+        QVERIFY2(output->toPlainText().contains("Arguments: ofs_0 kfm -s stage0"), qPrintable(output->toPlainText()));
+        QCOMPARE(readFile(testBuild.filePath("chars/kfm/kfm.cns")), QByteArray("[Data]\nlife = 1000\n"));
+        QCOMPARE(readFile(testBuild.filePath("stages/stage0.sff")), QByteArray("sprites"));
+        QCOMPARE(m_context->config().value("run_stage"), QStringLiteral("stage0"));
+
+        // The next run finds both, so nothing is asked.
+        output->clear();
+        QTimer::singleShot(0, this, [] {
+            auto* chooser = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            QVERIFY(chooser);
+            chooser->findChild<QListWidget*>("list")->setCurrentRow(0);
+            chooser->accept();
+        });
+        window.runInEngine();
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isEngineRunning(), 15000);
+        QVERIFY(!QApplication::activeModalWidget());
+        QVERIFY2(output->toPlainText().contains("Arguments: ofs_0 kfm -s stage0"), qPrintable(output->toPlainText()));
         RunConfiguration::save(engineConfig, {});
     }
 
@@ -2744,10 +3151,10 @@ private Q_SLOTS:
         actions.action("pal_open")->trigger();
         FileDialogs::setOpenPromptOverride({});
         QCOMPARE(colors(0), colors(1));
+        // The character's colors in group 1 stay, though two are the same: each is a color the player can pick.
         actions.action("pal_delete_duplicates")->trigger();
-        QCOMPARE(file->document().palettes().size(), 1);
-        QCOMPARE(file->document().sprites()[2].palette, file->document().palettes()[0]);
-        for (int i = 0; i < 3; ++i)
+        QCOMPARE(file->document().palettes().size(), 2);
+        for (int i = 0; i < 2; ++i)
             actions.action("edit_undo")->trigger();
         QCOMPARE(colors(1), ramp(1));
 
@@ -5091,7 +5498,11 @@ private Q_SLOTS:
         QVERIFY(zips.first().endsWith("_Auto.zip"));
 
         QVERIFY(actions.action("file_backup")->isEnabled());
+        QStringList failed;
+        answerBoxes({QMessageBox::Ok}, &failed);
         actions.action("file_backup")->trigger();
+        QVERIFY2(failed.isEmpty(), qPrintable(failed.join(QLatin1Char('\n'))));
+        dropPendingAnswers();
         QVERIFY(!QApplication::activeModalWidget());
         QCOMPARE(QDir(dir.filePath("backup")).entryList({"*.zip"}).size(), qsizetype(2));
 
@@ -5100,9 +5511,8 @@ private Q_SLOTS:
         view->currentCodeEditor()->insertPlainText("; unsaved\n");
         writeFile(dir.filePath("bk.cmd"), "; changed on disk\n");
         QStringList rows;
-        QTimer::singleShot(0, this, [&rows] {
-            auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
-            QVERIFY(dialog);
+        // Waits for the dialog: on a busy machine a zero timer can fire before it opens.
+        whenModal<QDialog>([&rows](QDialog* dialog) {
             QCOMPARE(dialog->objectName(), QStringLiteral("BackupDlg"));
             QCOMPARE(dialog->windowTitle(), QStringLiteral("Restore backup"));
             auto* list = dialog->findChild<QListWidget*>("listView");
@@ -5112,7 +5522,11 @@ private Q_SLOTS:
             list->setCurrentRow(1);
             dialog->findChild<QDialogButtonBox*>("buttonBox")->button(QDialogButtonBox::Ok)->click();
         });
+        QStringList warnings;
+        answerBoxes({QMessageBox::Ok}, &warnings);
         actions.action("file_load_backup")->trigger();
+        QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join(QLatin1Char('\n'))));
+        dropPendingAnswers();
         QCOMPARE(rows.size(), qsizetype(2));
         QCOMPARE(rows.filter("(automatic)").size(), qsizetype(1));
         QCOMPARE(readFile(dir.filePath("bk.cmd")), original);
@@ -5802,11 +6216,13 @@ private Q_SLOTS:
 #endif
         const QString exe = engineDir.filePath("mugen" + suffix);
         QVERIFY(QFile::copy(QCoreApplication::applicationDirPath() + "/fake_mugen" + suffix, exe));
-        QDir().mkpath(engineDir.filePath("chars"));
+        QDir().mkpath(engineDir.filePath("chars/kfm"));
+        writeFile(engineDir.filePath("chars/kfm/kfm.def"), "[Files]\ncns = kfm.cns\n");
         qputenv("OFS_FAKE_ENGINE_WAIT_MS", "60000");
         const QList<Mugen::DebugAddressMap> maps =
             Mugen::DebugAddressMap::load(Paths::dataDir() + "/engines/mugen/debug.xml");
-        QCOMPARE(maps.size(), 1);
+        QCOMPARE(maps.size(), 3);
+        QCOMPARE(maps.front().version(), QStringLiteral("winbeta"));
         constexpr std::uint32_t P1 = 0x03000000;
         constexpr std::uint32_t P2 = 0x03100000;
         auto memory = std::make_shared<Test::FakeEngineMemory>(maps.front());
@@ -5932,6 +6348,103 @@ private Q_SLOTS:
 
         Debug::setImportReader({});
         Debug::ProcessMemory::setOpener({});
+        qunsetenv("OFS_FAKE_ENGINE_WAIT_MS");
+        RunConfiguration::save(engineConfig, {});
+        window.closeAllProjects();
+    }
+
+    void startOnIkemen()
+    {
+        // Named Ikemen_GO, the fake engine does what OFS's Lua mod does in Ikemen GO.
+        QTemporaryDir engineDir;
+#ifdef Q_OS_WIN
+        const QString suffix = QStringLiteral(".exe");
+#else
+        const QString suffix;
+#endif
+        const QString exe = engineDir.filePath("Ikemen_GO" + suffix);
+        QVERIFY(QFile::copy(QCoreApplication::applicationDirPath() + "/fake_mugen" + suffix, exe));
+        QDir().mkpath(engineDir.filePath("chars/kfm"));
+        writeFile(engineDir.filePath("chars/kfm/kfm.def"), "[Files]\ncns = kfm.cns\n");
+        qputenv("OFS_FAKE_ENGINE_WAIT_MS", "60000");
+        QTemporaryDir projectDir;
+        writeFile(projectDir.filePath("dbg.def"), "[Info]\nname = \"Debugged\"\n[Files]\ncns = dbg.cns\n"
+                                                  "st = dbg.cns\nsprite = dbg.sff\nanim = dbg.air\n");
+        writeFile(projectDir.filePath("dbg.air"), "[Begin Action 0]\n0,0, 0,0, -1\n");
+        writeFile(projectDir.filePath("dbg.cns"), "[Data]\nlife = 1000\n\n[Statedef 0]\ntype = S\n"
+                                                  "[State 0, 1]\ntype = Null\ntrigger1 = 1\n\n"
+                                                  "[Statedef 200]\ntype = S\n[State 200, 1]\ntype = Null\n"
+                                                  "trigger1 = 1\n");
+        const QString states = QDir::cleanPath(projectDir.filePath("dbg.cns"));
+
+        MainWindow window(*m_context);
+        window.show();
+        ActionRegistry& actions = m_context->actions();
+        QVERIFY(window.openProject(projectDir.filePath("dbg.def")));
+        Config& engineConfig = m_context->engineConfig("mugen");
+        RunConfiguration::save(engineConfig, {{"Ikemen GO", QDir::toNativeSeparators(exe), "", "-p1 %0 -p2 kfm"}});
+        ProjectView* view = window.currentProjectView();
+        EngineDebugSession* session = view->engineDebugSession();
+        QVERIFY(session);
+        auto value = [session](const char* path) {
+            const std::optional<Debug::Variable> v = session->debugVariable(QLatin1String(path));
+            return v ? v->value : QString();
+        };
+        auto* breakpoints = window.findChild<Debug::BreakpointList*>();
+        QVERIFY(breakpoints);
+        breakpoints->toggle(states, 12); // [State 200, 1]
+
+        actions.action("debug_start_engine")->trigger();
+        QCOMPARE(session->debugState(), Debug::SessionState::Running);
+        const QString mod = engineDir.filePath("external/mods/ofs_debug.lua");
+        QVERIFY(QFileInfo::exists(mod));
+        QVERIFY(QFileInfo::exists(engineDir.filePath("chars/ofs_0/ofs_0.def")));
+        // The session and the mod talk through files in the folder after -ofsdebug.
+        // The quick match waits for the mods with -loadmotif.
+        const QStringList arguments = session->launch().arguments;
+        QCOMPARE(arguments.mid(0, 4), (QStringList{"-p1", "ofs_0", "-p2", "kfm"}));
+        QCOMPARE(arguments.value(4), QStringLiteral("-loadmotif"));
+        QCOMPARE(arguments.value(5), QStringLiteral("-ofsdebug"));
+        const QString exchange = arguments.value(6);
+        QVERIFY(QFileInfo::exists(exchange + "/commands.txt"));
+
+        // P1 comes into [Statedef 200] on frame 10.
+        QTRY_COMPARE(session->debugState(), Debug::SessionState::Interrupted);
+        CodeEditor* editor = view->currentCodeEditor();
+        QVERIFY(editor);
+        QCOMPARE(editor->currentDebugLine(), 9); // [Statedef 200]
+        QCOMPARE(value("56.stateno"), QStringLiteral("200"));
+        QCOMPARE(value("game.pause"), QStringLiteral("1"));
+        auto* variables = view->debugPanel()->findChild<QTreeView*>("debug_variables");
+        QVERIFY(variables);
+        QTRY_VERIFY(variables->model() && variables->model()->rowCount() == 3);
+        QCOMPARE(variables->model()->index(1, 0).data().toString(), QStringLiteral("P1: Debugged (56)"));
+        QCOMPARE(variables->model()->index(2, 0).data().toString(), QStringLiteral("P2: Kung Fu Man (57)"));
+        QVERIFY(actions.action("debug_step_frame")->isEnabled());
+        QVERIFY(!actions.action("debug_step_over")->isEnabled());
+
+        const int time = value("game.time").toInt();
+        actions.action("debug_step_frame")->trigger();
+        QTRY_COMPARE(value("game.time").toInt(), time + 1);
+        QCOMPARE(session->debugState(), Debug::SessionState::Interrupted);
+
+        breakpoints->removeAll();
+        actions.action("debug_continue")->trigger();
+        QCOMPARE(session->debugState(), Debug::SessionState::Running);
+        QCOMPARE(view->currentCodeEditor()->currentDebugLine(), -1);
+        QTRY_VERIFY(value("game.time").toInt() > time + 3);
+        actions.action("debug_interrupt")->trigger();
+        QCOMPARE(session->debugState(), Debug::SessionState::Interrupted);
+        QTRY_COMPARE(value("game.pause"), QStringLiteral("1"));
+        const QString pausedAt = value("game.time");
+        QTest::qWait(300);
+        QCOMPARE(value("game.time"), pausedAt);
+
+        actions.action("debug_stop")->trigger();
+        QCOMPARE(session->debugState(), Debug::SessionState::None);
+        QVERIFY(!QFileInfo::exists(mod));
+        QVERIFY(!QFileInfo::exists(exchange));
+        QVERIFY(!QFileInfo::exists(engineDir.filePath("chars/ofs_0")));
         qunsetenv("OFS_FAKE_ENGINE_WAIT_MS");
         RunConfiguration::save(engineConfig, {});
         window.closeAllProjects();

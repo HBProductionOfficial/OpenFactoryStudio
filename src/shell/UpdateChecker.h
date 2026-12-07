@@ -1,5 +1,7 @@
 #pragma once
 
+#include "shell/Updater.h"
+
 #include <QByteArray>
 #include <QObject>
 #include <QString>
@@ -12,7 +14,7 @@ class QNetworkReply;
 namespace OFS {
 
 // Checks the project's GitHub releases for a newer version (Help > Check updates..., and at startup when "auto_update"
-// is on). Nothing is downloaded or installed. The user gets a link to the release page.
+// is on). The release's files are kept for the Updater.
 class UpdateChecker : public QObject
 {
     Q_OBJECT
@@ -27,6 +29,8 @@ public:
     static int compareVersions(const QString& a, const QString& b);
 
     QString releasesUrl() const;
+    // Only the files at this project's release download addresses.
+    const QList<Updater::Asset>& assets() const { return m_assets; }
 
     struct Reply
     {
@@ -48,6 +52,7 @@ private:
     void handle(const Reply& reply, bool interactive);
 
     QNetworkAccessManager* m_network;
+    QList<Updater::Asset> m_assets;
 };
 
 } // namespace OFS

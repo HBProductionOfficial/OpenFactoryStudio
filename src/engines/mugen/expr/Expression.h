@@ -82,7 +82,7 @@ private:
     Token next();
     bool atEnd() const;
     bool accept(const QString& text);
-    void error(int start, int length, const QString& message);
+    void error(int start, int length, const QString& message, const QString& fix = {});
 
     const SyntaxDatabase* m_syntax;
     QString m_version;

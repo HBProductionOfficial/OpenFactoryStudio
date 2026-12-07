@@ -1,4 +1,4 @@
-; Per-user installer (Inno Setup 6). package.ps1 stages the program and runs:
+; Per-user installer (Inno Setup 6.5.2 or later, for the PNG pictures). package.ps1 stages the program and runs:
 ;   ISCC.exe /DAppVersion=<version> /DStageDir=<staged folder> /DOutputDir=<folder> ofs.iss
 
 #ifndef AppVersion
@@ -32,10 +32,17 @@ OutputDir={#OutputDir}
 OutputBaseFilename=OpenFactoryStudio-{#AppVersion}-windows-setup
 SetupIconFile=..\..\src\app\ofs.ico
 UninstallDisplayIcon={app}\ofs.exe
+; The logo in a picture for each display scale, never stretched, so the pixel art stays sharp.
+WizardImageFile=wizard\large-*.png
+WizardSmallImageFile=wizard\small-*.png
+WizardImageStretch=no
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ChangesAssociations=no
+; A running copy is closed before its files are replaced.
+CloseApplications=yes
+RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -53,3 +60,5 @@ Name: "{autodesktop}\Open Factory Studio"; Filename: "{app}\ofs.exe"; Tasks: des
 
 [Run]
 Filename: "{app}\ofs.exe"; Description: "{cm:LaunchProgram,Open Factory Studio}"; Flags: nowait postinstall skipifsilent
+; The program's updater runs this setup silently, then the program starts again.
+Filename: "{app}\ofs.exe"; Flags: nowait; Check: WizardSilent

@@ -91,6 +91,23 @@ bool Character::execute(const Controller& c)
         m_vel.y += m_data.yAccel() * m_data.localScale() / scale();
         return false;
     }
+    if (type == QLatin1String("mapset") || type == QLatin1String("mapadd") || type == QLatin1String("parentmapset") ||
+        type == QLatin1String("parentmapadd") || type == QLatin1String("rootmapset") ||
+        type == QLatin1String("rootmapadd")) {
+        Character* to = type.startsWith(QLatin1String("parent")) ? m_parent
+                        : type.startsWith(QLatin1String("root")) ? (m_root ? m_root : this)
+                                                                 : this;
+        const Param* map = c.param(QStringLiteral("map"));
+        if (!to || !map)
+            return false;
+        QString name = map->text.trimmed();
+        if (name.size() >= 2 && name.startsWith(QLatin1Char('"')) && name.endsWith(QLatin1Char('"')))
+            name = name.mid(1, name.size() - 2);
+        name = name.trimmed().toLower();
+        const float value = floatParam(c, QStringLiteral("value"), 0);
+        to->m_maps[name] = type.endsWith(QLatin1String("add")) ? to->m_maps.value(name) + value : value;
+        return false;
+    }
     if (type == QLatin1String("varset") || type == QLatin1String("varadd") || type == QLatin1String("parentvarset") ||
         type == QLatin1String("parentvaradd")) {
         const bool add = type.endsWith(QLatin1String("add"));

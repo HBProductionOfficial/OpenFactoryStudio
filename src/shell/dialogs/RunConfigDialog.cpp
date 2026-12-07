@@ -118,14 +118,26 @@ void RunConfigDialog::updateOk()
 void RunConfigDialog::browseExecutable()
 {
 #if defined(Q_OS_WIN)
-    const QString filter = tr("MUGENext (*mugen.exe)");
+    const QString filter = tr("MUGENext (*mugen.exe)") + QStringLiteral(";;") + tr("Ikemen GO (Ikemen_GO*.exe)");
 #else
-    const QString filter = tr("MUGENext (mugen*)");
+    const QString filter = tr("MUGENext (mugen*)") + QStringLiteral(";;") + tr("Ikemen GO (Ikemen_GO*)");
 #endif
     const QString file =
         FileDialogs::getOpenFileName(this, tr("Executable"), QFileInfo(m_executable->text()).absolutePath(), filter);
-    if (!file.isEmpty())
-        m_executable->setText(QDir::toNativeSeparators(file));
+    if (file.isEmpty())
+        return;
+    m_executable->setText(QDir::toNativeSeparators(file));
+    // Ikemen GO takes the players as -p1 and -p2, so its first preset replaces M.U.G.E.N's untouched one.
+    const QList<ParameterPreset> presets = parameterPresets();
+    if (QFileInfo(file).fileName().startsWith(QLatin1String("Ikemen"), Qt::CaseInsensitive) &&
+        m_parameters->text().trimmed() == presets.first().parameters) {
+        for (const ParameterPreset& preset : presets) {
+            if (preset.parameters.startsWith(QLatin1String("-p1 %0"))) {
+                m_parameters->setText(preset.parameters);
+                break;
+            }
+        }
+    }
 }
 
 void RunConfigDialog::browseIcon()

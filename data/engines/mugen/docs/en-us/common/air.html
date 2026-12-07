@@ -1,0 +1,51 @@
+<h2>Animation files</h2>
+<p>An .air file holds a character's animations, each one starting with a [Begin Action n] line followed by its frames.</p>
+<p>The action number n is the animation number that code uses, like anim = 200 in a [Statedef] or value = 200 in a ChangeAnim. Each number can only be used once in the file. The common states look for some of them, like 0 for standing and the 5000s for getting hit.</p>
+<p>Each frame is one line: group, image, x, y, time, flip, trans. In 1.1 three more fields can follow it, xscale, yscale and angle. Only the first five fields are needed. Box lines, Loopstart and Interpolate go between the frames, and a semicolon starts a comment.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-clsn1"></a><b>Clsn1</b></td><td>box count, then one line per box</td><td>Red attack boxes for the next frame, the places where that frame can hit. <code>Clsn1: 2</code> says how many boxes follow, and each box gets its own line like <code>Clsn1[0] = x1, y1, x2, y2</code>, numbered from 0. The two points are opposite corners of the box, measured from the character's axis, with positive x toward the front and negative y going up. These boxes only belong to the frame line right below them. A HitDef connects when a Clsn1 box of the attacker touches a Clsn2 box of the opponent.</td></tr>
+<tr><td><a name="param-clsn2"></a><b>Clsn2</b></td><td>box count, then one line per box</td><td>Blue hurt boxes for the next frame, the places where the character can be hit. They're written the same way as Clsn1 boxes, like <code>Clsn2: 1</code> and then <code>Clsn2[0] = -12, 0, 12, -80</code>. A frame with no hurt boxes can't be hit.</td></tr>
+<tr><td><a name="param-clsn1default"></a><b>Clsn1Default</b></td><td>box count, then one line per box</td><td>Attack boxes that every frame below it uses when it has no Clsn1 boxes of its own. A frame with its own Clsn1 line uses those for itself, and the frames after it go back to the default. Another Clsn1Default further down replaces the default from there on.</td></tr>
+<tr><td><a name="param-clsn2default"></a><b>Clsn2Default</b></td><td>box count, then one line per box</td><td>Hurt boxes that every frame below it uses when it has no Clsn2 boxes of its own. It saves writing the same body boxes over and over, and works the same way as Clsn1Default.</td></tr>
+<tr><td><a name="param-loopstart"></a><b>Loopstart</b></td><td>a line on its own</td><td>Marks where the animation starts again when it loops, at the frame right below this line. The frames above it play only the first time through.</td></tr>
+<tr><td><a name="param-interpolate"></a><b>Interpolate</b></td><td>one of: Offset, Blend, Scale, Angle <i>(1.1 and later)</i></td><td>Makes a value change smoothly from one frame to the next, so it doesn't jump. Write <code>Interpolate Offset</code>, <code>Interpolate Blend</code>, <code>Interpolate Scale</code> or <code>Interpolate Angle</code> between two frames, one line for each value. The value then changes evenly from the upper frame's value to the lower frame's while the upper frame is shown. Interpolate lines above the first frame blend the last frame back into the first one when the animation loops. For Blend, both frames need the same kind of trans, like A, and AS256D0 stands in for a frame that should look solid.</td></tr>
+<tr><td><a name="param-group"></a><b>group</b></td><td>integer</td><td>The group number of the frame's sprite in the .sff file.</td></tr>
+<tr><td><a name="param-image"></a><b>image</b></td><td>integer</td><td>The image number of the frame's sprite inside its group. Group and image together pick one sprite, so 0, 3 is image 3 of group 0.</td></tr>
+<tr><td><a name="param-x"></a><b>x</b></td><td>integer</td><td>Moves the sprite sideways by this many pixels, with positive numbers toward the front. In 1.1, xscale and yscale stretch this offset too, while angle leaves it alone.</td></tr>
+<tr><td><a name="param-y"></a><b>y</b></td><td>integer</td><td>Moves the sprite up or down by this many pixels, with negative numbers going up.</td></tr>
+<tr><td><a name="param-time"></a><b>time</b></td><td>integer, -1 for forever</td><td>How many ticks the frame stays on screen before the next one, at 60 ticks a second. With -1 the frame stays until the animation is changed, so use it only on the last frame. All the frame times added up are the animation's length, and when the last frame isn't -1, the animation starts over after it.</td></tr>
+<tr><td><a name="param-flip"></a><b>flip</b></td><td>one of: H, V, HV, empty</td><td>Mirrors the sprite: H flips it left to right, V upside down, and HV (or VH) both ways. Leave it empty for no flip.</td></tr>
+<tr><td><a name="param-trans"></a><b>trans</b></td><td>one of: A, A1, S, AS&lt;n&gt;D&lt;n&gt;, empty</td><td>Draws the sprite see-through by mixing its colors with what's behind it. A adds the sprite's colors to whatever is behind it, which suits sparks and flashes, and S subtracts them. AS&lt;n&gt;D&lt;n&gt; sets the mix yourself with two numbers from 0 to 256, the one after S for the sprite and the one after D for the background. AS128D128 mixes them half and half, AS256D256 is the same as A, and A1 is short for AS256D128. Leave it empty to draw the sprite normally.</td></tr>
+<tr><td><a name="param-xscale"></a><b>xscale</b></td><td>float <i>(1.1 and later)</i></td><td>Stretches the sprite sideways, where 1 is normal size and 2 is twice as wide. The flip and trans fields before it can stay empty, as in <code>20,0, 0,0, 5, , , 1.5,1.5</code>.</td></tr>
+<tr><td><a name="param-yscale"></a><b>yscale</b></td><td>float <i>(1.1 and later)</i></td><td>Stretches the sprite up and down, where 1 is normal size.</td></tr>
+<tr><td><a name="param-angle"></a><b>angle</b></td><td>float <i>(1.1 and later)</i></td><td>Turns the sprite around its axis by this many degrees.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>; Stand
+[Begin Action 0]
+Clsn2Default: 2
+ Clsn2[0] = -14, 0, 14, -78
+ Clsn2[1] = -6, -92, 6, -78
+0,0, 0,0, 8
+Loopstart
+0,1, 0,0, 8
+0,2, 0,0, 8
+0,3, 0,0, 8
+
+; Light punch
+[Begin Action 200]
+Clsn2Default: 1
+ Clsn2[0] = -14, 0, 16, -88
+200,0, 0,0, 3
+Clsn1: 1
+ Clsn1[0] = 18, -72, 56, -62
+200,1, 0,0, 4
+200,0, 0,0, 5
+
+; Spark that grows and spins, 1.1 only
+[Begin Action 6000]
+6000,0, 0,0, 10, , A, 1,1, 0
+Interpolate Scale
+Interpolate Angle
+6000,0, 0,0, 1, , A, 2,2, 180</pre>

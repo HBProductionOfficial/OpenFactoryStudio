@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 
+#include <algorithm>
 #include <utility>
 
 namespace OFS::Mugen::Runtime {
@@ -167,7 +168,7 @@ bool CharacterData::load(const QString& defPath, const QString& engineDir, QStri
     }
     const IniText def = IniText::parse(defText);
     const QString folder = QFileInfo(defPath).absolutePath();
-    auto resolve = [&](const QString& name) -> QString {
+    auto resolve = [&](const QString& name, bool report = true) -> QString {
         const QString cleaned = cleanContentPath(unquote(name));
         if (cleaned.isEmpty())
             return {};
@@ -184,14 +185,23 @@ bool CharacterData::load(const QString& defPath, const QString& engineDir, QStri
             if (QFileInfo(candidate).isFile() || (m_source && m_source(QDir::cleanPath(candidate))))
                 return QDir::cleanPath(candidate);
         }
-        m_issues << LoadIssue{defPath, 0, QStringLiteral("cannot find %1").arg(cleaned)};
+        if (report)
+            m_issues << LoadIssue{defPath, 0, QStringLiteral("cannot find %1").arg(cleaned)};
         return {};
     };
+    const bool ikemen =
+        !engineDir.isEmpty() && QFileInfo(QDir(engineDir).filePath(QStringLiteral("data/common1.cns.zss"))).isFile();
     if (const IniSection* info = def.section(QStringLiteral("Info"))) {
         m_name = unquote(info->value(QStringLiteral("name")));
         m_displayName = unquote(info->value(QStringLiteral("displayname"), info->value(QStringLiteral("name"))));
         m_author = unquote(info->value(QStringLiteral("author")));
         m_mugenVersion = unquote(info->value(QStringLiteral("mugenversion"))).trimmed();
+        // Ikemen GO characters count as M.U.G.E.N 1.1 characters, as in Ikemen GO.
+        const QStringList ikemenVersion =
+            unquote(info->value(QStringLiteral("ikemenversion"))).trimmed().split(QLatin1Char('.'));
+        if (std::any_of(ikemenVersion.cbegin(), ikemenVersion.cend(),
+                        [](const QString& part) { return part.toInt() != 0; }))
+            m_mugenVersion = QStringLiteral("1.1");
         const int width = info->value(QStringLiteral("localcoord")).split(QLatin1Char(',')).value(0).trimmed().toInt();
         if (width > 0)
             m_localCoordWidth = width;
@@ -223,8 +233,22 @@ bool CharacterData::load(const QString& defPath, const QString& engineDir, QStri
         setCommands(text, cmd);
         addStates(text, cmd, false);
     }
-    if (const QString common = resolve(files->value(QStringLiteral("stcommon"))); !common.isEmpty())
+    const QString stcommon = unquote(files->value(QStringLiteral("stcommon"))).trimmed();
+    QString common = resolve(stcommon, !ikemen);
+    // Ikemen GO finds common1.cns as common1.cns.zss.
+    if (common.isEmpty() && ikemen && !stcommon.isEmpty())
+        common = resolve(stcommon + QStringLiteral(".zss"));
+    if (!common.isEmpty())
         addStates(read(common), common, false);
+    if (ikemen) {
+        // The emulator skips Ikemen GO's other common files, which run its own systems such as dizzy and tag.
+        const QString functions = QDir(engineDir).filePath(QStringLiteral("data/functions.zss"));
+        if (QFileInfo(functions).isFile())
+            addStates(read(functions), functions, false);
+        const QString constants = QDir(engineDir).filePath(QStringLiteral("data/common.const"));
+        if (QFileInfo(constants).isFile())
+            addConstants(read(constants), constants, false);
+    }
     if (const QString anim = resolve(files->value(QStringLiteral("anim"))); !anim.isEmpty())
         setAnimations(read(anim));
     m_spriteFile = resolve(files->value(QStringLiteral("sprite")));
@@ -237,10 +261,12 @@ bool CharacterData::load(const QString& defPath, const QString& engineDir, QStri
     return true;
 }
 
-void CharacterData::addSection(const IniSection& section, const QString& prefix)
+void CharacterData::addSection(const IniSection& section, const QString& prefix, bool replace)
 {
     for (const IniEntry& entry : section.entries) {
-        const QString key = prefix + QLatin1Char('.') + entry.key.toLower();
+        const QString key = prefix.isEmpty() ? entry.key.toLower() : prefix + QLatin1Char('.') + entry.key.toLower();
+        if (!replace && m_constants.contains(key))
+            continue;
         const QStringList parts = entry.value.split(QLatin1Char(','));
         QList<float> numbers;
         bool numeric = true;
@@ -264,7 +290,7 @@ void CharacterData::addSection(const IniSection& section, const QString& prefix)
     }
 }
 
-void CharacterData::addConstants(const QString& text, const QString& file)
+void CharacterData::addConstants(const QString& text, const QString& file, bool replace)
 {
     Q_UNUSED(file)
     const IniText ini = IniText::parse(text);
@@ -272,11 +298,14 @@ void CharacterData::addConstants(const QString& text, const QString& file)
         const QString name = section.name.toLower();
         if (name == QLatin1String("data") || name == QLatin1String("size") || name == QLatin1String("velocity") ||
             name == QLatin1String("movement"))
-            addSection(section, name);
+            addSection(section, name, replace);
+        else if (name == QLatin1String("constants"))
+            addSection(section, QString(), replace);
     }
 }
 
-Param CharacterData::compileParam(const QString& text, int line, const QString& file, bool report)
+Param CharacterData::compileParam(const QString& text, int line, const QString& file, bool report,
+                                  const LocalNames* locals)
 {
     Param param;
     param.text = text;
@@ -289,13 +318,13 @@ Param CharacterData::compileParam(const QString& text, int line, const QString& 
         values = text.mid(m.capturedEnd());
     }
     QString error;
-    param.values = Expr::compileList(values, &error);
+    param.values = Expr::compileList(values, &error, locals);
     // "x, y, head": the values, then a word.
     static const QRegularExpression tailed(QStringLiteral("^(.*),\\s*([A-Za-z]+)\\s*$"));
     if (!error.isEmpty()) {
         if (const QRegularExpressionMatch m = tailed.match(values); m.hasMatch()) {
             QString tailError;
-            std::vector<Expr> head = Expr::compileList(m.captured(1), &tailError);
+            std::vector<Expr> head = Expr::compileList(m.captured(1), &tailError, locals);
             if (tailError.isEmpty()) {
                 param.values = std::move(head);
                 param.tail = m.captured(2).toLower();
@@ -313,6 +342,11 @@ Param CharacterData::compileParam(const QString& text, int line, const QString& 
 
 void CharacterData::addStates(const QString& text, const QString& file, bool replace)
 {
+    // Like Ikemen GO, a file is ZSS by its extension. Text without a file is looked at.
+    if (file.isEmpty() ? isZssText(text) : file.endsWith(QLatin1String(".zss"), Qt::CaseInsensitive)) {
+        addZssStates(text, file, replace);
+        return;
+    }
     static const QRegularExpression statedef(QStringLiteral("^statedef\\s+(-?\\d+)"),
                                              QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression stateHeader(QStringLiteral("^state\\s+[^,]*(?:,(.*))?$"),
@@ -324,6 +358,11 @@ void CharacterData::addStates(const QString& text, const QString& file, bool rep
     QMap<int, StateDef> loaded;
     for (const IniSection& section : ini.sections()) {
         if (const QRegularExpressionMatch m = statedef.match(section.name); m.hasMatch()) {
+            // Like M.U.G.E.N, the first [Statedef] with a number in a file is the one that runs.
+            if (loaded.contains(m.captured(1).toInt())) {
+                current = nullptr;
+                continue;
+            }
             StateDef def;
             def.number = m.captured(1).toInt();
             def.file = file;

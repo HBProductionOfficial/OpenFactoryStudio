@@ -17,6 +17,7 @@ struct DebugAddress
     {
         Int,
         Float,
+        Double,
         Byte,
         String,
         Pointer, // 32 bits, an address in the engine's process
@@ -28,6 +29,12 @@ struct DebugAddress
     Type type = Type::Int;
     int count = 1;               // array length, pointer table length or string bytes
     QHash<int, QString> letters; // coded values ("1:S,2:C")
+    // Read at value past the pointer kept at this offset of the player's structure.
+    std::optional<std::uint32_t> via;
+    // A number is shown as (stored - minus + add) / divide, minus a game field and divide a player field.
+    QString minus;
+    double add = 0;
+    QString divide;
 
     bool isKnown() const { return value.has_value(); }
     int elementSize() const;
@@ -41,11 +48,14 @@ class DebugAddressMap
 public:
     static QList<DebugAddressMap> load(const QString& path, QString* error = nullptr);
     static QList<DebugAddressMap> parse(const QByteArray& xml, QString* error = nullptr);
-    // The program must load every library the map names.
+    // The program must load every library the map names, and have the map's link time if it gives one.
     static std::optional<DebugAddressMap> forExecutable(const QList<DebugAddressMap>& maps, const QString& executable);
+    // The game fields the debugger reads each time, the only ones a minus can name.
+    static const QStringList& gameFields();
 
     QString version() const { return m_version; }
     QStringList imports() const { return m_imports; }
+    std::optional<std::uint32_t> stamp() const { return m_stamp; }
     const QList<DebugAddress>& addresses() const { return m_addresses; }
     const DebugAddress* find(const QString& name) const;
     // Only fields that have a value.
@@ -55,6 +65,7 @@ public:
 private:
     QString m_version;
     QStringList m_imports;
+    std::optional<std::uint32_t> m_stamp;
     QList<DebugAddress> m_addresses;
     QHash<QString, int> m_index;
 };

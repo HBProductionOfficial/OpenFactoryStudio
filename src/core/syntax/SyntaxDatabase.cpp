@@ -56,24 +56,46 @@ SyntaxDatabase::~SyntaxDatabase() = default;
 
 bool SyntaxDatabase::load(const QString& path, QString* error)
 {
+    clear();
+    return merge(path, error);
+}
+
+bool SyntaxDatabase::loadFromData(const QByteArray& xml, QString* error)
+{
+    clear();
+    return read(xml, error);
+}
+
+bool SyntaxDatabase::merge(const QString& path, QString* error)
+{
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         if (error)
             *error = file.errorString();
         return false;
     }
-    return loadFromData(file.readAll(), error);
+    return read(file.readAll(), error);
 }
 
-bool SyntaxDatabase::loadFromData(const QByteArray& xml, QString* error)
+bool SyntaxDatabase::mergeFromData(const QByteArray& xml, QString* error)
+{
+    return read(xml, error);
+}
+
+void SyntaxDatabase::clear()
 {
     m_files.clear();
     m_fileOrder.clear();
     m_triggers.clear();
     m_redirects.clear();
+    m_redirectDocs.clear();
     m_consts.clear();
+    const QMutexLocker lock(&m_cacheMutex);
     m_paramCache.clear();
+}
 
+bool SyntaxDatabase::read(const QByteArray& xml, QString* error)
+{
     QXmlStreamReader r(xml);
     if (!r.readNextStartElement() || r.name() != QLatin1String("syntax")) {
         if (error)
@@ -105,6 +127,7 @@ bool SyntaxDatabase::loadFromData(const QByteArray& xml, QString* error)
                 block.typeName = gt >= 0 ? block.name.mid(gt + 1).trimmed() : QString();
                 block.minver = ba.value(QLatin1String("minver")).toString();
                 block.deprecated = ba.value(QLatin1String("deprecated")).toString();
+                block.doc = ba.value(QLatin1String("doc")).toString();
                 block.required = boolAttr(ba, "required");
                 block.raw = boolAttr(ba, "raw");
                 while (r.readNextStartElement()) {
@@ -116,39 +139,33 @@ bool SyntaxDatabase::loadFromData(const QByteArray& xml, QString* error)
                         p.required = boolAttr(pa, "required");
                         p.optional = listAttr(pa, "optional");
                         p.max = pa.value(QLatin1String("max")).toInt();
+                        // max="0" says there is no limit; only the Ikemen GO part needs to say so.
+                        if (pa.hasAttribute(QLatin1String("max")) && p.max == 0)
+                            p.ikemenMax = -1;
                         p.list = listAttr(pa, "list");
                         p.prefixes = pa.value(QLatin1String("char")).toString();
                         p.indexed = pa.value(QLatin1String("format")) == QLatin1String("indexed");
                         p.nil = boolAttr(pa, "nil");
                         p.minver = pa.value(QLatin1String("minver")).toString();
                         p.deprecated = pa.value(QLatin1String("deprecated")).toString();
+                        p.doc = pa.value(QLatin1String("doc")).toString();
                         block.params << p;
                     }
                     r.skipCurrentElement();
                 }
                 ft.blocks << block;
             }
-            for (int i = 0; i < ft.blocks.size(); ++i) {
-                const QString section = ft.blocks.at(i).section;
-                QList<int>& indexes = ft.sectionBlocks[section.toLower()];
-                if (indexes.isEmpty())
-                    ft.sections << section;
-                indexes << i;
-            }
-            std::stable_sort(ft.sections.begin(), ft.sections.end(),
-                             [](const QString& a, const QString& b) { return literalLength(a) > literalLength(b); });
-            const QString key = ft.type.toLower();
-            if (!m_files.contains(key))
-                m_fileOrder << ft.type;
-            m_files.insert(key, ft);
+            mergeFileType(ft);
         } else if (r.name() == QLatin1String("consts")) {
-            QStringList names;
+            QStringList& names = m_consts[attrs.value(QLatin1String("name")).toString().toLower()];
             while (r.readNextStartElement()) {
-                if (r.name() == QLatin1String("const"))
-                    names << r.attributes().value(QLatin1String("name")).toString();
+                if (r.name() == QLatin1String("const")) {
+                    const QString name = r.attributes().value(QLatin1String("name")).toString();
+                    if (!names.contains(name, Qt::CaseInsensitive))
+                        names << name;
+                }
                 r.skipCurrentElement();
             }
-            m_consts[attrs.value(QLatin1String("name")).toString().toLower()] += names;
         } else if (r.name() == QLatin1String("trigger")) {
             SyntaxTrigger t;
             t.name = attrs.value(QLatin1String("name")).toString();
@@ -157,14 +174,33 @@ bool SyntaxDatabase::loadFromData(const QByteArray& xml, QString* error)
             t.context = listAttr(attrs, "context");
             t.minver = attrs.value(QLatin1String("minver")).toString();
             t.deprecated = attrs.value(QLatin1String("deprecated")).toString();
-            m_triggers << t;
+            t.doc = attrs.value(QLatin1String("doc")).toString();
+            const auto known = std::find_if(m_triggers.begin(), m_triggers.end(), [&t](const SyntaxTrigger& other) {
+                return other.name.compare(t.name, Qt::CaseInsensitive) == 0;
+            });
+            if (known == m_triggers.end()) {
+                m_triggers << t;
+            } else {
+                if (!t.type.isEmpty() && t.type.compare(known->type, Qt::CaseInsensitive) != 0)
+                    known->ikemenType = t.type;
+                if (!t.list.isEmpty() && t.list != known->list)
+                    known->ikemenList = t.list;
+            }
             r.skipCurrentElement();
         } else if (r.name() == QLatin1String("redirect")) {
-            m_redirects << attrs.value(QLatin1String("name")).toString();
+            const QString name = attrs.value(QLatin1String("name")).toString();
+            if (!m_redirects.contains(name, Qt::CaseInsensitive))
+                m_redirects << name;
+            if (const QString doc = attrs.value(QLatin1String("doc")).toString(); !doc.isEmpty())
+                m_redirectDocs.insert(name.toLower(), doc);
             r.skipCurrentElement();
         } else {
             r.skipCurrentElement();
         }
+    }
+    {
+        const QMutexLocker lock(&m_cacheMutex);
+        m_paramCache.clear();
     }
     if (r.hasError()) {
         if (error)
@@ -172,6 +208,98 @@ bool SyntaxDatabase::loadFromData(const QByteArray& xml, QString* error)
         return false;
     }
     return true;
+}
+
+void SyntaxDatabase::mergeFileType(const SyntaxFileType& incoming)
+{
+    const QString key = incoming.type.toLower();
+    auto it = m_files.find(key);
+    if (it == m_files.end()) {
+        m_fileOrder << incoming.type;
+        SyntaxFileType empty;
+        empty.type = incoming.type;
+        it = m_files.insert(key, empty);
+    }
+    SyntaxFileType& ft = *it;
+    QHash<QString, int> blockIndex;
+    for (int i = 0; i < ft.blocks.size(); ++i)
+        blockIndex.insert(ft.blocks.at(i).name.toLower(), i);
+    QHash<int, QSet<QString>> paramNames;
+    for (const SyntaxBlock& block : incoming.blocks) {
+        const auto found = blockIndex.constFind(block.name.toLower());
+        if (found == blockIndex.cend()) {
+            blockIndex.insert(block.name.toLower(), int(ft.blocks.size()));
+            ft.blocks << block;
+            continue;
+        }
+        SyntaxBlock& existing = ft.blocks[*found];
+        auto names = paramNames.find(*found);
+        if (names == paramNames.end()) {
+            QSet<QString> known;
+            for (const SyntaxParam& q : std::as_const(existing.params))
+                known.insert(q.name.toLower());
+            names = paramNames.insert(*found, known);
+        }
+        auto override = [](SyntaxParam& target, const SyntaxParam& p) {
+            if (!p.type.isEmpty() && p.type.compare(target.type, Qt::CaseInsensitive) != 0)
+                target.ikemenType = p.type;
+            if (p.ikemenMax < 0 && target.max != 0)
+                target.ikemenMax = -1;
+            else if (p.max > 0 && p.max != target.max)
+                target.ikemenMax = p.max;
+            if (!p.list.isEmpty() && p.list != target.list)
+                target.ikemenList = p.list;
+        };
+        QList<SyntaxParam> inherited;
+        bool inheritedRead = false;
+        for (const SyntaxParam& p : block.params) {
+            const QString lower = p.name.toLower();
+            if (names->contains(lower)) {
+                for (SyntaxParam& own : existing.params) {
+                    if (own.name.compare(p.name, Qt::CaseInsensitive) == 0)
+                        override(own, p);
+                }
+                continue;
+            }
+            if (!inheritedRead) {
+                QSet<QString> seen;
+                collectParams(incoming.type, existing, inherited, seen, 0);
+                inheritedRead = true;
+            }
+            const auto base = std::find_if(inherited.cbegin(), inherited.cend(), [&p](const SyntaxParam& q) {
+                return q.name.compare(p.name, Qt::CaseInsensitive) == 0;
+            });
+            names->insert(lower);
+            if (base == inherited.cend()) {
+                existing.params << p;
+                continue;
+            }
+            SyntaxParam copy = *base;
+            override(copy, p);
+            existing.params << copy;
+        }
+        if (existing.doc.isEmpty())
+            existing.doc = block.doc;
+    }
+    ft.sections.clear();
+    ft.sectionBlocks.clear();
+    for (int i = 0; i < ft.blocks.size(); ++i) {
+        const QString section = ft.blocks.at(i).section;
+        QList<int>& indexes = ft.sectionBlocks[section.toLower()];
+        if (indexes.isEmpty())
+            ft.sections << section;
+        indexes << i;
+    }
+    std::stable_sort(ft.sections.begin(), ft.sections.end(),
+                     [](const QString& a, const QString& b) { return literalLength(a) > literalLength(b); });
+}
+
+QString SyntaxDatabase::paramDoc(const SyntaxParam& param, const SyntaxBlock& block)
+{
+    if (!param.doc.isEmpty())
+        return param.doc;
+    const bool ikemenOnly = isIkemen(param.minver) || isIkemen(block.minver);
+    return ikemenOnly ? block.doc : QString();
 }
 
 const SyntaxFileType* SyntaxDatabase::fileType(const QString& type) const
@@ -471,7 +599,42 @@ int SyntaxDatabase::versionRank(const QString& version)
         return 4;
     if (v == QLatin1String("ext"))
         return 5;
+    if (v == QLatin1String("ikemen"))
+        return 6;
+    if (v == QLatin1String("ikemendev"))
+        return 7;
     return 0;
+}
+
+bool SyntaxDatabase::isIkemen(const QString& version)
+{
+    return versionRank(version) >= versionRank(QStringLiteral("ikemen"));
+}
+
+SyntaxParam SyntaxDatabase::forVersion(const SyntaxParam& param, const QString& version)
+{
+    if (!isIkemen(version))
+        return param;
+    SyntaxParam p = param;
+    if (!p.ikemenType.isEmpty())
+        p.type = p.ikemenType;
+    if (p.ikemenMax != 0)
+        p.max = std::max(p.ikemenMax, 0);
+    if (!p.ikemenList.isEmpty())
+        p.list = p.ikemenList;
+    return p;
+}
+
+SyntaxTrigger SyntaxDatabase::forVersion(const SyntaxTrigger& trigger, const QString& version)
+{
+    if (!isIkemen(version))
+        return trigger;
+    SyntaxTrigger t = trigger;
+    if (!t.ikemenType.isEmpty())
+        t.type = t.ikemenType;
+    if (!t.ikemenList.isEmpty())
+        t.list = t.ikemenList;
+    return t;
 }
 
 bool SyntaxDatabase::availableIn(const QString& minver, const QString& projectVersion)
@@ -483,6 +646,9 @@ bool SyntaxDatabase::availableIn(const QString& minver, const QString& projectVe
 
 bool SyntaxDatabase::deprecatedIn(const QString& deprecated, const QString& projectVersion)
 {
+    // Ikemen GO still reads what M.U.G.E.N deprecated.
+    if (isIkemen(projectVersion) && !isIkemen(deprecated))
+        return false;
     if (deprecated.isEmpty() || projectVersion.trimmed().isEmpty())
         return false;
     return versionRank(projectVersion) >= versionRank(deprecated);

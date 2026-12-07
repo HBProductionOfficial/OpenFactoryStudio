@@ -28,6 +28,8 @@ OFS_CORE_EXPORT void choose(const Config& config, const QString& userDir);
 // Call on a normal exit, so the next start knows OpenGL did not crash.
 OFS_CORE_EXPORT void finish();
 OFS_CORE_EXPORT Backend backend();
+// True when choose() found OpenGL missing or that the last start with it crashed. Then nothing should draw with it.
+OFS_CORE_EXPORT bool openGLFailed();
 OFS_CORE_EXPORT QString backendName();
 
 // With OpenGL, covers `owner` with a surface that draws through `paint`. Returns nullptr with Native.

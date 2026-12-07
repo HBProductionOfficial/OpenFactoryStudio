@@ -1,0 +1,79 @@
+<h2>[BG name]</h2>
+<p>A [BG name] section is one background element, usually a sprite or an animation that makes up part of the stage. Elements are drawn in the order they're listed, each one over the ones before it, so put the farthest ones first. Elements with layerno = 0 are drawn behind the players and those with layerno = 1 in front of them. The name after BG can be anything you like, and error messages use it. Positions are in the stage's units and count from the top center of the screen, with x going right and y going down.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-type"></a><b>type</b></td><td>one of: normal, anim, parallax, dummy, <b>required</b></td><td>The kind of element: normal, anim, parallax or dummy.<ul>
+<li><b>normal</b>: one still sprite, picked with spriteno.</li>
+<li><b>anim</b>: an animation, picked with actionno from a [Begin Action] in the same .def file. It's always masked.</li>
+<li><b>parallax</b>: a sprite that skews as the camera moves sideways, so a floor or ceiling looks like it goes back into the distance. It needs width or xscale. In 1.1 and later it can also be animated with actionno.</li>
+<li><b>dummy</b>: draws nothing. It still has a position that moves like any other element, so with an id it can be the target of zoffsetlink in [StageInfo].</li>
+</ul></td></tr>
+<tr><td><a name="param-spriteno"></a><b>spriteno</b></td><td>2 integers, <b>required</b> for normal</td><td>The sprite to show, as group, number in the stage's SFF file. Normal elements need it, and so do parallax elements unless they use actionno (1.1 and later). Anim elements use actionno in its place, and dummy elements don't draw anything.</td></tr>
+<tr><td><a name="param-actionno"></a><b>actionno</b></td><td>integer, <b>required</b> for anim; parallax <i>(1.1 and later)</i></td><td>The animation to play, by its [Begin Action] number in the same .def file. Anim elements need it. In 1.1 and later parallax elements can use it too, as long as they don't use xscale. Each frame's sprite axis is lined up with the element's position.</td></tr>
+<tr><td><a name="param-layerno"></a><b>layerno</b></td><td>integer, 0 or 1</td><td>Which layer the element is drawn on: 0 is behind the players and 1 is in front of them. Default 0. Inside each layer, elements are drawn in the order they're listed.</td></tr>
+<tr><td><a name="param-start"></a><b>start</b></td><td>2 floats</td><td>Where the element starts, as x, y from the top center of the screen. x goes right and y goes down. The sprite's axis is placed at this point. Default 0,0.</td></tr>
+<tr><td><a name="param-delta"></a><b>delta</b></td><td>2 floats</td><td>How far the element scrolls for each unit the camera moves, as x, y. 1,1 moves with the camera, which suits the floor the players stand on. Give things far away smaller values, and give things in front of the players (layerno = 1) values above 1. Default 1,1.</td></tr>
+<tr><td><a name="param-mask"></a><b>mask</b></td><td>integer, 0 or 1</td><td>1 skips color 0 of the sprite, so you can see through it around shapes that aren't rectangles. Leave it at 0 when you don't need it, because masking is slower. Default 0, or 1 when trans is add or sub. Anim elements are always masked, and true color (RGB) sprites ignore it.</td></tr>
+<tr><td><a name="param-tile"></a><b>tile</b></td><td>2 integers</td><td>Repeats the element across the screen, as x, y. 0 doesn't repeat, 1 repeats forever, and a bigger number repeats it that many times. Left out, the element isn't repeated. Parallax elements only repeat sideways.</td></tr>
+<tr><td><a name="param-tilespacing"></a><b>tilespacing</b></td><td>2 integers</td><td>The gap between repeated tiles, as x, y. For normal elements it's the space from the right edge of one tile to the left edge of the next. For anim elements it's the distance from the left edge of one tile to the left edge of the next, because an animation can change size. Anim elements that tile must have it. Parallax elements don't use it. It only matters when tile is set. Default 0,0.</td></tr>
+<tr><td><a name="param-trans"></a><b>trans</b></td><td>one of: default, none, add, addalpha, add1, sub</td><td>How the element blends with what's behind it.<ul>
+<li><b>default</b>: no blending on normal elements. Anim elements use the blending set in their frames.</li>
+<li><b>none</b>: no blending. On anim elements it overrides the frames, but with a mugenversion below 1.0 it acts like default.</li>
+<li><b>add</b>: adds the element's colors to the ones behind it, for glows and light. In 1.1 and later, alpha sets how strong it is.</li>
+<li><b>addalpha</b> <i>(WinMUGEN and later)</i>: adds colors using the amounts given in alpha.</li>
+<li><b>add1</b>: adds the colors and dims what's behind to half brightness.</li>
+<li><b>sub</b>: subtracts the colors, for shadows.</li>
+</ul>When it's left out, default is used. Before 1.1, parallax elements can't use trans. In 1.1 stages, add with an alpha pair usually takes the place of addalpha and add1.</td></tr>
+<tr><td><a name="param-alpha"></a><b>alpha</b></td><td>2 integers <i>(WinMUGEN and later)</i></td><td>How much of the element and of what's behind it shows, as source, destination, each from 0 to 256. Use it with trans = addalpha, or in 1.1 and later with trans = add. 128,128 mixes the two half and half. With addalpha the default is 256,0, and with add in 1.1 it's 256,256.</td></tr>
+<tr><td><a name="param-id"></a><b>id</b></td><td>integer</td><td>A number that background controllers use to find this element. zoffsetlink in [StageInfo] uses it too. Several elements can share the same id. Default 0.</td></tr>
+<tr><td><a name="param-positionlink"></a><b>positionlink</b></td><td>integer, 0 or 1</td><td>1 ties this element's position to the element listed right before it. Its start then counts from that element's position, and its own delta does nothing. It's handy for moving a big group as one piece: change start and delta on the first element of the chain, and the rest follow. Default 0.</td></tr>
+<tr><td><a name="param-window"></a><b>window</b></td><td>4 integers <i>(deprecated since 1.1)</i></td><td>The old way to only draw the part of the element inside a box, as x1, y1, x2, y2 from the top left of the screen. The edges of the box are included, so 0,0,319,239 is the whole 320x240 screen. 1.1 still reads it, but it may not work right with zoom, so use maskwindow there. Leave it out when you don't need a window.</td></tr>
+<tr><td><a name="param-maskwindow"></a><b>maskwindow</b></td><td>4 integers <i>(1.1 and later)</i></td><td>Only draws the part of the element inside a box, as x1, y1, x2, y2 from the top center of the screen. x1, y1 is the top left corner of the box and x2, y2 the bottom right. The pixels on the right and bottom edges aren't drawn. Left out, nothing is cut.</td></tr>
+<tr><td><a name="param-windowdelta"></a><b>windowdelta</b></td><td>2 floats</td><td>How far the window moves for each unit the camera moves, as x, y, the same way delta moves the element. It works with window and maskwindow. Default 0,0, so the window stays put.</td></tr>
+<tr><td><a name="param-velocity"></a><b>velocity</b></td><td>2 floats</td><td>The speed the element starts moving at, as x, y in pixels per tick. x goes right and y goes down. Default 0,0. The VelSet controller can change it later.</td></tr>
+<tr><td><a name="param-scalestart"></a><b>scalestart</b></td><td>2 floats <i>(1.1 and later)</i></td><td>The element's starting scale, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-scaledelta"></a><b>scaledelta</b></td><td>2 floats <i>(1.1 and later)</i></td><td>How much the element's scale changes for each unit the camera moves, as x, y, the way delta works for position. Default 0,0. On parallax elements it takes over the job of yscalestart and yscaledelta.</td></tr>
+<tr><td><a name="param-zoomdelta"></a><b>zoomdelta</b></td><td>float <i>(1.1 and later)</i></td><td>How much the camera zoom changes the element's size. 0 keeps it the same size when the camera zooms, and 1 scales it as much as the camera does. Default 1.</td></tr>
+<tr><td><a name="param-sin.x"></a><b>sin.x</b></td><td>3 floats</td><td>Moves the element left and right in a sine wave, as amplitude, period, phase. The period is in ticks. The phase can be left out and defaults to 0, which starts the element in the middle of its swing. The SinX controller can change these values later.</td></tr>
+<tr><td><a name="param-sin.y"></a><b>sin.y</b></td><td>3 floats</td><td>Moves the element up and down in a sine wave, as amplitude, period, phase. It works like sin.x. On a dummy element linked with zoffsetlink, it makes the players bob.</td></tr>
+<tr><td><a name="param-width"></a><b>width</b></td><td>2 integers</td><td>For parallax elements, how wide the sprite's top and bottom edges are drawn, as top, bottom. The sprite is stretched into that shape, and the bigger the difference between the two, the more it skews as the camera moves sideways. Use it when the sprite isn't drawn in perspective already. The sprite's x axis from the SFF is ignored, and its horizontal center is used instead. A parallax element needs exactly one of width and xscale.</td></tr>
+<tr><td><a name="param-xscale"></a><b>xscale</b></td><td>2 floats <i>(deprecated since 1.1)</i></td><td>For parallax elements, multiplies the x delta at the top and at the bottom of the sprite, as top, bottom. With delta = .8, .8 and xscale = 1, 1.5, the top moves .8 and the bottom 1.2 for each unit the camera moves, which skews the floor. Use it when the sprite is already drawn in perspective. A parallax element needs exactly one of width and xscale, and an animated parallax element can't use xscale. 1.1 still reads it.</td></tr>
+<tr><td><a name="param-yscalestart"></a><b>yscalestart</b></td><td>float <i>(deprecated since 1.1)</i></td><td>For parallax elements, the vertical size of the sprite with the camera at floor level, given as an inverted percentage. 100 is normal size and 50 doubles the height. Default 100. In 1.1, scalestart and scaledelta do this job in a simpler way.</td></tr>
+<tr><td><a name="param-yscaledelta"></a><b>yscaledelta</b></td><td>float <i>(deprecated since 1.1)</i></td><td>For parallax elements, how much the inverted percentage grows for each unit the camera moves down. The scale works out to <code>1 / (yscalestart/100 + yscaledelta/100 * camera_y)</code>, and camera y is negative above the floor. With 100 and 1.2, moving the camera one unit up gives a scale of about 1.012. Default 0.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[BG Sky]
+type = normal
+spriteno = 0,0
+start = 0,0
+delta = .2,.2
+tile = 1,0
+
+[BG Floor]
+type = parallax
+spriteno = 10,0
+start = 0,180
+delta = .8,.75
+width = 320,560
+
+[BG Lamp]
+type = anim
+actionno = 20
+start = -120,120
+delta = .8,.75
+trans = add
+id = 5
+
+[BG Railing]
+type = normal
+spriteno = 30,0
+layerno = 1
+start = 0,230
+delta = 1.2,1
+mask = 1
+tile = 1,0
+
+[Begin Action 20]
+20,0, 0,0, 5
+20,1, 0,0, 5
+20,2, 0,0, 5</pre>

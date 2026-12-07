@@ -428,6 +428,16 @@ void AdvancedSearchPanel::search(bool replaceMode)
     showResults(replaceMode);
 }
 
+void AdvancedSearchPanel::showHits(const QString& scope, const QString& caption, const QList<SearchHit>& hits)
+{
+    m_hits = hits;
+    m_lazy = false;
+    m_replaceMode = false;
+    m_searchText = caption;
+    showResults(false);
+    m_scopeCaption->setText(scope + QStringLiteral(": "));
+}
+
 void AdvancedSearchPanel::showResults(bool replaceMode)
 {
     m_model->clear();

@@ -235,6 +235,7 @@ int blendMode(const AirTransparency& t)
     switch (t.mode) {
     case AirTransparency::Mode::Addition:
     case AirTransparency::Mode::Addition50:
+    case AirTransparency::Mode::SubAdd:
         return 1;
     case AirTransparency::Mode::Subtraction:
         return 2;

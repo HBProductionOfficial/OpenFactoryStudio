@@ -10,18 +10,43 @@ add_library(ofs_mugen_lib STATIC
     MugenActions.cpp
     MugenControls.h
     MugenControls.cpp
+    MugenFieldTips.cpp
     MugenEngine.h
     MugenEngine.cpp
+    MugenDocumentation.cpp
+    MugenNavigation.cpp
+    MugenOptimize.h
+    MugenOptimize.cpp
+    MugenOptimizeCode.cpp
+    MugenOptimizeData.cpp
+    MugenOptimizeGame.cpp
+    docs/ElecbyteDocs.h
+    docs/ElecbyteDocs.cpp
+    docs/IkemenWiki.h
+    docs/IkemenWiki.cpp
     MugenMenus.h
     MugenMenus.cpp
     MugenOutline.h
     MugenOutline.cpp
+    MugenReferences.h
+    MugenReferences.cpp
+    MugenValues.h
+    MugenValues.cpp
+    MugenVariableValues.cpp
     MugenProject.h
     MugenProject.cpp
     MugenRun.h
     MugenRun.cpp
+    MugenRunPlan.h
+    MugenRunPlan.cpp
+    MugenRunCheck.h
+    MugenRunCheck.cpp
+    MugenInstall.h
+    MugenInstall.cpp
     MugenVariables.h
     MugenVariables.cpp
+    Zss.h
+    Zss.cpp
     ThrowCreator.h
     ThrowCreator.cpp
     ProjectGraphics.h
@@ -70,10 +95,18 @@ add_library(ofs_mugen_lib STATIC
     debugger/ExternalDebugger.cpp
     debugger/ExternalDebugSession.h
     debugger/ExternalDebugSession.cpp
+    debugger/IkemenDebugger.h
+    debugger/IkemenDebugger.cpp
+    debugger/IkemenDebugSession.h
+    debugger/IkemenDebugSession.cpp
+    debugger/MugenDebugSession.h
+    debugger/MugenDebugSession.cpp
+    debugger/ProjectStates.h
+    debugger/ProjectStates.cpp
 )
 add_library(OFS::mugen ALIAS ofs_mugen_lib)
 ofs_target_defaults(ofs_mugen_lib)
-target_link_libraries(ofs_mugen_lib PUBLIC OFS::core OFS::mugen_runtime)
+target_link_libraries(ofs_mugen_lib PUBLIC OFS::core OFS::mugen_runtime Qt6::Network)
 
 # The emulator runtime has no widgets, so it runs headless and in the tests.
 add_library(ofs_mugen_runtime STATIC
@@ -84,12 +117,14 @@ add_library(ofs_mugen_runtime STATIC
     runtime/IniText.cpp
     runtime/CharacterData.h
     runtime/CharacterData.cpp
+    runtime/ZssStates.cpp
     runtime/Files.h
     runtime/Files.cpp
     runtime/AnimPlayer.h
     runtime/AnimPlayer.cpp
     runtime/Character.h
     runtime/Character.cpp
+    runtime/CharacterZss.cpp
     runtime/CharacterControllers.cpp
     runtime/CharacterDetail.h
     runtime/CharacterEffects.cpp

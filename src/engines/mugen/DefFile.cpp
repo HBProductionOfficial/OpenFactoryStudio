@@ -23,10 +23,10 @@ QString stripComment(const QString& line)
 
 } // namespace
 
-bool DefFile::load(const QString& path)
+bool DefFile::load(const QString& path, qint64 maxBytes)
 {
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly))
+    if ((maxBytes >= 0 && file.size() > maxBytes) || !file.open(QIODevice::ReadOnly))
         return false;
     const QByteArray data = file.readAll();
     // Definition files are usually ASCII or UTF-8; fall back to Latin-1 for other 8-bit encodings.

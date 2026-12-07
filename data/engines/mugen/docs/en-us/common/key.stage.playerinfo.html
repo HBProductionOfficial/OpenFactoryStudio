@@ -1,0 +1,29 @@
+<h2>[PlayerInfo]</h2>
+<p>The [PlayerInfo] section sets where each player starts the round and which way they face. Positions count from the center of the stage at floor level, with x going right and y going down, so 0 is the floor. It also holds the outer limits for player movement. Players 3 and 4 are the partners of players 1 and 2 in simul team matches, and their keys need 1.1. M.U.G.E.N won't load a stage that leaves out a start position or facing of player 1 or 2, or leftbound or rightbound. It stops with the error "Can't read player info".</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pnstartx"></a><b>p1startx, p2startx, p3startx, p4startx</b></td><td>float, <b>required</b> for p1 and p2; p3 and p4 <i>(1.1 and later)</i></td><td>Where player n starts on the x axis. Negative is left of center. In a 320x240 stage p1startx is usually -70 and p2startx 70.</td></tr>
+<tr><td><a name="param-pnstarty"></a><b>p1starty, p2starty, p3starty, p4starty</b></td><td>float, <b>required</b> for p1 and p2; p3 and p4 <i>(1.1 and later)</i></td><td>Where player n starts on the y axis. Keep it at 0 so the player starts on the floor.</td></tr>
+<tr><td><a name="param-pnstartz"></a><b>p1startz, p2startz</b></td><td>float <i>(deprecated since 1.0)</i></td><td>The old z starting position from before 1.0. It never moved anyone, so keep it at 0. 1.0 and later only read it for old characters with a mugenversion below 1.0, whose Pos Z trigger returns this value.</td></tr>
+<tr><td><a name="param-pnfacing"></a><b>p1facing, p2facing, p3facing, p4facing</b></td><td>integer, 1 or -1, <b>required</b> for p1 and p2; p3 and p4 <i>(1.1 and later)</i></td><td>Which way player n faces at the start: 1 is right and -1 is left. Players on the left side usually get 1 and players on the right get -1.</td></tr>
+<tr><td><a name="param-leftbound"></a><b>leftbound</b></td><td>float, <b>required</b></td><td>The farthest left any player can go, as an x position. Leave it at a big negative number like -1000. The camera bounds and the [Bound] section already keep players on screen.</td></tr>
+<tr><td><a name="param-rightbound"></a><b>rightbound</b></td><td>float, <b>required</b></td><td>The farthest right any player can go, as an x position. Leave it at a big number like 1000.</td></tr>
+<tr><td><a name="param-topbound"></a><b>topbound</b></td><td>float <i>(deprecated since 1.0)</i></td><td>The old top limit for movement on the z axis, from before 1.0. Keep it at 0.</td></tr>
+<tr><td><a name="param-botbound"></a><b>botbound</b></td><td>float <i>(deprecated since 1.0)</i></td><td>The old bottom limit for movement on the z axis, from before 1.0. Keep it at 0.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[PlayerInfo]
+p1startx = -70
+p1starty = 0
+p1facing = 1
+p2startx = 70
+p2starty = 0
+p2facing = -1
+p3startx = -100   ;1.1 only
+p3starty = 0
+p3facing = 1
+p4startx = 100
+p4starty = 0
+p4facing = -1
+leftbound = -1000
+rightbound = 1000</pre>

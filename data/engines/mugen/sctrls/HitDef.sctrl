@@ -59,7 +59,7 @@ attr = S, NA                    ; state type, attack class
 ;fall.recovertime = 0           ; ticks before recovery
 ;fall.damage = 0                ; damage on landing
 ;air.fall = 0                   ; fall when hit in the air
-;forcenofall = 0                ; 1 = stop P2 falling
+;forcenofall = 0                ; 1 = stop P2 falling (1.0+)
 ;down.velocity = 0, 0           ; x, y velocity on a downed P2
 ;down.hittime = 0               ; slide time on a downed P2
 ;down.bounce = 0                ; 1 = downed P2 bounces

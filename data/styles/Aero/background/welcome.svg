@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc0f4"/><stop offset="0.5" stop-color="#8fd2f8"/><stop offset="0.7" stop-color="#c9ecfd"/><stop offset="0.86" stop-color="#f2fbff"/><stop offset="1" stop-color="#f7fdff"/></linearGradient>
+<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3f07d"/><stop offset="0.4" stop-color="#7fcf3c"/><stop offset="1" stop-color="#3f9a24"/></linearGradient>
+<linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8e66a"/><stop offset="1" stop-color="#5fb330"/></linearGradient>
+<radialGradient id="bubble" cx="0.5" cy="0.5" r="0.5" fx="0.38" fy="0.32"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#e6f7ff"/><stop offset="0.85" stop-color="#a9dcfb"/><stop offset="1" stop-color="#ffffff"/></radialGradient>
+<radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="2400" height="1350" fill="url(#sky)"/>
+<circle cx="2220" cy="560" r="520" fill="url(#sun)"/>
+<path d="M-50 820 C500 690 1100 900 1700 730 C2050 630 2250 660 2450 610 L2450 660 C2250 710 2050 690 1700 790 C1100 960 500 750 -50 880 Z" fill="#ffffff" fill-opacity="0.35"/>
+<path d="M-50 920 C600 810 1200 1030 1800 840 C2100 760 2300 790 2450 750 L2450 780 C2300 820 2100 795 1800 875 C1200 1060 600 845 -50 960 Z" fill="#ffffff" fill-opacity="0.25"/>
+<path d="M-50 1350 L-50 1180 C500 1120 1000 1130 1500 1190 C1900 1235 2150 1200 2450 1140 L2450 1350 Z" fill="url(#hill2)"/>
+<path d="M-50 1350 L-50 1240 C600 1190 1100 1220 1650 1265 C2000 1295 2250 1280 2450 1240 L2450 1350 Z" fill="url(#hill)"/>
+<path d="M-50 1240 C600 1190 1100 1220 1650 1265 C2000 1295 2250 1280 2450 1240 L2450 1255 C2250 1295 2000 1310 1650 1279 C1100 1234 600 1204 -50 1253 Z" fill="#ffffff" fill-opacity="0.45"/>
+<circle cx="2180" cy="990" r="70" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2157.6" cy="960.6" rx="23.8" ry="12.6" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2070" cy="910" r="34" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2059.12" cy="895.72" rx="11.56" ry="6.12" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2290" cy="850" r="46" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2275.28" cy="830.68" rx="15.64" ry="8.28" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="1980" cy="1050" r="22" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="1972.96" cy="1040.76" rx="7.48" ry="3.96" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2330" cy="1040" r="26" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2321.68" cy="1029.08" rx="8.84" ry="4.68" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2130" cy="770" r="18" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2124.24" cy="762.44" rx="6.12" ry="3.24" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2250" cy="680" r="12" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2246.16" cy="674.96" rx="4.08" ry="2.16" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2020" cy="1150" r="40" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2007.2" cy="1133.2" rx="13.6" ry="7.2" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="2360" cy="1170" r="18" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="2354.24" cy="1162.44" rx="6.12" ry="3.24" fill="#ffffff" fill-opacity="0.9"/>
+<circle cx="1890" cy="960" r="14" fill="url(#bubble)" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+<ellipse cx="1885.52" cy="954.12" rx="4.76" ry="2.52" fill="#ffffff" fill-opacity="0.9"/>
+</svg>

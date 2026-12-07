@@ -165,7 +165,7 @@ HINT = {
     'numhits': 'hits added to the combo', 'getpower': 'P1 power on hit, on guard',
     'givepower': 'P2 power on hit, on guard', 'palfx.time': 'P2 palette effect ticks',
     'envshake.time': 'screen shake ticks', 'fall.envshake.time': 'shake ticks on landing',
-    'sprpriority@hitdef': 'old name of p1sprpriority',
+    'sprpriority@hitdef': 'old name of p1sprpriority', 'value@statetypeset': 'old name of statetype',
     'projid': 'projectile id', 'projanim': 'flight animation', 'projhitanim': 'animation on hit',
     'projremanim': 'animation on removal', 'projcancelanim': 'animation when canceled',
     'projscale': 'x, y scale', 'projremove': '0 = keep after hitting', 'projremovetime': 'ticks, -1 forever',

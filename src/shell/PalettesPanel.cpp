@@ -3,6 +3,7 @@
 #include "core/actions/ActionRegistry.h"
 #include "core/app/AppContext.h"
 #include "core/app/Messages.h"
+#include "core/engine/Engine.h"
 #include "core/project/Project.h"
 #include "core/settings/Config.h"
 #include "core/sprites/ImageDocument.h"
@@ -387,14 +388,25 @@ bool PalettesPanel::perform(const QString& id)
         addPalettes();
     } else if (id == QLatin1String("pal_delete")) {
         deletePalette();
-    } else if (id == QLatin1String("pal_delete_duplicates")) {
+    } else if (id == QLatin1String("pal_delete_duplicates") || id == QLatin1String("pal_clear_unused")) {
+        const bool unused = id == QLatin1String("pal_clear_unused");
+        const QString title = unused ? tr("Clear all unused") : tr("Remove all duplicates");
+        // The code can switch to a palette by its number (RemapPal), so a palette it names stays.
+        KeptPalettes kept;
+        if (auto* project = qobject_cast<Project*>(m_page->file()->parent()); project && project->engine())
+            kept = project->engine()->keptPalettes(*project);
+        if (kept.all) {
+            QMessageBox::information(parent, title,
+                                     tr("A RemapPal in the code works out which palette group it switches to, so "
+                                        "any palette may be in use. Nothing was removed."));
+            return true;
+        }
+        const auto named = [&kept](int group, int number) {
+            return kept.keeps(group, number);
+        };
         SpriteDocument edited = doc;
-        if (PaletteEdits::removeDuplicates(edited) > 0)
-            apply(tr("Remove all duplicates"), edited);
-    } else if (id == QLatin1String("pal_clear_unused")) {
-        SpriteDocument edited = doc;
-        if (PaletteEdits::removeUnused(edited) > 0)
-            apply(tr("Clear all unused"), edited);
+        if ((unused ? PaletteEdits::removeUnused(edited, named) : PaletteEdits::removeDuplicates(edited, named)) > 0)
+            apply(title, edited);
     } else if (id == QLatin1String("pal_clear")) {
         if (count == 0)
             return true;

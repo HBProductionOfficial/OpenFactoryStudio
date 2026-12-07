@@ -14,9 +14,11 @@
 #include "shell/dialogs/ShortcutEditor.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCompleter>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QDoubleSpinBox>
@@ -31,6 +33,7 @@
 #include <QSignalSpy>
 #include <QSlider>
 #include <QSpinBox>
+#include <QStringListModel>
 #include <QTabWidget>
 #include <QTableView>
 #include <QTemporaryDir>
@@ -165,6 +168,28 @@ private Q_SLOTS:
         QVERIFY(dialog.enginePage("mugen"));
     }
 
+    void searchOptions()
+    {
+        Fixture f;
+        OptionsDialog dialog(*f.context);
+        dialog.show();
+        auto* box = child<QLineEdit>(&dialog, "optionsSearch");
+        QCOMPARE(box->placeholderText(), QStringLiteral("Search options"));
+        QTest::keyClicks(box, QStringLiteral("hover"));
+        const QStringList entries = static_cast<QStringListModel*>(box->completer()->model())->stringList();
+        QVERIFY2(entries.contains(QStringLiteral("Descriptions on hover (Code > Display)")),
+                 qPrintable(entries.join(", ")));
+        QVERIFY(entries.contains(QStringLiteral("Automatically check updates on startup (General)")) ||
+                std::any_of(entries.cbegin(), entries.cend(), [](const QString& e) {
+                    return e.startsWith(QLatin1String("Automatically check updates on startup ("));
+                }));
+        dialog.tabs()->setCurrentIndex(0);
+        Q_EMIT box->completer()->activated(QStringLiteral("Descriptions on hover (Code > Display)"));
+        QCOMPARE(dialog.tabs()->tabText(dialog.tabs()->currentIndex()), QStringLiteral("Code"));
+        QCOMPARE(dialog.focusWidget(), child<QCheckBox>(&dialog, "code_doc_tooltips"));
+        QVERIFY(dialog.findChild<QFrame*>("optionOutline"));
+    }
+
     void generalTab()
     {
         Fixture f;
@@ -262,6 +287,10 @@ private Q_SLOTS:
         QCOMPARE(codePage->currentText(), QStringLiteral("Unicode - UTF-8"));
         QCOMPARE(child<QSpinBox>(&dialog, "font_size")->value(), 10);
         QCOMPARE(child<QCheckBox>(&dialog, "auto_expand_tree")->text(), QStringLiteral("Current line navigation"));
+        QCOMPARE(child<QCheckBox>(&dialog, "code_doc_tooltips")->text(), QStringLiteral("Descriptions on hover"));
+        QVERIFY(child<QCheckBox>(&dialog, "code_doc_tooltips")->isChecked());
+        QCOMPARE(child<QCheckBox>(&dialog, "code_color_swatches")->text(), QStringLiteral("Color swatches"));
+        QVERIFY(child<QCheckBox>(&dialog, "code_color_swatches")->isChecked());
         QCOMPARE(child<QCheckBox>(&dialog, "open_tabToSpace")->text(),
                  QStringLiteral("Convert Tab to Spaces while opening"));
     }
@@ -554,7 +583,9 @@ private Q_SLOTS:
         QCOMPARE(comboItems(presets),
                  (QStringList{"Current char vs KFM", "Current char vs KFM AI", "Current char vs current char",
                               "Current char vs current char AI", "Current motif", "KFM vs KFM on current Stage",
-                              "KFM vs KFM on current motif"}));
+                              "KFM vs KFM on current motif", "Ikemen GO: current char vs KFM",
+                              "Ikemen GO: current char vs KFM AI", "Ikemen GO: current char vs current char",
+                              "Ikemen GO: KFM vs KFM on current stage"}));
         QCOMPARE(child<QLineEdit>(&add, "eng_params")->text(), QStringLiteral("%0 kfm"));
         auto* buttons = add.findChild<QDialogButtonBox*>("buttonBox");
         QVERIFY(buttons->button(QDialogButtonBox::Ok)->isEnabled()); // no field checks, same as Fighter Factory

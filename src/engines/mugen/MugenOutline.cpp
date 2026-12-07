@@ -3,6 +3,7 @@
 #include "core/code/CodeLine.h"
 #include "core/syntax/SyntaxDatabase.h"
 #include "engines/mugen/MugenTypes.h"
+#include "engines/mugen/Zss.h"
 
 #include <QCoreApplication>
 #include <QHash>
@@ -13,11 +14,11 @@ namespace OFS::Mugen {
 
 QString commentName(const QString& line)
 {
-    const CodeLine parsed = CodeLine::parse(line);
-    if (parsed.kind != CodeLine::Kind::Comment)
-        return {};
     QString name = line.trimmed();
-    while (name.startsWith(QLatin1Char(';')))
+    const QChar mark = name.startsWith(QLatin1Char('#')) ? QLatin1Char('#') : QLatin1Char(';');
+    if (mark == QLatin1Char(';') && CodeLine::parse(line).kind != CodeLine::Kind::Comment)
+        return {};
+    while (name.startsWith(mark))
         name.remove(0, 1);
     name = name.trimmed();
     for (QChar c : name) {
@@ -114,8 +115,55 @@ QString valueTypeIcon(const QString& type)
     return {};
 }
 
+Outline zssOutline(const QString& text, const SyntaxDatabase* syntax)
+{
+    const QStringList lines = text.split(QLatin1Char('\n'));
+    const Zss::Script script = Zss::parse(text);
+    Outline outline;
+    for (const Zss::Header& header : script.headers) {
+        OutlineNode node;
+        node.line = header.line;
+        const QString name = header.line > 0 ? commentName(lines.value(header.line - 1)) : QString();
+        if (header.kind == Zss::Header::Kind::Function) {
+            node.text =
+                QCoreApplication::translate("MugenOutline", "Function %1")
+                    .arg(header.id + QLatin1Char('(') + header.arguments.join(QStringLiteral(", ")) + QLatin1Char(')'));
+        } else {
+            node.text = name.isEmpty() || header.kind != Zss::Header::Kind::StateDef
+                            ? header.id
+                            : header.id + QStringLiteral(" - ") + name;
+            for (const Zss::Param& param : header.params) {
+                if (param.key.compare(QLatin1String("type"), Qt::CaseInsensitive) == 0)
+                    node.icon = stateTypeIcon(param.value);
+            }
+        }
+        outline << node;
+    }
+    for (const Zss::Controller& controller : script.controllers) {
+        if (controller.header < 0 || controller.header >= outline.size())
+            continue;
+        OutlineNode node;
+        node.text = controller.name;
+        node.line = controller.nameSpan.line;
+        const SyntaxBlock* block =
+            syntax ? syntax->findBlock(QStringLiteral("state"), QStringLiteral("State 0"), controller.name) : nullptr;
+        for (const Zss::Param& param : controller.params) {
+            OutlineNode child;
+            child.text = param.key.toLower();
+            child.line = param.keySpan.line;
+            if (const SyntaxParam* known = block ? syntax->param(QStringLiteral("state"), *block, param.key) : nullptr)
+                child.icon = valueTypeIcon(known->type);
+            node.children << child;
+        }
+        outline[controller.header].children << node;
+    }
+    return outline;
+}
+
 Outline mugenOutline(const QString& text, const SyntaxDatabase* syntax, const QString& fileType)
 {
+    if (fileType == QLatin1String("zss"))
+        return zssOutline(text, syntax);
     Outline outline;
     const QStringList lines = text.split(QLatin1Char('\n'));
 

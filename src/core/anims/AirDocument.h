@@ -42,12 +42,15 @@ struct OFS_CORE_EXPORT AirTransparency
         Addition,
         Addition50, // "A1"
         Subtraction,
+        SubAdd, // Ikemen GO's "SA": subtracts, then adds
     };
     Mode mode = Mode::None;
     int source = 256;
     int dest = 256;
+    // Ikemen GO's subtraction and SubAdd with their own alpha: "SS<s>D<d>" and "SAS<s>D<d>" instead of "S" and "SA".
+    bool alpha = false;
 
-    // "", "A", "A1", "AS<s>D<d>" or "S".
+    // "", "A", "A1", "AS<s>D<d>", "S", "SS<s>D<d>", "SA" or "SAS<s>D<d>".
     QString text() const;
     static AirTransparency parse(const QString& field);
     friend bool operator==(const AirTransparency& a, const AirTransparency& b) { return a.text() == b.text(); }
@@ -101,6 +104,11 @@ struct OFS_CORE_EXPORT AirAnimation
     int lastLine = -1;
     int endLine = -1;
     QList<AirFrame> frames;
+    // Ikemen GO's "Copy Action 20": the action is a copy of another, whose frames it shows. Those frames have no
+    // lines of their own, so a copy can't be edited.
+    int copyOf = -1;
+    int copyLine = -1;
+    bool isCopy() const { return copyOf >= 0; }
 
     static QString header(int number) { return QStringLiteral("[Begin Action %1]").arg(number); }
 
@@ -130,6 +138,8 @@ public:
     const QList<Problem>& problems() const { return m_problems; }
 
 private:
+    void resolveCopies();
+
     QList<AirAnimation> m_animations;
     QList<Problem> m_problems;
 };

@@ -39,6 +39,7 @@ SoundFile::SoundFile(const QString& path, const QString& editorId, QObject* pare
 {
     m_undo->setUndoLimit(undoLimit());
     connect(m_undo, &QUndoStack::cleanChanged, this, [this](bool clean) { Q_EMIT modifiedChanged(!clean); });
+    connect(this, &SoundFile::documentChanged, this, &SoundFile::changeRevision);
 }
 
 SoundFile::~SoundFile() = default;

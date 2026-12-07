@@ -165,8 +165,11 @@ private Q_SLOTS:
         QVERIFY(m_dir.isValid());
         QVERIFY(m_data.isValid());
         Config& config = m_context->config();
-        for (const char* key : kKeys)
+        // Each run starts from the defaults, in case a run stopped before cleanup() put the values back.
+        for (const char* key : kKeys) {
+            config.reset(QString::fromLatin1(key));
             m_saved.insert(QString::fromLatin1(key), config.value(QString::fromLatin1(key)));
+        }
         config.setValue("confirm_close", false);
         config.setValue("auto_update", false);
         config.setValue("show_addsprite_dialog", false);
@@ -422,12 +425,12 @@ private Q_SLOTS:
         window.show();
         QMenu* tools = menu(window, "menu_tools");
         Q_EMIT tools->aboutToShow();
-        QCOMPARE(visibleIds(tools), (QStringList{"tools_options", "|", "tools_pal_editor", "tools_script_editor", "|",
-                                                 "<Quick action script>"}));
+        QCOMPARE(visibleIds(tools), (QStringList{"tools_options", "|", "tools_pal_editor", "tools_script_editor",
+                                                 "tools_optimize", "|", "<Quick action script>"}));
         QVERIFY(window.openProject(m_dir.filePath("c/c.def")));
         Q_EMIT tools->aboutToShow();
-        QCOMPARE(visibleIds(tools), (QStringList{"tools_options", "|", "tools_pal_editor", "tools_script_editor", "|",
-                                                 "tools_export_html", "<Quick action script>"}));
+        QCOMPARE(visibleIds(tools), (QStringList{"tools_options", "|", "tools_pal_editor", "tools_script_editor",
+                                                 "tools_optimize", "|", "tools_export_html", "<Quick action script>"}));
         QFile::remove(user + "/scripts/tool/UserToolA.lua");
         QFile::remove(user + "/engines/mugen/scripts/tool/UserToolB.lua");
 
@@ -671,6 +674,10 @@ private Q_SLOTS:
     // DPI scaling only takes effect after a restart, so Apply warns and leaves the style alone.
     void interfaceScale()
     {
+        // The settings stay on disk between runs, and a run stopped halfway may have left another scale.
+        m_context->config().setValue(QStringLiteral("dpi_auto"), false);
+        m_context->config().setValue(QStringLiteral("dpi_scale"), 1.0);
+        QVERIFY(m_context->config().save());
         MainWindow window(*m_context);
         window.show();
         const QString normal = qApp->styleSheet();

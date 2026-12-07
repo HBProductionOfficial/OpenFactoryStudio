@@ -9,15 +9,34 @@
 <nav class="top"><a href="index.html">Contents</a></nav>
 <h1>Backgrounds</h1>
 
-<p>The Backgrounds editor shows the background elements of a stage, screenpack or storyboard the way the
-engine draws them. That covers normal, animated, parallax and dummy elements, with their start, delta,
-velocity, tiling, transparency, window and sine motion. You can move the camera to scroll the view.</p>
+<p>The Backgrounds editor shows the background of a stage, screenpack or storyboard the way the engine
+draws it. You pick which background group to look at in the Backgrounds menu.</p>
+<p>Every element is drawn at the current tick: normal, animated and parallax elements, with their start,
+delta, velocity, tiling, transparency, window and sine motion. Dummy elements are only there for links, so
+they aren't drawn. The screen edges and the players'
+start positions are drawn too, and a timeline runs along the bottom.</p>
+
+<h2>Working with elements</h2>
 <ul>
-  <li>In the left panel you edit the current element. You can add, delete, duplicate and reorder
-  elements.</li>
-  <li><b>Play</b> runs the background with its controllers. The right panel lists the controllers and their
-  parameters.</li>
-  <li>Every change goes into the definitions file as text, and you can edit that text too.</li>
+  <li>Click an element to select it (you get the one on top), and drag it to move it. The selection shows
+  its tile and window.</li>
+  <li>The left panel edits the selected element: its name, type, sprite or animation, start, delta,
+  velocity, layer, tiling, transparency, parallax, window and both sine waves, and more.</li>
+  <li><b>Add</b>, <b>Remove</b> and <b>Duplicate</b> are in the Backgrounds menu. <b>View &gt;
+  Organizer</b> hides elements and changes their order.</li>
+  <li>The arrow keys move the camera around inside the stage's bounds.</li>
 </ul>
+
+<h2>Playing and controllers</h2>
+<p><b>Play</b> runs the background group at 60 ticks a second, with <b>Pause</b> and <b>Stop</b> next to
+it. The background controllers run too, so you see things move the way they will in the game.</p>
+<p>The Controllers panel on the right lists the controller definitions and their controllers, and you
+change their values there.</p>
+
+<h2>The text behind it</h2>
+<p>Every change goes into the definitions file as text, and only the keys you changed get rewritten. You
+can edit that text in the Definitions editor too, and both stay in sync.</p>
+<p>An Ikemen GO stage can also have a 3D model. Press F12 on its <code>model</code> line to look at it,
+as the <a href="ikemen.html">Ikemen GO</a> page explains.</p>
 </body>
 </html>

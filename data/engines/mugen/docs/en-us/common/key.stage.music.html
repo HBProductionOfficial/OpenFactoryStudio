@@ -1,0 +1,16 @@
+<h2>[Music]</h2>
+<p>The [Music] section picks the background music for the stage and sets its volume. 1.0 changed how the volume is given and added loop points.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-bgmusic"></a><b>bgmusic</b></td><td>file name</td><td>The music file to play on this stage. Music usually goes in the sound folder, like sound/kfm.mid. MP3, MIDI and MOD files work, and 1.0 adds OGG. Leave it blank for no music, and a file that doesn't exist plays nothing too. For CD audio, write the track number followed by .da, like 3.da for track 3 or 0.da for a random track.</td></tr>
+<tr><td><a name="param-bgvolume"></a><b>bgvolume</b></td><td>integer <i>(ignored since 1.0)</i></td><td>The old volume setting for the music, from -255 to 255. 0 is normal, negative is softer and positive is louder. It only worked for MP3, MOD and CD audio. Default 0. In 1.0 and later use bgmvolume.</td></tr>
+<tr><td><a name="param-bgmvolume"></a><b>bgmvolume</b></td><td>integer <i>(1.0 and later)</i></td><td>The music volume in percent. 100 plays it at normal volume and 50 at half. It replaces bgvolume.</td></tr>
+<tr><td><a name="param-bgmloopstart"></a><b>bgmloopstart</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the music's loop starts, as a sample number. The music plays from the beginning to bgmloopend, then keeps repeating the part from bgmloopstart to bgmloopend. MP3 and OGG files support loop points, while MIDI and MOD files don't. Default 0, the beginning.</td></tr>
+<tr><td><a name="param-bgmloopend"></a><b>bgmloopend</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the music's loop ends, as a sample number. When the music gets there, it jumps back to bgmloopstart. Default -1, the end of the file.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Music]
+bgmusic = sound/pier.mp3
+bgmvolume = 80
+bgmloopstart = 352800
+bgmloopend = 4233600</pre>

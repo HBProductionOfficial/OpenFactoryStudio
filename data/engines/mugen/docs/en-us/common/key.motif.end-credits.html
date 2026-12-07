@@ -1,0 +1,11 @@
+<h2>[End Credits]</h2>
+<p>The [End Credits] section of system.def picks a storyboard to play as the credits after the player beats arcade mode. It comes after the win screen and the ending.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 plays the credits and 0 skips them.</td></tr>
+<tr><td><a name="param-storyboard"></a><b>storyboard</b></td><td>file name</td><td>The storyboard to play, a .def file with [SceneDef] and [Scene] sections. The KFM screenpack uses credits.def, which scrolls the credits up the screen with a background and its controllers.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[End Credits]
+enabled = 1
+storyboard = credits.def</pre>

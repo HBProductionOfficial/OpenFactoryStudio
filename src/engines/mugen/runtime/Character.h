@@ -412,9 +412,25 @@ public:
     Value trigger(const TriggerCall& call) override;
     Context* redirect(Redirect kind, const Value& argument) override;
     Value assign(Trigger kind, std::int32_t index, const Value& value) override;
+    Value local(int index) override;
+    Value assignLocal(int index, const Value& value) override;
+    Value assignMap(const QString& name, const Value& value) override;
     float unitScale() const override { return scale(); }
 
 private:
+    enum class ZssFlow
+    {
+        Next,
+        ChangedState,
+        Break,
+        Continue,
+        Stopped, // too many statements
+    };
+    bool runZss(const StateDef& def, std::vector<int>& counters);
+    ZssFlow runZssBlock(const ZssBlock& block, std::vector<int>* counters, bool inHitPause);
+    ZssFlow runZssStatement(const ZssStatement& s, std::vector<int>* counters);
+    ZssFlow runZssBlockStatement(const ZssStatement& s, std::vector<int>* counters);
+    ZssFlow callZss(const ZssStatement& s);
     void prepare();
     bool inGuardState() const;
     bool runState(const CharacterData& source, int number, std::vector<int>& counters);
@@ -495,6 +511,8 @@ private:
     int m_aiLevel = 0;
     int m_sprPriority = 0;
     std::array<std::int32_t, 60> m_vars{};
+    // Ikemen GO's named values (MapSet), by name in lower case.
+    QHash<QString, float> m_maps;
     std::array<float, 40> m_fvars{};
     std::array<std::int32_t, 5> m_sysVars{};
     std::array<float, 5> m_sysFVars{};
@@ -562,6 +580,7 @@ private:
     QString m_clipboard;
     int m_victoryQuote = -1;
     bool m_frozen = false;
+    bool m_acted = false; // the states ran this tick (not frozen, not in hit pause)
     bool m_ko = false;
     bool m_posed = false;
     int m_superMoveTime = 0;

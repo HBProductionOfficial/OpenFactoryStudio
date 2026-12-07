@@ -12,6 +12,7 @@ class Config;
 class ControlRegistry;
 class EngineManager;
 class History;
+class KeptItems;
 class TaskList;
 class ShortcutSettings;
 class ThemeManager;
@@ -26,7 +27,6 @@ public:
 
     static AppContext* instance();
 
-    // Loads config, shortcuts and history. Engine plugins load in initializeEngines().
     void loadSettings();
     static double interfaceScaleFactor(const QString& configPath);
     bool saveSettings(QString* error = nullptr) const;
@@ -37,6 +37,7 @@ public:
     Config& config() const { return *m_config; }
     ShortcutSettings& shortcuts() const { return *m_shortcuts; }
     History& history() const { return *m_history; }
+    KeptItems& keptItems() const { return *m_keptItems; }
     TaskList& tasks() const { return *m_tasks; }
     ActionRegistry& actions() const { return *m_actions; }
     ControlRegistry& controls() const { return *m_controls; }
@@ -50,6 +51,7 @@ private:
     Config* m_config;
     ShortcutSettings* m_shortcuts;
     History* m_history;
+    KeptItems* m_keptItems;
     TaskList* m_tasks;
     ActionRegistry* m_actions;
     ControlRegistry* m_controls;

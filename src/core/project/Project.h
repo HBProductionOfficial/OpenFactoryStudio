@@ -54,8 +54,13 @@ public:
     // False when the file does not state its engine version, so version checks are skipped.
     bool isVersionDeclared() const { return m_versionDeclared; }
     QString versionName() const;
+    // Finer than versionId when an engine gives one (Ikemen GO builds after 1.0 are "ikemendev").
+    QString syntaxVersion() const
+    {
+        return !m_versionDeclared ? QString() : m_syntaxVersion.isEmpty() ? m_versionId : m_syntaxVersion;
+    }
 
-    QStringList editorIds() const { return m_editorIds; }
+    QStringList editorIds() const;
 
     QStringList editorFiles(const QString& editorId) const;
     // Every file the project lists, also for editors hidden because their files are missing.
@@ -93,6 +98,7 @@ protected:
     void setTypeId(const QString& id) { m_typeId = id; }
     void setVersionId(const QString& id) { m_versionId = id; }
     void setVersionDeclared(bool declared) { m_versionDeclared = declared; }
+    void setSyntaxVersion(const QString& version) { m_syntaxVersion = version; }
     void setEditorIds(const QStringList& ids) { m_editorIds = ids; }
     void setEditorFiles(const QString& editorId, const QStringList& files);
     void setRefusedFiles(const QStringList& names) { m_refusedFiles = names; }
@@ -112,6 +118,7 @@ private:
     QString m_extractedFolder;
     QString m_typeId;
     QString m_versionId;
+    QString m_syntaxVersion;
     bool m_versionDeclared = true;
     QStringList m_editorIds;
     QHash<QString, QStringList> m_editorFiles;

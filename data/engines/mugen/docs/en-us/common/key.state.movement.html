@@ -1,0 +1,43 @@
+<h2>[Movement]</h2>
+<p>The [Movement] group holds the character's gravity and friction, plus the heights and speeds the built-in get-hit states use when the character falls and lands.</p>
+<p>Every key after crouch.friction is new in MUGEN 1.0. Y positions here are measured from the ground line, with positive values below it and negative values above it. Code reads the values with Const, as in Const(movement.yaccel).</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-airjump.num"></a><b>airjump.num</b></td><td>integer</td><td>How many times the player can jump again while in the air. KFM uses 1.</td></tr>
+<tr><td><a name="param-airjump.height"></a><b>airjump.height</b></td><td>integer</td><td>How high above the ground the player must be, in pixels, before an air jump is allowed. KFM uses 35.</td></tr>
+<tr><td><a name="param-yaccel"></a><b>yaccel</b></td><td>float</td><td>Gravity: the downward acceleration added to the y velocity each tick in states with physics = A. The Gravity controller uses it too. KFM uses .44.</td></tr>
+<tr><td><a name="param-stand.friction"></a><b>stand.friction</b></td><td>float</td><td>Friction while standing (physics = S). Each tick the x velocity is multiplied by this, so lower values stop the player sooner. KFM uses .85.</td></tr>
+<tr><td><a name="param-crouch.friction"></a><b>crouch.friction</b></td><td>float</td><td>Friction while crouching (physics = C), used the same way as stand.friction. KFM uses .82.</td></tr>
+<tr><td><a name="param-stand.friction.threshold"></a><b>stand.friction.threshold</b></td><td>float <i>(1.0 and later)</i></td><td>When a standing player's x speed drops below this, the built-in states stop the player completely. KFM uses 2.</td></tr>
+<tr><td><a name="param-crouch.friction.threshold"></a><b>crouch.friction.threshold</b></td><td>float <i>(1.0 and later)</i></td><td>When a crouching player's x speed drops below this, the built-in states stop the player completely. KFM uses .05.</td></tr>
+<tr><td><a name="param-jump.changeanim.threshold"></a><b>jump.changeanim.threshold</b></td><td>float <i>(1.0 and later)</i></td><td>Jump animation threshold that code can read with Const(movement.jump.changeanim.threshold). Elecbyte never documented what it does. The built-in jump state 50 switches from animations 41 to 43 over to 44 to 46 on its own, once vel y goes above Const720p(-8), and doesn't read this value.</td></tr>
+<tr><td><a name="param-air.gethit.groundlevel"></a><b>air.gethit.groundlevel</b></td><td>float <i>(1.0 and later)</i></td><td>Y position at which a falling player counts as hitting the ground. KFM uses 25.</td></tr>
+<tr><td><a name="param-air.gethit.groundrecover.ground.threshold"></a><b>air.gethit.groundrecover.ground.threshold</b></td><td>float <i>(1.0 and later)</i></td><td>How close to the ground a falling player must be to recover with the recovery command just before landing. It is a y position, so KFM's -20 means within 20 pixels above the ground.</td></tr>
+<tr><td><a name="param-air.gethit.groundrecover.groundlevel"></a><b>air.gethit.groundrecover.groundlevel</b></td><td>float <i>(1.0 and later)</i></td><td>Y position at which a player recovering near the ground touches down. KFM uses 10.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.threshold"></a><b>air.gethit.airrecover.threshold</b></td><td>float <i>(1.0 and later)</i></td><td>Y velocity a falling player must be above to recover in mid-air. KFM uses -1, so the player has to be near the top of the arc or already coming down.</td></tr>
+<tr><td><a name="param-air.gethit.airrecover.yaccel"></a><b>air.gethit.airrecover.yaccel</b></td><td>float <i>(1.0 and later)</i></td><td>Gravity used during a mid-air recovery. KFM uses .35.</td></tr>
+<tr><td><a name="param-air.gethit.trip.groundlevel"></a><b>air.gethit.trip.groundlevel</b></td><td>float <i>(1.0 and later)</i></td><td>Y position at which a tripped player hits the ground. KFM uses 15.</td></tr>
+<tr><td><a name="param-down.bounce.offset"></a><b>down.bounce.offset</b></td><td>2 floats <i>(1.0 and later)</i></td><td>Where a falling player is placed on bouncing off the ground: x is added to the x position and y becomes the new y position. KFM uses 0, 20.</td></tr>
+<tr><td><a name="param-down.bounce.yaccel"></a><b>down.bounce.yaccel</b></td><td>float <i>(1.0 and later)</i></td><td>Gravity during that bounce off the ground. KFM uses .4.</td></tr>
+<tr><td><a name="param-down.bounce.groundlevel"></a><b>down.bounce.groundlevel</b></td><td>float <i>(1.0 and later)</i></td><td>Y position at which the bouncing player lands again and lies down. KFM uses 12.</td></tr>
+<tr><td><a name="param-down.friction.threshold"></a><b>down.friction.threshold</b></td><td>float <i>(1.0 and later)</i></td><td>When a player lying on the ground slides slower than this, the built-in states stop the player. KFM uses .05.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Movement]
+airjump.num = 1
+airjump.height = 40
+yaccel = .45
+stand.friction = .85
+crouch.friction = .8
+stand.friction.threshold = 2
+crouch.friction.threshold = .05
+air.gethit.groundlevel = 25
+air.gethit.groundrecover.ground.threshold = -20
+air.gethit.groundrecover.groundlevel = 10
+air.gethit.airrecover.threshold = -1
+air.gethit.airrecover.yaccel = .35
+air.gethit.trip.groundlevel = 15
+down.bounce.offset = 0, 20
+down.bounce.yaccel = .4
+down.bounce.groundlevel = 12
+down.friction.threshold = .05</pre>

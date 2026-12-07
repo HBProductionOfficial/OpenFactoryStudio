@@ -1,0 +1,25 @@
+<h2>[Def]</h2>
+<p>The [Def] section of a font definition file says what kind of font it is and which file has its letters. All sizes are in pixels.</p>
+<p><i>Available from M.U.G.E.N 1.0.</i></p>
+<p>In a bitmap font each character is a sprite in group 0, numbered with the character's ASCII code, so A (code 65) is sprite 0,65. Characters without a sprite aren't drawn, and only the printable ASCII characters from 32 to 126 need one. Bitmap fonts only show ASCII text, while TrueType fonts can show UTF-8 text too.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-type"></a><b>type</b></td><td>one of: bitmap, truetype</td><td>The kind of font: bitmap or truetype.<ul><li><b>bitmap</b>: the letters are sprites in an SFF file. A bitmap font can have several color banks.</li><li><b>truetype</b>: the letters come from a TrueType font file, drawn with smooth edges when blend is 1.</li></ul></td></tr>
+<tr><td><a name="param-size"></a><b>size</b></td><td>2 integers</td><td>The size of the font, as width, height. Bitmap fonts use the width for spaces. TrueType fonts only use the height.</td></tr>
+<tr><td><a name="param-spacing"></a><b>spacing</b></td><td>2 integers</td><td>The space between letters, as x, y. TrueType fonts only use y.</td></tr>
+<tr><td><a name="param-offset"></a><b>offset</b></td><td>2 integers</td><td>Moves every letter by x, y when it's drawn.</td></tr>
+<tr><td><a name="param-file"></a><b>file</b></td><td>file name, <b>required</b></td><td>The file with the letters. A bitmap font needs an SFF v2 file next to the .def file. A TrueType font needs a .ttf or .ttc file, which M.U.G.E.N looks for in the font's folder first and then in the Windows font folder.</td></tr>
+<tr><td><a name="param-banktype"></a><b>banktype</b></td><td>one of: palette, sprite, bitmap only <i>(1.1 and later)</i></td><td>How a bitmap font's color banks are stored.<ul><li><b>palette</b>: bank N uses palette 0,N of the SFF file. A bank the file doesn't have falls back to the palette of the first sprite. This is the default.</li><li><b>sprite</b>: bank N has its own set of sprites in group N, so the A of bank 2 is sprite 2,65. RGBA fonts, which have no palettes, use it for their banks.</li></ul></td></tr>
+<tr><td><a name="param-blend"></a><b>blend</b></td><td>0 or 1, truetype only</td><td>1 draws a TrueType font blended, with smooth edges, and 0 draws it without blending.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[FNT v2]
+fntversion = 2,00
+name = "Score Digits"
+
+[Def]
+type = bitmap
+size = 10,14
+spacing = 1,0
+offset = 0,1
+file = score.sff</pre>

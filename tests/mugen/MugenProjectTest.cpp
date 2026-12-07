@@ -2,6 +2,7 @@
 #include "engines/mugen/DefFile.h"
 #include "engines/mugen/MugenEngine.h"
 
+#include "core/code/CodeReference.h"
 #include "core/project/ProjectFile.h"
 #include "core/sounds/SoundFile.h"
 #include "core/sprites/SpriteFile.h"
@@ -95,6 +96,32 @@ private Q_SLOTS:
         QCOMPARE(MugenProject::detectVersion(parse("[Info]\nmugenversion = 1.0\n")), QStringLiteral("1.0"));
         QCOMPARE(MugenProject::detectVersion(parse("[Info]\nmugenversion = 1.1\n")), QStringLiteral("1.1"));
         QCOMPARE(MugenProject::detectVersion(parse("[Info]\nmugenversion = 04.14.2001\n")), QStringLiteral("winbeta"));
+        // ZSS states only run in Ikemen GO.
+        QCOMPARE(MugenProject::detectVersion(parse("[Info]\nmugenversion = 1.0\n[Files]\nst = kfm.zss\n")),
+                 QStringLiteral("ikemen"));
+        QCOMPARE(
+            MugenProject::detectVersion(parse("[Info]\nmugenversion = 1.0\n[Files]\nstcommon = common1.cns.zss\n")),
+            QStringLiteral("ikemen"));
+        QCOMPARE(MugenProject::detectVersion(parse("[Info]\nmugenversion = 1.0\n[Files]\nst = kfm.cns\n")),
+                 QStringLiteral("1.0"));
+    }
+
+    void ikemenBuilds()
+    {
+        MugenEngine engine;
+        QTemporaryDir folder;
+        for (const auto& [ikemenversion, expected] : {std::pair{"1.0", "ikemen"}, std::pair{"0.99", "ikemen"},
+                                                      std::pair{"1.1", "ikemendev"}, std::pair{"2", "ikemendev"}}) {
+            QFile def(folder.filePath("c.def"));
+            QVERIFY(def.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            def.write(QByteArray("[Info]\nname = \"c\"\nikemenversion = ") + ikemenversion + "\n");
+            def.close();
+            QString error;
+            std::unique_ptr<Project> project(engine.openProject(def.fileName(), &error));
+            QVERIFY2(project, qPrintable(error));
+            QCOMPARE(project->versionId(), QStringLiteral("ikemen"));
+            QCOMPARE(project->syntaxVersion(), QLatin1String(expected));
+        }
         QCOMPARE(MugenProject::detectVersion(parse("[Info]\nname = x\n")), QStringLiteral("dosbeta"));
         QCOMPARE(MugenProject::detectVersion(parse("[Info]\nname = x\nlocalcoord = 320,240\n")), QStringLiteral("1.0"));
         QCOMPARE(MugenProject::detectVersion(parse("[StageInfo]\nlocalcoord = 320,240\n")), QStringLiteral("1.0"));
@@ -305,6 +332,34 @@ private Q_SLOTS:
         QVERIFY(definitions->document()->toPlainText().contains("cns      = char.cns"));
     }
 
+    void newIkemenCharacter()
+    {
+        MugenEngine engine;
+        QTemporaryDir folder;
+        const QString dir = folder.path();
+        QString error;
+        std::unique_ptr<Project> project(engine.newProject("char", dir, &error, "ikemen"));
+        QVERIFY2(project, qPrintable(error));
+        QCOMPARE(project->typeId(), QStringLiteral("char"));
+        QCOMPARE(project->versionId(), QStringLiteral("ikemen"));
+        QVERIFY(project->isVersionDeclared());
+        QCOMPARE(project->editorFiles("states"), QStringList{dir + "/char.cns"});
+        QCOMPARE(project->files().size(), qsizetype(6));
+        for (const char* editor : {"definitions", "commands", "states"}) {
+            auto* code = qobject_cast<CodeFile*>(project->file(project->editorFiles(editor).value(0)));
+            QVERIFY2(code, editor);
+            QStringList found;
+            for (const Issue& issue : engine.validate(*project, editor, code->document()->toPlainText()))
+                found << QStringLiteral("%1: %2").arg(issue.line + 1).arg(issue.message);
+            QVERIFY2(found.isEmpty(), qPrintable(QStringLiteral("%1: %2").arg(editor, found.join(" | "))));
+        }
+        auto* states = qobject_cast<CodeFile*>(project->file(dir + "/char.cns"));
+        QVERIFY(states->document()->toPlainText().contains("[Constants]"));
+
+        QVERIFY(!engine.newProject("char", dir, &error, "../char"));
+        QVERIFY(!engine.newProject("char", dir, &error, "nothing"));
+    }
+
     void newProjectTypes()
     {
         MugenEngine engine;
@@ -426,6 +481,30 @@ private Q_SLOTS:
         QVERIFY(!engine.openSingleFile(dir.filePath("x.txt"), &error));
         QVERIFY(!error.isEmpty());
         QVERIFY(!engine.openSingleFile(dir.filePath("missing.sff"), &error));
+
+        const struct
+        {
+            const char* name;
+            const char* text;
+            const char* editor;
+            const char* fileType;
+        } files[] = {
+            {"main.lua", "local x = 1 -- [Statedef 1]\n", "definitions", "lua"},
+            {"crt.frag", "uniform sampler2D tex;\n", "definitions", "glsl"},
+            {"movelist.dat", "<#f0f000>:Throws:</>\n", "definitions", "movelist"},
+            {"empty.zss", "", "states", "zss"},
+            {"kfm.const", "[Data]\nlife = 1000\n", "states", "state"},
+        };
+        for (const auto& file : files) {
+            writeFile(dir.filePath(file.name), file.text);
+            std::unique_ptr<Project> single(engine.openSingleFile(dir.filePath(file.name), &error));
+            QVERIFY2(single, qPrintable(error));
+            QCOMPARE(single->editorIds().value(0), QLatin1String(file.editor));
+            QCOMPARE(engine.syntaxFileTypeForText(*single, file.editor, file.text), QLatin1String(file.fileType));
+            QVERIFY2(engine.validate(*single, file.editor, file.text).isEmpty(), file.name);
+            if (QLatin1String(file.fileType) != QLatin1String("state"))
+                QVERIFY(engine.checkReferences(file.text, file.fileType, CodeTargets()).isEmpty());
+        }
     }
 
     void archiveProjects()

@@ -1,0 +1,56 @@
+<h2>[Title Info]</h2>
+<p>The [Title Info] section of system.def sets up the title screen and its menu of game modes. The background behind the menu comes from the [TitleBGdef] and [TitleBG] sections.</p>
+<p>The menu.itemname keys set the name of each mode on the menu, written in double quotes. Giving an item "" takes it off the menu. With every item taken off, the game goes straight to demo mode, and holding Esc quits the demos.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the title screen takes to fade in.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the title screen takes to fade out when the player leaves it.</td></tr>
+<tr><td><a name="param-menu.pos"></a><b>menu.pos</b></td><td>2 numbers</td><td>Where the menu is drawn, as x, y. The top item on view goes at this point, and the items line up on x by the alignment of their font.</td></tr>
+<tr><td><a name="param-menu.item.font"></a><b>menu.item.font</b></td><td>font: number, bank, alignment</td><td>The font of the menu items that aren't selected, as font number from [Files], color bank and alignment (1 left, 0 center, -1 right). In 1.0 and later three more numbers can follow, a red, green, blue color adjustment. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-menu.item.active.font"></a><b>menu.item.active.font</b></td><td>font: number, bank, alignment</td><td>The font of the selected menu item. Giving it a different color bank from menu.item.font makes the selection easy to see.</td></tr>
+<tr><td><a name="param-menu.item.spacing"></a><b>menu.item.spacing</b></td><td>2 numbers</td><td>The distance from one menu item to the next, as x, y.</td></tr>
+<tr><td><a name="param-menu.itemname.arcade"></a><b>menu.itemname.arcade</b></td><td>text in double quotes</td><td>The name of arcade mode, where one player fights a series of computer opponents.</td></tr>
+<tr><td><a name="param-menu.itemname.versus"></a><b>menu.itemname.versus</b></td><td>text in double quotes</td><td>The name of versus mode, where two players fight each other.</td></tr>
+<tr><td><a name="param-menu.itemname.teamarcade"></a><b>menu.itemname.teamarcade</b></td><td>text in double quotes</td><td>The name of team arcade mode, which is arcade mode with teams.</td></tr>
+<tr><td><a name="param-menu.itemname.teamversus"></a><b>menu.itemname.teamversus</b></td><td>text in double quotes</td><td>The name of team versus mode, where two players fight each other with teams.</td></tr>
+<tr><td><a name="param-menu.itemname.teamcoop"></a><b>menu.itemname.teamcoop</b></td><td>text in double quotes</td><td>The name of team co-op mode, where two players fight on the same team against the computer.</td></tr>
+<tr><td><a name="param-menu.itemname.survival"></a><b>menu.itemname.survival</b></td><td>text in double quotes</td><td>The name of survival mode, where the player keeps fighting new opponents until losing.</td></tr>
+<tr><td><a name="param-menu.itemname.survivalcoop"></a><b>menu.itemname.survivalcoop</b></td><td>text in double quotes</td><td>The name of survival co-op mode, which is survival with two players on the same team.</td></tr>
+<tr><td><a name="param-menu.itemname.training"></a><b>menu.itemname.training</b></td><td>text in double quotes</td><td>The name of training mode, for practicing moves on an opponent.</td></tr>
+<tr><td><a name="param-menu.itemname.watch"></a><b>menu.itemname.watch</b></td><td>text in double quotes</td><td>The name of watch mode, where the computer controls both sides.</td></tr>
+<tr><td><a name="param-menu.itemname.options"></a><b>menu.itemname.options</b></td><td>text in double quotes</td><td>The name of the item that opens the options screen.</td></tr>
+<tr><td><a name="param-menu.itemname.exit"></a><b>menu.itemname.exit</b></td><td>text in double quotes</td><td>The name of the item that quits the game.</td></tr>
+<tr><td><a name="param-menu.window.margins.y"></a><b>menu.window.margins.y</b></td><td>2 integers</td><td>How far the menu's window reaches above the top item on view and below the bottom one, as top, bottom. Items outside the window aren't drawn.</td></tr>
+<tr><td><a name="param-menu.window.visibleitems"></a><b>menu.window.visibleitems</b></td><td>integer</td><td>How many menu items show at once. When there are more, the menu scrolls as the cursor moves.</td></tr>
+<tr><td><a name="param-menu.boxcursor.visible"></a><b>menu.boxcursor.visible</b></td><td>0 or 1</td><td>1 shows the box that marks the selected item, and 0 hides it.</td></tr>
+<tr><td><a name="param-menu.boxcursor.coords"></a><b>menu.boxcursor.coords</b></td><td>4 integers</td><td>The corners of the box cursor, as x1, y1, x2, y2 from the position of the selected item. x1, y1 is the top left corner and x2, y2 the bottom right.</td></tr>
+<tr><td><a name="param-cursor.move.snd"></a><b>cursor.move.snd</b></td><td>sound: group, number</td><td>The sound when the cursor moves to another menu item.</td></tr>
+<tr><td><a name="param-cursor.done.snd"></a><b>cursor.done.snd</b></td><td>sound: group, number</td><td>The sound when the player picks a menu item.</td></tr>
+<tr><td><a name="param-cancel.snd"></a><b>cancel.snd</b></td><td>sound: group, number</td><td>The sound when the player presses cancel on the title screen.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Title Info]
+fadein.time = 15
+fadeout.time = 15
+menu.pos = 160,150
+menu.item.font = 3,0,0
+menu.item.active.font = 3,5,0
+menu.item.spacing = 0,14
+menu.itemname.arcade = "Arcade"
+menu.itemname.versus = "Versus"
+menu.itemname.teamarcade = "Team Arcade"
+menu.itemname.teamversus = "Team Versus"
+menu.itemname.teamcoop = "Team Co-op"
+menu.itemname.survival = "Survival"
+menu.itemname.survivalcoop = ""
+menu.itemname.training = "Training"
+menu.itemname.watch = "Watch"
+menu.itemname.options = "Options"
+menu.itemname.exit = "Exit"
+menu.window.margins.y = 12,8
+menu.window.visibleitems = 6
+menu.boxcursor.visible = 1
+menu.boxcursor.coords = -60,-11,59,3
+cursor.move.snd = 100,0
+cursor.done.snd = 100,1
+cancel.snd = 100,2</pre>

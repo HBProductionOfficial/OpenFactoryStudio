@@ -41,9 +41,16 @@ BackgroundsPage::BackgroundsPage(CodeFile* file, Project* project, QWidget* pare
     layout->addWidget(m_view, 1);
     layout->addWidget(m_timeline);
 
-    m_timer->setInterval(TickIntervalMs);
+    // 60 ticks a second of real time, so a timer that fires late doesn't slow the background down.
+    m_timer->setTimerType(Qt::PreciseTimer);
+    m_timer->setInterval(TickIntervalMs / 2);
     connect(m_timer, &QTimer::timeout, this, [this] {
-        ++m_tick;
+        const qint64 due = m_clock.elapsed() * TicksPerSecond / 1000;
+        const qint64 steps = std::min<qint64>(due - m_ticksRun, TicksPerSecond);
+        m_ticksRun = due;
+        if (steps <= 0)
+            return;
+        m_tick += int(steps);
         refresh();
         Q_EMIT tickChanged();
     });
@@ -274,6 +281,8 @@ void BackgroundsPage::play()
         moveCamera(0, 0);
     }
     m_mode = Mode::Playing;
+    m_ticksRun = 0;
+    m_clock.start();
     m_timer->start();
     refresh();
     Q_EMIT modeChanged();

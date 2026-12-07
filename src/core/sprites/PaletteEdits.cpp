@@ -120,15 +120,22 @@ void remove(SpriteDocument& doc, int index, int replacement)
     repoint(doc, {{old.get(), target}});
 }
 
-int removeDuplicates(SpriteDocument& doc)
+int removeDuplicates(SpriteDocument& doc, const std::function<bool(int, int)>& named)
 {
+    QSet<const SpritePalette*> used;
+    for (const SpriteEntry& entry : doc.sprites())
+        used.insert(entry.palette.get());
     QHash<const SpritePalette*, SpritePalettePtr> map;
     QList<SpritePalettePtr> kept;
     for (const SpritePalettePtr& palette : std::as_const(doc.palettes())) {
-        const auto same = std::find_if(kept.cbegin(), kept.cend(), [&palette](const SpritePalettePtr& earlier) {
-            return earlier->palette.colors == palette->palette.colors;
-        });
-        if (same != kept.cend())
+        // Sprites never move to a palette `named` names: a character's colors or a RemapPal would recolor them too.
+        const bool moves = used.contains(palette.get());
+        const auto same =
+            std::find_if(kept.cbegin(), kept.cend(), [&palette, &named, moves](const SpritePalettePtr& earlier) {
+                return earlier->palette.colors == palette->palette.colors &&
+                       !(moves && named && named(earlier->palette.group, earlier->palette.number));
+            });
+        if (same != kept.cend() && !(named && named(palette->palette.group, palette->palette.number)))
             map.insert(palette.get(), *same);
         else
             kept << palette;
@@ -139,14 +146,15 @@ int removeDuplicates(SpriteDocument& doc)
     return removed;
 }
 
-int removeUnused(SpriteDocument& doc)
+int removeUnused(SpriteDocument& doc, const std::function<bool(int, int)>& named)
 {
     QSet<const SpritePalette*> used;
     for (const SpriteEntry& entry : doc.sprites())
         used.insert(entry.palette.get());
     const qsizetype before = doc.palettes().size();
-    doc.palettes().removeIf([&used](const SpritePalettePtr& palette) {
-        return palette->palette.group != 1 && !used.contains(palette.get());
+    doc.palettes().removeIf([&used, &named](const SpritePalettePtr& palette) {
+        return palette->palette.group != 1 && !used.contains(palette.get()) &&
+               !(named && named(palette->palette.group, palette->palette.number));
     });
     return int(before - doc.palettes().size());
 }

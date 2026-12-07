@@ -17,34 +17,79 @@
   <tr><td>System screens (motif)</td><td>system.def</td><td>Definitions, Sprites, Animations, Backgrounds, Sounds, Emulator</td></tr>
   <tr><td>Fight screen</td><td>fight.def ([Lifebar], [FightFx])</td><td>Definitions, Sprites, Animations, Sounds, Emulator</td></tr>
   <tr><td>Storyboard</td><td>[SceneDef]</td><td>Definitions, Sprites, Animations, Backgrounds, Emulator</td></tr>
-  <tr><td>Font</td><td>[FNT v2]</td><td>Definitions, Sprites, Emulator</td></tr>
+  <tr><td>Font</td><td>[FNT v2]</td><td>Definitions, Emulator</td></tr>
   <tr><td>Select screen</td><td>select.def</td><td>Definitions, Emulator</td></tr>
 </table>
-<p>The version in <code>mugenversion</code> decides which parameters and triggers the code editors accept.
-It also decides how the files are written.</p>
+<p>The version in <code>mugenversion</code> decides which parameters and triggers the code editors accept,
+and how the files get written. A character with <code>ikemenversion</code> in its [Info] section opens as
+an Ikemen GO project. The <a href="ikemen.html">Ikemen GO</a> page explains what that changes.</p>
 
 <h2>Saving</h2>
 <p><b>Project &gt; Save</b> saves every changed file in the project. Sprite and sound files save in the
-background, so you can keep working while they save. The status bar shows the progress. <b>Save as</b>
-copies the whole project to another folder. In each editor, <b>Save</b> and <b>Save as</b> work on that
-editor's current file.</p>
+background, so you can keep working while the status bar shows the progress.</p>
+<p><b>Save as</b> writes the whole project, with your changes, to another folder, and you keep working
+from there. The editors that work on files also have their own <b>Save</b> and <b>Save as</b> for the
+current file, and the code editors have <b>Save as UTF-8</b>.</p>
 
 <h2>Backups and autosave</h2>
 <ul>
-  <li><b>Project &gt; Create backup</b> puts the project's files in a ZIP file. <b>Load backup</b> restores
-  one. You can set Options to make a backup every time you open a project.</li>
-  <li><b>Autosave</b> (Options &gt; General) saves changed files every few minutes. If you turn on "Only save
-  if asynchronous mode is supported", it never freezes the window.</li>
-  <li>The <b>file watcher</b> notices when another program changes your files and asks if you want to
-  reload them.</li>
+  <li><b>Project &gt; Create backup</b> puts the project's files, with your changes, in a ZIP file. It goes
+  in a <code>backup</code> folder next to the project and is named after the date and time.</li>
+  <li><b>Project &gt; Load backup</b> lists those backups. Pick one, and it's written over the project's
+  files and the project loads again.</li>
+  <li>To get a backup every time you open a project, tick <b>Make a backup before loading a project</b> in
+  Options &gt; General.</li>
+  <li><b>Auto save</b> (Options &gt; General) quietly saves every changed file every few minutes. With
+  "Only save if asynchronous mode is supported" on, it never freezes the window.</li>
+  <li>The <b>file watcher</b> notices when another program changes one of your files and loads it again.
+  Options &gt; Messages decides whether it asks you first.</li>
 </ul>
 
 <h2>Run in engine</h2>
-<p><b>Project &gt; Run in engine</b> starts a M.U.G.E.N engine with your project. It uses a run
-configuration from Options &gt; MUGENext, which holds the engine's executable and its parameters. In the
-parameters, <code>%0</code> stands for the project. For the run, the project is copied into the engine
-folder (<code>chars/ofs_0</code> and so on) with its unsaved changes. The copy is deleted when the engine
-closes. If the project is already inside the engine folder, it is saved first and runs from there. The
-engine's log shows up in the Engine Output panel.</p>
+<p><b>Project &gt; Run in engine</b> starts M.U.G.E.N or Ikemen GO with your project. It uses a run
+configuration from Options &gt; MUGENext, which holds the engine's program and its parameters. In the
+parameters, <code>%0</code> stands for your project.</p>
+<p>Your project goes where its kind belongs, whatever the parameters say. A character plays as player 1
+unless the parameters already put it somewhere. A stage goes after <code>-s</code> and a screenpack after
+<code>-r</code>. So one configuration like <code>%0 kfm</code> works for a character and for a stage.</p>
+<p>Before the engine starts, the program checks that the characters on the command line are in the
+engine's <code>chars</code> folder and that the stage after <code>-s</code> is in its <code>stages</code>
+folder. If one isn't, like a <code>kfm</code> that the game doesn't have, a small window asks which of the
+folder's characters or stages to use instead. You can also keep the name as written, for a character the
+engine finds in a way the program doesn't know. A stage gets its two fighters the same way, and the window
+starts at your last picks. Debug &gt; Restart uses the same picks without asking.</p>
+<p>The <b>Add...</b> button next to each pick puts what's missing into the engine for good, so a test
+build of M.U.G.E.N or Ikemen GO can have the same <code>kfm</code> and stages as your main game. It copies
+a character or stage from another engine you set up in Options &gt; MUGENext, or one you pick from a file.
+A character comes with its whole folder. Ikemen GO can also take the <code>.zip</code> or <code>.7z</code>
+you picked as it is. A stage comes with the sprite file and music its <code>.def</code> names, and the
+window tells you about a file it couldn't find. The program never replaces anything that's already in the
+engine, and it asks first when a folder is much bigger than a character. When the
+engine's <code>chars</code> folder is empty, the window opens too, so you can add a first character
+there.</p>
+<p>It also looks for what would stop the engine with an error. That's a file the project names that the
+engine won't find, in a character, stage, screenpack or storyboard, and a file an opponent is missing. For
+a screenpack that includes the files its fight screen and storyboards name. It's also a project made for
+another engine, like an Ikemen GO character in M.U.G.E.N 1.0, or a character for 1.1 in 1.0. The program
+tells 1.0 and 1.1 apart by the version Elecbyte put in their program file. You can still
+run it anyway, and Options &gt; Messages turns this warning off and on.</p>
+<p>A storyboard, like a character's intro or ending, plays on its own: the program starts the engine with
+<code>-storyboard</code> and the storyboard's path. A storyboard or screenpack copied for the run takes its
+fonts, sounds and music along, and a screenpack also its fight screen and storyboards.</p>
+<p>If the engine moved, <b>Find it...</b> in the error points the configuration to its new place. With no
+engine set up yet, <b>Add an engine...</b> opens the options to add one. While the engine still runs, Run in
+engine offers to stop it and start over.</p>
+<p>For the run, the program copies the project into the engine folder (<code>chars/ofs_0</code> and so
+on), unsaved changes included, and deletes the copy when the engine closes. If the program crashes during
+a run, its next start deletes the copy instead. A project that's already inside the engine folder is saved
+first and runs right where it is.</p>
+<p>The engine's log shows up in the Engine Output panel, which comes forward when the engine stops with an
+error. M.U.G.E.N doesn't write its error messages to the log, so on Windows the program reads the error box
+M.U.G.E.N shows, like "Cannot find character", and puts its text in Engine Output and the status bar.
+Ikemen GO has presets of its own, which name the
+players with <code>-p1</code> and <code>-p2</code> and the stage with <code>-s</code>. Picking an Ikemen GO
+program as the engine switches to them.</p>
+<p>To debug in the real engine while it runs, see <b>Debug &gt; Start on Engine</b> on the
+<a href="emulator.html">Emulator</a> page.</p>
 </body>
 </html>

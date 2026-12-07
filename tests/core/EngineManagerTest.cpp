@@ -27,7 +27,7 @@ private Q_SLOTS:
         QStringList versionIds;
         for (const EngineVersion& v : mugen->versions())
             versionIds << v.id;
-        QCOMPARE(versionIds, (QStringList{"dosbeta", "winbeta", "1.0", "1.1", "ext"}));
+        QCOMPARE(versionIds, (QStringList{"dosbeta", "winbeta", "1.0", "1.1", "ext", "ikemen"}));
     }
 
     void lookupIsCaseInsensitive()

@@ -118,4 +118,18 @@ QString findInFolders(const QString& name, const QStringList& folders)
     return {};
 }
 
+QStringList foldersIn(const QString& folder)
+{
+    QStringList out;
+    std::error_code error;
+    std::filesystem::directory_iterator it(std::filesystem::path(folder.toStdU16String()), error);
+    for (const std::filesystem::directory_iterator end; !error && it != end; it.increment(error)) {
+        const QString name = QString::fromStdU16String(it->path().filename().u16string());
+        std::error_code typeError;
+        if (!isShortcut(name) && it->is_directory(typeError))
+            out << name;
+    }
+    return out;
+}
+
 } // namespace OFS

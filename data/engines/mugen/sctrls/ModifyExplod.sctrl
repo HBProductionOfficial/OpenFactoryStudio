@@ -30,6 +30,6 @@ trigger1 =
 ;remappal = -1, 0               ; group, item of the palette to use (1.1+)
 ;removeongethit = 0             ; 1 = remove when hit
 ;ignorehitpause = 1             ; 1 = keep animating in hit pauses
-;trans = Add                    ; blending: Default, None, Add, AddAlpha, Add1, Sub
-;alpha = 256, 256               ; source, destination (0-256)
+;trans = Add                    ; blending: Default, None, Add, AddAlpha, Add1, Sub (WinMUGEN+)
+;alpha = 256, 256               ; source, destination (0-256) (WinMUGEN+)
 ;persistent = 1                 ; 0 = once per state, n = every n-th time

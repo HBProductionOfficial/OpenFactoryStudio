@@ -57,7 +57,7 @@
             <param name="sparkno" type="int" char="SF"/>
             <param name="guard.sparkno" type="int" char="SF"/>
             <param name="KO.echo" type="int"/>
-            <param name="volume" type="int"/>
+            <param name="volume" type="int" deprecated="1.0"/>
             <param name="volumescale" type="int" minver="1.0"/>
             <param name="IntPersistIndex" type="int"/>
             <param name="FloatPersistIndex" type="int"/>
@@ -91,13 +91,13 @@
             <param name="airjump.neu" type="float2" optional="req,def"/>
             <param name="airjump.back" type="float2" optional="req,def"/>
             <param name="airjump.fwd" type="float2" optional="req,def"/>
-            <param name="air.gethit.groundrecover" type="float2" optional="req,def"/>
-            <param name="air.gethit.airrecover.mul" type="float2" optional="req,def"/>
-            <param name="air.gethit.airrecover.add" type="float2" optional="req,def"/>
-            <param name="air.gethit.airrecover.back" type="float"/>
-            <param name="air.gethit.airrecover.fwd" type="float"/>
-            <param name="air.gethit.airrecover.up" type="float"/>
-            <param name="air.gethit.airrecover.down" type="float"/>
+            <param name="air.gethit.groundrecover" type="float2" optional="req,def" minver="1.0"/>
+            <param name="air.gethit.airrecover.mul" type="float2" optional="req,def" minver="1.0"/>
+            <param name="air.gethit.airrecover.add" type="float2" optional="req,def" minver="1.0"/>
+            <param name="air.gethit.airrecover.back" type="float" minver="1.0"/>
+            <param name="air.gethit.airrecover.fwd" type="float" minver="1.0"/>
+            <param name="air.gethit.airrecover.up" type="float" minver="1.0"/>
+            <param name="air.gethit.airrecover.down" type="float" minver="1.0"/>
         </block>
         <block type="Movement">
             <param name="airjump.num" type="int"/>
@@ -105,19 +105,19 @@
             <param name="yaccel" type="float"/>
             <param name="stand.friction" type="float"/>
             <param name="crouch.friction" type="float"/>
-            <param name="stand.friction.threshold" type="float"/>
-            <param name="crouch.friction.threshold" type="float"/>
-            <param name="jump.changeanim.threshold" type="float"/>
-            <param name="air.gethit.groundlevel" type="float"/>
-            <param name="air.gethit.groundrecover.ground.threshold" type="float"/>
-            <param name="air.gethit.groundrecover.groundlevel" type="float"/>
-            <param name="air.gethit.airrecover.threshold" type="float"/>
-            <param name="air.gethit.airrecover.yaccel" type="float"/>
-            <param name="air.gethit.trip.groundlevel" type="float"/>
-            <param name="down.bounce.offset" type="float2" optional="req,def"/>
-            <param name="down.bounce.yaccel" type="float"/>
-            <param name="down.bounce.groundlevel" type="float"/>
-            <param name="down.friction.threshold" type="float"/>
+            <param name="stand.friction.threshold" type="float" minver="1.0"/>
+            <param name="crouch.friction.threshold" type="float" minver="1.0"/>
+            <param name="jump.changeanim.threshold" type="float" minver="1.0"/>
+            <param name="air.gethit.groundlevel" type="float" minver="1.0"/>
+            <param name="air.gethit.groundrecover.ground.threshold" type="float" minver="1.0"/>
+            <param name="air.gethit.groundrecover.groundlevel" type="float" minver="1.0"/>
+            <param name="air.gethit.airrecover.threshold" type="float" minver="1.0"/>
+            <param name="air.gethit.airrecover.yaccel" type="float" minver="1.0"/>
+            <param name="air.gethit.trip.groundlevel" type="float" minver="1.0"/>
+            <param name="down.bounce.offset" type="float2" optional="req,def" minver="1.0"/>
+            <param name="down.bounce.yaccel" type="float" minver="1.0"/>
+            <param name="down.bounce.groundlevel" type="float" minver="1.0"/>
+            <param name="down.friction.threshold" type="float" minver="1.0"/>
         </block>
         <block type="Quotes" minver="1.0">
             <param name="victory*" type="string"/>
@@ -161,8 +161,8 @@
             <param name="value" type="expf" required="true"/>
         </block>
         <block type="State>AngleDraw">
-            <param name="value" type="expf"/>
-            <param name="scale" type="exp2f" optional="req,def"/>
+            <param name="value" type="expf" minver="WinBeta"/>
+            <param name="scale" type="exp2f" optional="req,def" minver="WinBeta"/>
         </block>
         <block type="State>AngleMul">
             <param name="value" type="expf" required="true"/>
@@ -259,8 +259,8 @@
             <param name="remappal" type="exp2i" optional="req,def" nil="true" minver="1.1"/>
             <param name="removeongethit" type="expb"/>
             <param name="ignorehitpause" type="expb"/>
-            <param name="trans" type="keyword" list="Default,None,Add,AddAlpha,Add1,Sub"/>
-            <param name="alpha" type="exp2i" optional="req,def"/>
+            <param name="trans" type="keyword" list="Default,None,Add,AddAlpha,Add1,Sub" minver="WinBeta"/>
+            <param name="alpha" type="exp2i" optional="req,def" minver="WinBeta"/>
         </block>
         <block type="State>ExplodBindTime">
             <param name="ID" type="expi"/>
@@ -268,7 +268,7 @@
             <param name="value" type="expi"/>
         </block>
         <block type="State>FallEnvShake"/>
-        <block type="State>ForceFeedback">
+        <block type="State>ForceFeedback" deprecated="1.0">
             <param name="waveform" type="keyword" list="Sine,Square,SineSquare,Off"/>
             <param name="time" type="int"/>
             <param name="freq" type="ifloat3" optional="req,def,def,def"/>
@@ -373,7 +373,7 @@
             <param name="fall.recovertime" type="expi"/>
             <param name="fall.damage" type="expi"/>
             <param name="air.fall" type="expb"/>
-            <param name="forcenofall" type="expb"/>
+            <param name="forcenofall" type="expb" minver="1.0"/>
             <param name="down.velocity" type="exp2f" optional="req,def"/>
             <param name="down.hittime" type="expi"/>
             <param name="down.bounce" type="expb"/>
@@ -526,20 +526,20 @@
             <param name="pausemovetime" type="expi"/>
             <param name="ownpal" type="expb" minver="1.1"/>
             <param name="remappal" type="exp2i" optional="req,def" nil="true" minver="1.1"/>
-            <param name="afterimage.time" type="expi"/>
-            <param name="afterimage.length" type="expi"/>
-            <param name="afterimage.palcolor" type="expi"/>
-            <param name="afterimage.palinvertall" type="expb"/>
-            <param name="afterimage.palbright" type="exp3i" optional="req,def,def"/>
-            <param name="afterimage.palcontrast" type="exp3i" optional="req,def,def"/>
-            <param name="afterimage.palpostbright" type="exp3i" optional="req,def,def"/>
-            <param name="afterimage.paladd" type="exp3i" optional="req,def,def"/>
-            <param name="afterimage.palmul" type="exp3f" optional="req,def,def"/>
-            <param name="afterimage.timegap" type="expi"/>
-            <param name="afterimage.framegap" type="expi"/>
-            <param name="afterimage.trans" type="keyword" list="None,Add,Add1,Sub"/>
+            <param name="afterimage.time" type="expi" minver="WinBeta"/>
+            <param name="afterimage.length" type="expi" minver="WinBeta"/>
+            <param name="afterimage.palcolor" type="expi" minver="WinBeta"/>
+            <param name="afterimage.palinvertall" type="expb" minver="WinBeta"/>
+            <param name="afterimage.palbright" type="exp3i" optional="req,def,def" minver="WinBeta"/>
+            <param name="afterimage.palcontrast" type="exp3i" optional="req,def,def" minver="WinBeta"/>
+            <param name="afterimage.palpostbright" type="exp3i" optional="req,def,def" minver="WinBeta"/>
+            <param name="afterimage.paladd" type="exp3i" optional="req,def,def" minver="WinBeta"/>
+            <param name="afterimage.palmul" type="exp3f" optional="req,def,def" minver="WinBeta"/>
+            <param name="afterimage.timegap" type="expi" minver="WinBeta"/>
+            <param name="afterimage.framegap" type="expi" minver="WinBeta"/>
+            <param name="afterimage.trans" type="keyword" list="None,Add,Add1,Sub" minver="WinBeta"/>
         </block>
-        <block type="State>RemapPal">
+        <block type="State>RemapPal" minver="1.0">
             <param name="source" type="exp2i" optional="req,def"/>
             <param name="dest" type="exp2i" optional="req,def"/>
         </block>
@@ -575,6 +575,7 @@
             <param name="statetype" type="keyword" list="S,C,A,L"/>
             <param name="movetype" type="keyword" list="I,A,H"/>
             <param name="physics" type="keyword" list="S,C,A,N"/>
+            <param name="value" type="keyword" list="S,C,A,L"/>
         </block>
         <block type="State>StopSnd">
             <param name="channel" type="expi" required="true"/>
@@ -622,7 +623,7 @@
             <param name="ID" type="expi"/>
         </block>
         <block type="State>TargetVelSet:TargetVelAdd"/>
-        <block type="State>Trans">
+        <block type="State>Trans" minver="WinBeta">
             <param name="trans" type="keyword" required="true" list="Default,None,Add,AddAlpha,Add1,Sub"/>
             <param name="alpha" type="exp2i" optional="req,def"/>
         </block>
@@ -665,9 +666,7 @@
             <param name="pos" type="exp2f" optional="req,def"/>
             <param name="scale" type="expf"/>
             <param name="lag" type="expf"/>
-            <param name="camerabound" type="expb"/>
             <param name="time" type="expi"/>
-            <param name="stagebound" type="expb"/>
         </block>
     </file>
     <file type="command">
@@ -676,7 +675,7 @@
             <param name="name" type="string" required="true"/>
             <param name="command" type="keyseq" required="true"/>
             <param name="time" type="int"/>
-            <param name="buffer.time" type="int"/>
+            <param name="buffer.time" type="int" minver="WinBeta"/>
         </block>
         <block type="Remap" minver="WinBeta">
             <param name="x" type="keyword" list="x,y,z,a,b,c,s"/>
@@ -687,7 +686,7 @@
             <param name="c" type="keyword" list="x,y,z,a,b,c,s"/>
             <param name="s" type="keyword" list="x,y,z,a,b,c,s"/>
         </block>
-        <block type="Defaults">
+        <block type="Defaults" minver="WinBeta">
             <param name="command.time" type="int"/>
             <param name="command.buffer.time" type="int"/>
         </block>
@@ -721,7 +720,7 @@
         <block type="State>Explod:state.Explod"/>
         <block type="State>ExplodBindTime:state.ExplodBindTime"/>
         <block type="State>FallEnvShake:state.FallEnvShake"/>
-        <block type="State>ForceFeedback:state.ForceFeedback"/>
+        <block type="State>ForceFeedback:state.ForceFeedback" deprecated="1.0"/>
         <block type="State>GameMakeAnim:state.GameMakeAnim" deprecated="1.0"/>
         <block type="State>Gravity:state.Gravity"/>
         <block type="State>Helper:state.Helper"/>
@@ -753,7 +752,7 @@
         <block type="State>PowerAdd:state.PowerAdd"/>
         <block type="State>PowerSet:state.PowerSet"/>
         <block type="State>Projectile:state.Projectile"/>
-        <block type="State>RemapPal:state.RemapPal"/>
+        <block type="State>RemapPal:state.RemapPal" minver="1.0"/>
         <block type="State>RemoveExplod:state.RemoveExplod"/>
         <block type="State>ReversalDef:state.ReversalDef"/>
         <block type="State>ScreenBound:state.ScreenBound"/>
@@ -771,7 +770,7 @@
         <block type="State>TargetState:state.TargetState"/>
         <block type="State>TargetVelAdd:state.TargetVelAdd"/>
         <block type="State>TargetVelSet:state.TargetVelSet"/>
-        <block type="State>Trans:state.Trans"/>
+        <block type="State>Trans:state.Trans" minver="WinBeta"/>
         <block type="State>Turn:state.Turn"/>
         <block type="State>VarAdd:state.VarAdd"/>
         <block type="State>VarRandom:state.VarRandom"/>
@@ -820,12 +819,12 @@
             <param name="p2starty" type="float"/>
             <param name="p1facing" type="int"/>
             <param name="p2facing" type="int"/>
-            <param name="p3startx" type="float" minver="1.1"/>
-            <param name="p3starty" type="float" minver="1.1"/>
-            <param name="p3facing" type="int" minver="1.1"/>
-            <param name="p4startx" type="float" minver="1.1"/>
-            <param name="p4starty" type="float" minver="1.1"/>
-            <param name="p4facing" type="int" minver="1.1"/>
+            <param name="p3startx" type="float" minver="1.0"/>
+            <param name="p3starty" type="float" minver="1.0"/>
+            <param name="p3facing" type="int" minver="1.0"/>
+            <param name="p4startx" type="float" minver="1.0"/>
+            <param name="p4starty" type="float" minver="1.0"/>
+            <param name="p4facing" type="int" minver="1.0"/>
             <param name="leftbound" type="float"/>
             <param name="rightbound" type="float"/>
             <param name="p1startz" type="float" deprecated="1.0"/>
@@ -848,16 +847,16 @@
             <param name="hires" type="int" deprecated="1.0"/>
         </block>
         <block type="Shadow">
-            <param name="intensity" type="int"/>
+            <param name="intensity" type="int" minver="WinBeta"/>
             <param name="color" type="int3" optional="req,def,def" deprecated="1.1"/>
             <param name="yscale" type="float"/>
-            <param name="fade.range" type="int2" optional="req,def"/>
+            <param name="fade.range" type="int2" optional="req,def" minver="WinBeta"/>
             <param name="xshear" type="float" minver="1.1"/>
             <param name="reflect" type="int" deprecated="WinBeta"/>
         </block>
         <block type="Reflection" minver="WinBeta">
             <param name="reflect" type="int"/>
-            <param name="intensity" type="int" minver="1.0"/>
+            <param name="intensity" type="int"/>
         </block>
         <block type="Scaling" deprecated="1.0">
             <param name="topz" type="float"/>
@@ -867,7 +866,7 @@
         </block>
         <block type="Music">
             <param name="bgmusic" type="ustring"/>
-            <param name="bgvolume" type="int"/>
+            <param name="bgvolume" type="int" deprecated="1.0"/>
             <param name="bgmvolume" type="int" minver="1.0"/>
             <param name="bgmloopstart" type="int" minver="1.0"/>
             <param name="bgmloopend" type="int" minver="1.0"/>
@@ -886,7 +885,7 @@
             <param name="tile" type="int2" optional="req,def"/>
             <param name="tilespacing" type="int2" optional="req,def"/>
             <param name="trans" type="keyword" list="Default,None,Add,AddAlpha,Add1,Sub"/>
-            <param name="alpha" type="int2" optional="req,def" minver="1.0"/>
+            <param name="alpha" type="int2" optional="req,def" minver="WinBeta"/>
             <param name="id" type="int"/>
             <param name="positionlink" type="int"/>
             <param name="window" type="int4" deprecated="1.1"/>
@@ -2267,58 +2266,58 @@
             <param name="text.layerno" type="int"/>
             <param name="text.scale" type="float2" optional="req,def"/>
             <param name="displaytime" type="int"/>
-            <param name="team1.pos" type="float2" optional="req,def"/>
-            <param name="team1.start.x" type="float"/>
-            <param name="team1.counter.anim" type="int"/>
-            <param name="team1.counter.spr" type="int2" optional="req,def"/>
-            <param name="team1.counter.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
-            <param name="team1.counter.text" type="ustring"/>
-            <param name="team1.counter.offset" type="float2" optional="req,def"/>
-            <param name="team1.counter.displaytime" type="int"/>
-            <param name="team1.counter.facing" type="int"/>
-            <param name="team1.counter.vfacing" type="int"/>
-            <param name="team1.counter.layerno" type="int"/>
-            <param name="team1.counter.scale" type="float2" optional="req,def"/>
-            <param name="team1.counter.shake" type="int"/>
-            <param name="team1.text.anim" type="int"/>
-            <param name="team1.text.spr" type="int2" optional="req,def"/>
-            <param name="team1.text.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
-            <param name="team1.text.text" type="ustring"/>
-            <param name="team1.text.offset" type="float2" optional="req,def"/>
-            <param name="team1.text.displaytime" type="int"/>
-            <param name="team1.text.facing" type="int"/>
-            <param name="team1.text.vfacing" type="int"/>
-            <param name="team1.text.layerno" type="int"/>
-            <param name="team1.text.scale" type="float2" optional="req,def"/>
-            <param name="team1.displaytime" type="int"/>
-            <param name="team2.pos" type="float2" optional="req,def"/>
-            <param name="team2.start.x" type="float"/>
-            <param name="team2.counter.anim" type="int"/>
-            <param name="team2.counter.spr" type="int2" optional="req,def"/>
-            <param name="team2.counter.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
-            <param name="team2.counter.text" type="ustring"/>
-            <param name="team2.counter.offset" type="float2" optional="req,def"/>
-            <param name="team2.counter.displaytime" type="int"/>
-            <param name="team2.counter.facing" type="int"/>
-            <param name="team2.counter.vfacing" type="int"/>
-            <param name="team2.counter.layerno" type="int"/>
-            <param name="team2.counter.scale" type="float2" optional="req,def"/>
-            <param name="team2.counter.shake" type="int"/>
-            <param name="team2.text.anim" type="int"/>
-            <param name="team2.text.spr" type="int2" optional="req,def"/>
-            <param name="team2.text.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
-            <param name="team2.text.text" type="ustring"/>
-            <param name="team2.text.offset" type="float2" optional="req,def"/>
-            <param name="team2.text.displaytime" type="int"/>
-            <param name="team2.text.facing" type="int"/>
-            <param name="team2.text.vfacing" type="int"/>
-            <param name="team2.text.layerno" type="int"/>
-            <param name="team2.text.scale" type="float2" optional="req,def"/>
-            <param name="team2.displaytime" type="int"/>
+            <param name="team1.pos" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team1.start.x" type="float" minver="1.0"/>
+            <param name="team1.counter.anim" type="int" minver="1.0"/>
+            <param name="team1.counter.spr" type="int2" optional="req,def" minver="1.0"/>
+            <param name="team1.counter.font" type="intvec" optional="req,def,def,def,def,def" max="6" minver="1.0"/>
+            <param name="team1.counter.text" type="ustring" minver="1.0"/>
+            <param name="team1.counter.offset" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team1.counter.displaytime" type="int" minver="1.0"/>
+            <param name="team1.counter.facing" type="int" minver="1.0"/>
+            <param name="team1.counter.vfacing" type="int" minver="1.0"/>
+            <param name="team1.counter.layerno" type="int" minver="1.0"/>
+            <param name="team1.counter.scale" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team1.counter.shake" type="int" minver="1.0"/>
+            <param name="team1.text.anim" type="int" minver="1.0"/>
+            <param name="team1.text.spr" type="int2" optional="req,def" minver="1.0"/>
+            <param name="team1.text.font" type="intvec" optional="req,def,def,def,def,def" max="6" minver="1.0"/>
+            <param name="team1.text.text" type="ustring" minver="1.0"/>
+            <param name="team1.text.offset" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team1.text.displaytime" type="int" minver="1.0"/>
+            <param name="team1.text.facing" type="int" minver="1.0"/>
+            <param name="team1.text.vfacing" type="int" minver="1.0"/>
+            <param name="team1.text.layerno" type="int" minver="1.0"/>
+            <param name="team1.text.scale" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team1.displaytime" type="int" minver="1.0"/>
+            <param name="team2.pos" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team2.start.x" type="float" minver="1.0"/>
+            <param name="team2.counter.anim" type="int" minver="1.0"/>
+            <param name="team2.counter.spr" type="int2" optional="req,def" minver="1.0"/>
+            <param name="team2.counter.font" type="intvec" optional="req,def,def,def,def,def" max="6" minver="1.0"/>
+            <param name="team2.counter.text" type="ustring" minver="1.0"/>
+            <param name="team2.counter.offset" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team2.counter.displaytime" type="int" minver="1.0"/>
+            <param name="team2.counter.facing" type="int" minver="1.0"/>
+            <param name="team2.counter.vfacing" type="int" minver="1.0"/>
+            <param name="team2.counter.layerno" type="int" minver="1.0"/>
+            <param name="team2.counter.scale" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team2.counter.shake" type="int" minver="1.0"/>
+            <param name="team2.text.anim" type="int" minver="1.0"/>
+            <param name="team2.text.spr" type="int2" optional="req,def" minver="1.0"/>
+            <param name="team2.text.font" type="intvec" optional="req,def,def,def,def,def" max="6" minver="1.0"/>
+            <param name="team2.text.text" type="ustring" minver="1.0"/>
+            <param name="team2.text.offset" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team2.text.displaytime" type="int" minver="1.0"/>
+            <param name="team2.text.facing" type="int" minver="1.0"/>
+            <param name="team2.text.vfacing" type="int" minver="1.0"/>
+            <param name="team2.text.layerno" type="int" minver="1.0"/>
+            <param name="team2.text.scale" type="float2" optional="req,def" minver="1.0"/>
+            <param name="team2.displaytime" type="int" minver="1.0"/>
         </block>
         <block type="Round">
             <param name="match.wins" type="int"/>
-            <param name="match.maxdrawgames" type="int"/>
+            <param name="match.maxdrawgames" type="int" minver="WinBeta"/>
             <param name="start.waittime" type="int"/>
             <param name="pos" type="float2" optional="req,def"/>
             <param name="round.time" type="int"/>
@@ -2751,8 +2750,8 @@
         <block type="Characters" raw="true"/>
         <block type="ExtraStages" raw="true"/>
         <block type="Options">
-            <param name="arcade.maxmatches" type="intvec" max="10"/>
-            <param name="team.maxmatches" type="intvec" max="10"/>
+            <param name="arcade.maxmatches" type="intvec" max="30"/>
+            <param name="team.maxmatches" type="intvec" max="30"/>
         </block>
     </file>
     <file type="motif">
@@ -2760,8 +2759,8 @@
         <block type="Info">
             <param name="name" type="string"/>
             <param name="author" type="string"/>
-            <param name="versiondate" type="ustring"/>
-            <param name="mugenversion" type="ustring"/>
+            <param name="versiondate" type="ustring" minver="1.0"/>
+            <param name="mugenversion" type="ustring" minver="1.0"/>
             <param name="localcoord" type="int2" minver="1.0"/>
         </block>
         <block type="Files">
@@ -2776,20 +2775,20 @@
         </block>
         <block type="Music">
             <param name="title.bgm" type="ustring"/>
-            <param name="title.bgm.volume" type="int"/>
+            <param name="title.bgm.volume" type="int" minver="1.0"/>
             <param name="title.bgm.loop" type="int"/>
-            <param name="title.bgm.loopstart" type="int"/>
-            <param name="title.bgm.loopend" type="int"/>
+            <param name="title.bgm.loopstart" type="int" minver="1.0"/>
+            <param name="title.bgm.loopend" type="int" minver="1.0"/>
             <param name="select.bgm" type="ustring"/>
-            <param name="select.bgm.volume" type="int"/>
+            <param name="select.bgm.volume" type="int" minver="1.0"/>
             <param name="select.bgm.loop" type="int"/>
-            <param name="select.bgm.loopstart" type="int"/>
-            <param name="select.bgm.loopend" type="int"/>
+            <param name="select.bgm.loopstart" type="int" minver="1.0"/>
+            <param name="select.bgm.loopend" type="int" minver="1.0"/>
             <param name="vs.bgm" type="ustring"/>
-            <param name="vs.bgm.volume" type="int"/>
+            <param name="vs.bgm.volume" type="int" minver="1.0"/>
             <param name="vs.bgm.loop" type="int"/>
-            <param name="vs.bgm.loopstart" type="int"/>
-            <param name="vs.bgm.loopend" type="int"/>
+            <param name="vs.bgm.loopstart" type="int" minver="1.0"/>
+            <param name="vs.bgm.loopend" type="int" minver="1.0"/>
             <param name="victory.bgm" type="ustring" minver="1.0"/>
             <param name="victory.bgm.volume" type="int" minver="1.0"/>
             <param name="victory.bgm.loop" type="int" minver="1.0"/>
@@ -2797,8 +2796,8 @@
             <param name="victory.bgm.loopend" type="int" minver="1.0"/>
         </block>
         <block type="Title Info">
-            <param name="fadein.time" type="int"/>
-            <param name="fadeout.time" type="int"/>
+            <param name="fadein.time" type="int" minver="WinBeta"/>
+            <param name="fadeout.time" type="int" minver="WinBeta"/>
             <param name="menu.pos" type="float2" optional="req,def"/>
             <param name="menu.item.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
             <param name="menu.item.active.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
@@ -2808,8 +2807,8 @@
             <param name="menu.itemname.teamarcade" type="ustring"/>
             <param name="menu.itemname.teamversus" type="ustring"/>
             <param name="menu.itemname.teamcoop" type="ustring"/>
-            <param name="menu.itemname.survival" type="ustring"/>
-            <param name="menu.itemname.survivalcoop" type="ustring"/>
+            <param name="menu.itemname.survival" type="ustring" minver="WinBeta"/>
+            <param name="menu.itemname.survivalcoop" type="ustring" minver="WinBeta"/>
             <param name="menu.itemname.training" type="ustring"/>
             <param name="menu.itemname.watch" type="ustring"/>
             <param name="menu.itemname.options" type="ustring"/>
@@ -2823,8 +2822,8 @@
             <param name="cancel.snd" type="int2" optional="req,def"/>
         </block>
         <block type="Select Info">
-            <param name="fadein.time" type="int"/>
-            <param name="fadeout.time" type="int"/>
+            <param name="fadein.time" type="int" minver="WinBeta"/>
+            <param name="fadeout.time" type="int" minver="WinBeta"/>
             <param name="rows" type="int"/>
             <param name="columns" type="int"/>
             <param name="wrapping" type="int"/>
@@ -2898,7 +2897,7 @@
             <param name="p1.name.vfacing" type="int"/>
             <param name="p1.name.layerno" type="int"/>
             <param name="p1.name.scale" type="float2" optional="req,def"/>
-            <param name="p1.name.spacing" type="float2" optional="req,def"/>
+            <param name="p1.name.spacing" type="float2" optional="req,def" minver="1.0"/>
             <param name="p1.teammenu.pos" type="float2" optional="req,def"/>
             <param name="p1.teammenu.move.snd" type="int2" optional="req,def"/>
             <param name="p1.teammenu.value.snd" type="int2" optional="req,def"/>
@@ -3015,7 +3014,7 @@
             <param name="p2.name.vfacing" type="int"/>
             <param name="p2.name.layerno" type="int"/>
             <param name="p2.name.scale" type="float2" optional="req,def"/>
-            <param name="p2.name.spacing" type="float2" optional="req,def"/>
+            <param name="p2.name.spacing" type="float2" optional="req,def" minver="1.0"/>
             <param name="p2.teammenu.pos" type="float2" optional="req,def"/>
             <param name="p2.teammenu.move.snd" type="int2" optional="req,def"/>
             <param name="p2.teammenu.value.snd" type="int2" optional="req,def"/>
@@ -3096,27 +3095,28 @@
             <param name="sysexplod*.vfacing" type="int"/>
             <param name="sysexplod*.layerno" type="int"/>
             <param name="sysexplod*.scale" type="float2" optional="req,def"/>
+            <param name="sysexplod*.angle" type="float" minver="1.1"/>
         </block>
         <!-- pX.pos and pX.name.pos are the names pX.offset and pX.name.offset had before 1.0 RC1. The engine still reads them. -->
         <block type="VS Screen">
             <param name="time" type="int"/>
-            <param name="fadein.time" type="int"/>
-            <param name="fadeout.time" type="int"/>
-            <param name="match.anim" type="int"/>
-            <param name="match.spr" type="int2" optional="req,def"/>
-            <param name="match.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
-            <param name="match.text" type="ustring"/>
-            <param name="match.offset" type="float2" optional="req,def"/>
-            <param name="match.displaytime" type="int"/>
-            <param name="match.facing" type="int"/>
-            <param name="match.vfacing" type="int"/>
-            <param name="match.layerno" type="int"/>
-            <param name="match.scale" type="float2" optional="req,def"/>
+            <param name="fadein.time" type="int" minver="WinBeta"/>
+            <param name="fadeout.time" type="int" minver="WinBeta"/>
+            <param name="match.anim" type="int" minver="1.0"/>
+            <param name="match.spr" type="int2" optional="req,def" minver="1.0"/>
+            <param name="match.font" type="intvec" optional="req,def,def,def,def,def" max="6" minver="1.0"/>
+            <param name="match.text" type="ustring" minver="1.0"/>
+            <param name="match.offset" type="float2" optional="req,def" minver="1.0"/>
+            <param name="match.displaytime" type="int" minver="1.0"/>
+            <param name="match.facing" type="int" minver="1.0"/>
+            <param name="match.vfacing" type="int" minver="1.0"/>
+            <param name="match.layerno" type="int" minver="1.0"/>
+            <param name="match.scale" type="float2" optional="req,def" minver="1.0"/>
             <param name="p1.anim" type="int"/>
             <param name="p1.spr" type="int2" optional="req,def"/>
             <param name="p1.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
             <param name="p1.text" type="ustring"/>
-            <param name="p1.offset" type="float2" optional="req,def"/>
+            <param name="p1.offset" type="float2" optional="req,def" minver="1.0"/>
             <param name="p1.displaytime" type="int"/>
             <param name="p1.facing" type="int"/>
             <param name="p1.vfacing" type="int"/>
@@ -3128,19 +3128,19 @@
             <param name="p1.name.spr" type="int2" optional="req,def"/>
             <param name="p1.name.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
             <param name="p1.name.text" type="ustring"/>
-            <param name="p1.name.offset" type="float2" optional="req,def"/>
+            <param name="p1.name.offset" type="float2" optional="req,def" minver="1.0"/>
             <param name="p1.name.displaytime" type="int"/>
             <param name="p1.name.facing" type="int"/>
             <param name="p1.name.vfacing" type="int"/>
             <param name="p1.name.layerno" type="int"/>
             <param name="p1.name.scale" type="float2" optional="req,def"/>
-            <param name="p1.name.spacing" type="float2" optional="req,def"/>
+            <param name="p1.name.spacing" type="float2" optional="req,def" minver="1.0"/>
             <param name="p1.name.pos" type="float2" optional="req,def" deprecated="1.0"/>
             <param name="p2.anim" type="int"/>
             <param name="p2.spr" type="int2" optional="req,def"/>
             <param name="p2.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
             <param name="p2.text" type="ustring"/>
-            <param name="p2.offset" type="float2" optional="req,def"/>
+            <param name="p2.offset" type="float2" optional="req,def" minver="1.0"/>
             <param name="p2.displaytime" type="int"/>
             <param name="p2.facing" type="int"/>
             <param name="p2.vfacing" type="int"/>
@@ -3152,13 +3152,13 @@
             <param name="p2.name.spr" type="int2" optional="req,def"/>
             <param name="p2.name.font" type="intvec" optional="req,def,def,def,def,def" max="6"/>
             <param name="p2.name.text" type="ustring"/>
-            <param name="p2.name.offset" type="float2" optional="req,def"/>
+            <param name="p2.name.offset" type="float2" optional="req,def" minver="1.0"/>
             <param name="p2.name.displaytime" type="int"/>
             <param name="p2.name.facing" type="int"/>
             <param name="p2.name.vfacing" type="int"/>
             <param name="p2.name.layerno" type="int"/>
             <param name="p2.name.scale" type="float2" optional="req,def"/>
-            <param name="p2.name.spacing" type="float2" optional="req,def"/>
+            <param name="p2.name.spacing" type="float2" optional="req,def" minver="1.0"/>
             <param name="p2.name.pos" type="float2" optional="req,def" deprecated="1.0"/>
         </block>
         <block type="Demo Mode">
@@ -3168,7 +3168,7 @@
             <param name="title.waittime" type="int"/>
             <param name="fight.endtime" type="int"/>
             <param name="fight.playbgm" type="int"/>
-            <param name="fight.stopbgm" type="int"/>
+            <param name="fight.stopbgm" type="int" minver="1.0"/>
             <param name="fight.bars.display" type="int"/>
             <param name="intro.waitcycles" type="int"/>
             <param name="debuginfo" type="int"/>
@@ -3294,7 +3294,7 @@
             <param name="enabled" type="int"/>
             <param name="storyboard" type="file"/>
         </block>
-        <block type="Survival Results Screen">
+        <block type="Survival Results Screen" minver="WinBeta">
             <param name="enabled" type="int"/>
             <param name="fadein.time" type="int"/>
             <param name="show.time" type="int"/>
@@ -3459,11 +3459,11 @@
     <file type="storyboard">
         <!-- Storyboard (cutscene) definition -->
         <block type="Info">
-            <param name="localcoord" type="int2"/>
+            <param name="localcoord" type="int2" minver="1.0"/>
         </block>
         <block type="SceneDef">
             <param name="spr" type="file" required="true"/>
-            <param name="snd" type="file"/>
+            <param name="snd" type="file" minver="1.0"/>
             <param name="font*" type="file" minver="1.0"/>
             <param name="startscene" type="int"/>
         </block>
@@ -3481,7 +3481,7 @@
             <param name="layer*.textdelay" type="int" minver="1.0"/>
             <param name="layer*.offset" type="float2" optional="req,def"/>
             <param name="layer*.starttime" type="int"/>
-            <param name="layer*.endtime" type="int"/>
+            <param name="layer*.endtime" type="int" minver="1.0"/>
             <param name="sound*.value" type="int2" optional="req,def" minver="1.0"/>
             <param name="sound*.starttime" type="int" minver="1.0"/>
             <param name="sound*.volumescale" type="float" minver="1.0"/>
@@ -3489,6 +3489,8 @@
             <param name="sound*.pan" type="int" minver="1.0"/>
             <param name="bgm" type="ustring"/>
             <param name="bgm.loop" type="int"/>
+            <param name="bgm.loopstart" type="int" minver="1.0"/>
+            <param name="bgm.loopend" type="int" minver="1.0"/>
             <param name="window" type="int4"/>
             <param name="bg.name" type="ustring"/>
         </block>
@@ -3715,12 +3717,12 @@
     <trigger name="HitVel" type="keyword" list="X,Y" context="default"/>
     <trigger name="ID" context="default"/>
     <trigger name="IfElse" type="exp3" context="default"/>
-    <trigger name="InGuardDist" context="default"/>
+    <trigger name="InGuardDist" context="default" minver="WinBeta"/>
     <trigger name="IsHelper" type="expopt" context="default"/>
     <trigger name="IsHomeTeam" context="default"/>
     <trigger name="LeftEdge" context="default" minver="1.1"/>
     <trigger name="Life" context="default"/>
-    <trigger name="LifeMax" context="default"/>
+    <trigger name="LifeMax" context="default" minver="WinBeta"/>
     <trigger name="Ln" type="exp" context="default"/>
     <trigger name="Log" type="exp2" context="default"/>
     <trigger name="Lose" context="default"/>
@@ -3757,7 +3759,7 @@
     <trigger name="PlayerIDExist" type="exp" context="default"/>
     <trigger name="Pos" type="keyword" list="X,Y" context="default"/>
     <trigger name="Power" context="default"/>
-    <trigger name="PowerMax" context="default"/>
+    <trigger name="PowerMax" context="default" minver="WinBeta"/>
     <trigger name="PrevStateNo" context="default"/>
     <trigger name="ProjCancelTime" type="exp" context="default"/>
     <trigger name="ProjContact" type="opint" context="default"/>

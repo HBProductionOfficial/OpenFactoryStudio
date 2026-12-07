@@ -2,6 +2,7 @@
 
 #include "core/Version.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -38,6 +39,9 @@ QString UpdateChecker::releasesUrl() const
 
 void UpdateChecker::check(bool interactive)
 {
+    // Tests set OFS_NO_UPDATE_CHECK so a window they open never asks GitHub on its own.
+    if (!interactive && !replyOverride() && qEnvironmentVariableIsSet("OFS_NO_UPDATE_CHECK"))
+        return;
     if (const ReplyOverride& answer = replyOverride()) {
         // Answer later, like the network would.
         const Reply reply = answer(interactive);
@@ -94,6 +98,19 @@ void UpdateChecker::handle(const Reply& reply, bool interactive)
             !link.userInfo().isEmpty() || link.port() != -1 || !path.startsWith(releases) ||
             path.contains(QLatin1String("..")) || path.contains(QLatin1Char('\\')))
             url = releasesUrl();
+        m_assets.clear();
+        for (const QJsonValue& value : release.value(QStringLiteral("assets")).toArray()) {
+            const QJsonObject asset = value.toObject();
+            Updater::Asset file;
+            file.name = asset.value(QStringLiteral("name")).toString();
+            file.url = QUrl(asset.value(QStringLiteral("browser_download_url")).toString(), QUrl::StrictMode);
+            file.size = qint64(asset.value(QStringLiteral("size")).toDouble());
+            // The name becomes a file name in the temporary folder, so it is a plain one.
+            static const QRegularExpression plainName(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$"));
+            if (plainName.match(file.name).hasMatch() && !file.name.contains(QLatin1String("..")) &&
+                Updater::allowedUrl(file.url, false))
+                m_assets << file;
+        }
         Q_EMIT updateAvailable(tag, url, release.value(QStringLiteral("body")).toString());
     } else if (interactive) {
         Q_EMIT upToDate();

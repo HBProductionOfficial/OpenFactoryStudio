@@ -5,6 +5,7 @@
 #include "core/bg/BgRenderer.h"
 #include "core/bg/BgSimulator.h"
 
+#include <QElapsedTimer>
 #include <QPointer>
 #include <QSet>
 #include <QWidget>
@@ -114,6 +115,8 @@ private:
     int m_definition = -1;
     int m_controller = -1;
     int m_tick = 0;
+    QElapsedTimer m_clock; // since Play or resuming
+    qint64 m_ticksRun = 0;
     Mode m_mode = Mode::Stopped;
     QPointF m_camera;
     QSet<int> m_hidden;

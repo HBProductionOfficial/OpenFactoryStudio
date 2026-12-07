@@ -17,7 +17,7 @@ const char* kAir = "[Begin Action 0]\nClsn2Default: 1\n Clsn2[0] = -10,-60, 10,0
                    "Clsn1: 1\n Clsn1[0] = 0,-50, 40,-40\n200,1, 0,0, 3\n200,2, 0,0, 4\n\n"
                    "[Begin Action 5000]\nClsn2Default: 1\n Clsn2[0] = -10,-60, 10,0\n5000,0, 0,0, -1\n";
 
-QString states(const QString& hitdef)
+QString states(const QString& hitdef, const QString& trigger = QStringLiteral("time = 0"))
 {
     return QStringLiteral(
                "[Statedef 0]\ntype = S\nphysics = S\nanim = 0\nctrl = 1\nvelset = 0,0\n"
@@ -28,7 +28,7 @@ QString states(const QString& hitdef)
                "[State 150]\ntype = VarSet\ntrigger1 = time = 0\nv = 3\nvalue = 1\n"
                "[State 150, b]\ntype = ChangeState\ntrigger1 = time = 10\nvalue = 0\nctrl = 1\n"
                "[Statedef 200]\ntype = S\nmovetype = A\nphysics = S\nanim = 200\nctrl = 0\n"
-               "[State 200, Hit]\ntype = HitDef\ntrigger1 = time = 0\n%1\n"
+               "[State 200, Hit]\ntype = HitDef\ntrigger1 = %2\n%1\n"
                "[State 200, Contact]\ntype = VarSet\ntrigger1 = MoveHit = 1\nv = 9\nvalue = time\n"
                "[State 200, Guarded]\ntype = VarSet\ntrigger1 = MoveGuarded\nv = 8\nvalue = 1\n"
                "[State 200, End]\ntype = ChangeState\ntrigger1 = AnimTime = 0\nvalue = 0\nctrl = 1\n"
@@ -40,7 +40,7 @@ QString states(const QString& hitdef)
                "[State 5001, a]\ntype = HitVelSet\ntrigger1 = time = 0\nx = 1\n"
                "[State 5001, b]\ntype = VarSet\ntrigger1 = time = 0\nv = 4\nvalue = vel x\n"
                "[State 5001, c]\ntype = ChangeState\ntrigger1 = HitOver\nvalue = 0\nctrl = 1\n")
-        .arg(hitdef);
+        .arg(hitdef, trigger);
 }
 
 const char* kHit = "attr = S, NA\ndamage = 50, 10\npausetime = 5, 8\nground.velocity = -4\n"
@@ -48,13 +48,13 @@ const char* kHit = "attr = S, NA\ndamage = 50, 10\npausetime = 5, 8\nground.velo
 
 struct Fight
 {
-    explicit Fight(const QString& hitdef)
+    explicit Fight(const QString& hitdef, const QString& trigger = QStringLiteral("time = 0"))
         : match(3)
         , a(data, &match)
         , b(data, &match)
     {
         data.setAnimations(kAir);
-        data.addStates(states(hitdef));
+        data.addStates(states(hitdef, trigger));
         a.setPos({-20, 0});
         b.setPos({20, 0});
         b.setFacing(-1);
@@ -151,6 +151,19 @@ private Q_SLOTS:
             f.match.tick();
         QCOMPARE(f.b.stateNo(), 0);
         QVERIFY(f.b.ctrl());
+    }
+
+    void animElemHitsOnce()
+    {
+        // The attacker still animates on the tick its hit lands, as in M.U.G.E.N.
+        Fight f(kHit, QStringLiteral("AnimElem = 2"));
+        QVERIFY(f.untilHit() > 0);
+        QCOMPARE(f.b.life(), 950);
+        QCOMPARE(f.a.anim().animElemTime(2), 1);
+        for (int i = 0; i < 40 && f.a.stateNo() == 200; ++i)
+            f.match.tick();
+        QCOMPARE(f.a.stateNo(), 0);
+        QCOMPARE(f.b.life(), 950);
     }
 
     void guard()

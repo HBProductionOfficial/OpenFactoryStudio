@@ -9,29 +9,65 @@
 <nav class="top"><a href="index.html">Contents</a></nav>
 <h1>Sprites</h1>
 
-<p>The Sprites editor shows a sprite file (SFF v1, v2.0 and v2.01) one sprite at a time. A cross on the
-workspace marks the sprite's axis. In the left panel you pick the sprite and edit its group, number and
-axis.</p>
+<p>The Sprites editor shows a sprite file (SFF v1, v2.0 or v2.01) one sprite at a time. A cross on the
+workspace marks the sprite's axis. In the left panel you pick a sprite and change its group, number and
+axis, or you can drag the sprite to move its axis.</p>
 
 <h2>Sprites</h2>
 <ul>
-  <li><b>Add</b> sprites from PNG, PCX, BMP or GIF images, <b>Change</b> a sprite's image, <b>Delete</b>,
-  <b>Duplicate</b> (the copy uses the same image), <b>Resize</b>, <b>Crop</b>, rotate and flip.</li>
-  <li>For a whole group you can rename or delete it, align the axes, or move all the axes together.</li>
-  <li><b>Save as</b> asks which sprite file version to use.</li>
-  <li><b>Sprite explorer</b> (the Thumbnails panel) shows the sprites of a group as thumbnails.</li>
-  <li>You can export sprite lists for SprMaker2 and import them back.</li>
+  <li><b>Add</b> brings in sprites from PNG, PCX, BMP or GIF images. <b>Change image</b> swaps a sprite's
+  picture. It asks whether to crop the new picture's see-through border, which palette it gets, and, for a
+  sprite that shares its picture with others, whether they all get the new one.</li>
+  <li><b>Delete</b> and <b>Duplicate</b> work on the current sprite. A duplicate shares the picture of the
+  sprite it came from.</li>
+  <li><b>Resize</b>, <b>Crop image</b>, <b>Rotate</b>, <b>Flip horizontally</b> and <b>Flip
+  vertically</b> change the picture itself.</li>
+  <li>For a whole group, there's <b>Rename group</b> and <b>Delete group</b>.</li>
+  <li><b>Move left</b>, <b>Move up</b> and the other Move commands nudge the sprite by 1 pixel. The Align
+  commands, like <b>Align top left</b>, line it up with the guide lines. The <b>Alignment Tool</b> helps
+  you line sprites up with each other.</li>
+  <li><b>Sprites &gt; Switch to the frame's sprite</b> shows the sprite of the current frame in the
+  Animations editor.</li>
+  <li><b>Import from another project</b> copies sprites from another open project. <b>Export</b> writes the sprites with a Fighter Factory list
+  (.ffe) or a SprMaker2 project (.def), and <b>Import</b> reads a Fighter Factory list back.</li>
+  <li><b>Save as</b> asks which sprite file version to save.</li>
 </ul>
+<p>The <b>Sprite explorer</b> on the right shows the sprites of a group as thumbnails.</p>
 
 <h2>Palettes</h2>
-<p>The Palettes panel shows the palettes in the file and the palette of the current sprite. You can edit,
-move, exchange and replace colors. You can add palettes from ACT, PAL, PCX, PNG, GIF, BMP, ACO and ASE
-files, save them as ACT, switch them between 32 and 256 colors, and remap them.
-<b>Tools &gt; Advanced palette editor</b> works on palettes and images side by side.</p>
+<p>The Palettes panel on the right shows the palettes in the file. With <b>Switch to the sprite
+palette</b> on, it follows the palette of the current sprite.</p>
+<ul>
+  <li>Click a color to select it, and Ctrl+click or Shift+click to select more. Double-click a color to
+  change it, or drag it onto another slot.</li>
+  <li>You can add palettes from ACT, PAL, PCX, PNG, GIF, BMP, ACO and ASE files and save them as ACT.
+  <b>Switch color count</b> flips a palette between 32 and 256 colors, and <b>Remap</b> opens the palette
+  Remap tool.</li>
+  <li><b>Clear all unused</b> and <b>Remove all duplicates</b> tidy up the list. They leave alone the
+  palettes your code switches to by number, like the ones RemapPal uses and a character's colors in group
+  1.</li>
+</ul>
+<p>For bigger palette jobs, <b>Tools &gt; Advanced palette editor</b> shows a sprite and a free image side
+by side, each with its own palette.</p>
 
 <h2>Image editor</h2>
-<p>In the image editor you edit a sprite in layers, with blend modes and ten tools: moving, selections,
-magic wand, color picker, pen, eraser, remap pen and paint bucket. <b>Save image changes</b> puts the
-picture back into the sprite. You can also save layers as new sprites.</p>
+<p>The image editor works on a sprite's picture in layers, with blend modes. It has ten tools: Move
+canvas, Move selection, Rectangle selection, Free selection, Magic Wand, Color picker, Pen, Eraser, Remap
+pen and Paint bucket.</p>
+<ul>
+  <li>Layers can be added, duplicated, deleted and merged (<b>Merge visible</b> or <b>Merge all</b>). In
+  the Sprite explorer, <b>Add selected as layers</b> brings other sprites in as layers, and the aligned
+  version lines them up.</li>
+  <li><b>Save image changes</b> puts the picture back into the sprite. <b>Save visible as sprites</b> turns
+  the visible layers into new sprites.</li>
+  <li><b>Original</b> splits the view, with the picture at its original size on the left, so you can see
+  it at its real size while you work zoomed in.</li>
+</ul>
+
+<h2>Pictures stored twice</h2>
+<p>A sprite file often has the same picture saved more than once. <b>Sprites &gt; Link identical
+sprites</b> finds those and makes them share one picture, so the file gets smaller and nothing changes on
+screen. <a href="cleanup.html">Cleaning up a project</a> explains it, along with the other cleanup
+tools.</p>
 </body>
 </html>

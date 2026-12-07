@@ -17,6 +17,7 @@
 #include "core/project/ProjectFile.h"
 #include "core/settings/Config.h"
 #include "core/settings/History.h"
+#include "core/settings/KeptItems.h"
 #include "core/settings/SettingsFiles.h"
 #include "core/settings/ShortcutSettings.h"
 #include "core/text/Encodings.h"
@@ -47,6 +48,7 @@ AppContext::AppContext(QObject* parent)
     , m_config(new Config(this))
     , m_shortcuts(new ShortcutSettings(this))
     , m_history(new History(this))
+    , m_keptItems(new KeptItems(this))
     , m_tasks(new TaskList(this))
     , m_actions(new ActionRegistry(this))
     , m_controls(new ControlRegistry(m_actions))
@@ -90,6 +92,7 @@ void AppContext::loadSettings()
     m_shortcuts->load(SettingsFiles::shortcuts(data), SettingsFiles::shortcuts(user));
     m_history->setMaxEntries(m_config->intValue(QStringLiteral("max_history"), 32));
     m_history->load(SettingsFiles::history(user));
+    m_keptItems->load(SettingsFiles::optimize(user));
     m_theme->setSearchDirs({user, data});
     for (auto it = m_engineConfigs.cbegin(); it != m_engineConfigs.cend(); ++it)
         RunConfiguration::loadEngineSettings(*it.value(), engineConfigDefaultsPath(it.key()),

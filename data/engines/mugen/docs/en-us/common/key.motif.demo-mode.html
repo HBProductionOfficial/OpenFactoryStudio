@@ -1,0 +1,27 @@
+<h2>[Demo Mode]</h2>
+<p>The [Demo Mode] section of system.def sets up the demo fights that start on their own when the title screen is left alone for a while. Two characters run by the computer fight, and then the game goes back to the title screen.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 turns demo mode on and 0 turns it off.</td></tr>
+<tr><td><a name="param-select.enabled"></a><b>select.enabled</b></td><td>0 or 1</td><td>1 shows the character select screen before a demo fight. Stock screenpacks use 0.</td></tr>
+<tr><td><a name="param-vsscreen.enabled"></a><b>vsscreen.enabled</b></td><td>0 or 1</td><td>1 shows the versus screen before a demo fight. Stock screenpacks use 0.</td></tr>
+<tr><td><a name="param-title.waittime"></a><b>title.waittime</b></td><td>integer</td><td>How long the title screen waits before a demo starts, in ticks. 600 is ten seconds.</td></tr>
+<tr><td><a name="param-fight.endtime"></a><b>fight.endtime</b></td><td>integer</td><td>How long a demo fight runs before the game goes back to the title screen, in ticks.</td></tr>
+<tr><td><a name="param-fight.playbgm"></a><b>fight.playbgm</b></td><td>0 or 1</td><td>1 plays the fight's own music during a demo fight. With 0, fight.stopbgm decides what happens to the title music.</td></tr>
+<tr><td><a name="param-fight.stopbgm"></a><b>fight.stopbgm</b></td><td>0 or 1 <i>(1.0 and later)</i></td><td>1 stops the title music when a demo fight starts, and 0 keeps it playing through the demo. It only matters when fight.playbgm is 0.</td></tr>
+<tr><td><a name="param-fight.bars.display"></a><b>fight.bars.display</b></td><td>0 or 1</td><td>1 shows the life bars during demo fights and 0 hides them.</td></tr>
+<tr><td><a name="param-intro.waitcycles"></a><b>intro.waitcycles</b></td><td>integer</td><td>How many demo cycles go by before the intro storyboard plays again.</td></tr>
+<tr><td><a name="param-debuginfo"></a><b>debuginfo</b></td><td>0 or 1</td><td>0 hides the debug info during demo fights. It only matters when M.U.G.E.N runs in debug mode.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Demo Mode]
+enabled = 1
+select.enabled = 0
+vsscreen.enabled = 1
+title.waittime = 900
+fight.endtime = 1800
+fight.playbgm = 1
+fight.stopbgm = 1
+fight.bars.display = 1
+intro.waitcycles = 2
+debuginfo = 0</pre>

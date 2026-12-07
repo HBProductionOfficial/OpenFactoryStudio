@@ -16,7 +16,7 @@ class OFS_CORE_EXPORT EngineManager : public QObject
 
 public:
     // Plugins built for another "apiVersion" in their JSON metadata are skipped.
-    static constexpr int ApiVersion = 1;
+    static constexpr int ApiVersion = 2;
 
     explicit EngineManager(QObject* parent = nullptr);
     ~EngineManager() override;

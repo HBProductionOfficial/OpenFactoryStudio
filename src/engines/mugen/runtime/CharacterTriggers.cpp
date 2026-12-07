@@ -2,6 +2,8 @@
 #include "engines/mugen/runtime/Character.h"
 #include "engines/mugen/runtime/CharacterDetail.h"
 
+#include <QRegularExpression>
+
 #include <algorithm>
 #include <cmath>
 
@@ -429,6 +431,18 @@ Value Character::trigger(const TriggerCall& call)
         return Value::boolean(false);
     case Trigger::AILevel:
         return Value::integer(aiLevel());
+    case Trigger::AILevelF:
+        return Value::real(float(aiLevel()));
+    case Trigger::Map:
+        return Value::real(m_maps.value(call.keyword, 0.0f));
+    case Trigger::MugenVersion: {
+        // Of the character itself, also in another's custom state. A date, which WinMUGEN characters have, is 0.
+        static const QRegularExpression version(QStringLiteral("^\\s*1\\.(\\d)"));
+        const QRegularExpressionMatch m = version.match(m_data.mugenVersion());
+        if (!m.hasMatch())
+            return Value::integer(0);
+        return Value::integer(call.keyword == QLatin1String("minor") ? m.captured(1).toInt() : 1);
+    }
     case Trigger::Command: {
         // A helper reads its player's commands with keyctrl only.
         const Character* reader = m_root ? m_root : this;

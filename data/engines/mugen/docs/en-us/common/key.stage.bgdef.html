@@ -1,0 +1,12 @@
+<h2>[BGdef]</h2>
+<p>The [BGdef] section starts the background part of a stage and names its sprite file. Every [BG], [BGCtrlDef], [BGCtrl] and [Begin Action] section after it belongs to the background. A stage needs exactly one [BGdef].</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-spr"></a><b>spr</b></td><td>file name, <b>required</b></td><td>The SFF file that holds the stage's sprites. Put it in the same folder as the .def file and write just its name, like kfm.sff.</td></tr>
+<tr><td><a name="param-bgclearcolor"></a><b>bgclearcolor</b></td><td>3 integers: red, green, blue</td><td>The color the screen is filled with before the background elements are drawn. Only the backgrounds of a screen pack or a storyboard have it, like [TitleBGdef], and the stock screen packs use 0,0,0, which is black.</td></tr>
+<tr><td><a name="param-debugbg"></a><b>debugbg</b></td><td>integer, 0 or 1</td><td>1 fills the screen with magenta before the stage is drawn, so holes in the background stand out. Set it back to 0 before you share the stage, since it slows the game down.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[BGdef]
+spr = pier.sff
+debugbg = 0</pre>

@@ -134,6 +134,55 @@ private Q_SLOTS:
         QCOMPARE(AirTransparency::parse("as128d64").source, 128);
         QCOMPARE(AirTransparency::parse("A1").mode, AirTransparency::Mode::Addition50);
         QCOMPARE(AirTransparency::parse("AS128D64").mode, AirTransparency::Mode::Addition);
+
+        for (const char* text : {"SS0D256", "SA", "SAS128D64", "S"})
+            QCOMPARE(AirTransparency::parse(QLatin1String(text)).text(), QLatin1String(text));
+        QCOMPARE(AirTransparency::parse("ss0d256").mode, AirTransparency::Mode::Subtraction);
+        QCOMPARE(AirTransparency::parse("SA").mode, AirTransparency::Mode::SubAdd);
+        QCOMPARE(AirTransparency::parse("SAS128D64").dest, 64);
+    }
+
+    // Ikemen GO's Copy Action: the action shows the frames of the one it copies, and they can't be edited there.
+    void copyAction()
+    {
+        QStringList lines = {"[Begin Action 20]",
+                             "20,0, 0,0, 5, , SS0D256",
+                             "20,1, 0,0, 5",
+                             "",
+                             "[Begin Action 100]",
+                             "Copy Action 20",
+                             "",
+                             "[Begin Action 101]",
+                             "Copy Action 100",
+                             "",
+                             "[Begin Action 102]",
+                             "Copy Action 7"};
+        const AirDocument doc = AirDocument::parse(lines);
+        QCOMPARE(doc.count(), 4);
+        const AirAnimation& copy = doc.animations().at(1);
+        QVERIFY(copy.isCopy());
+        QCOMPARE(copy.copyOf, 20);
+        QCOMPARE(copy.frames.size(), qsizetype(2));
+        QCOMPARE(copy.frames.at(0).transparency.text(), QStringLiteral("SS0D256"));
+        QCOMPARE(copy.frames.at(0).line, -1);
+        QCOMPARE(doc.animations().at(2).frames.size(), qsizetype(2)); // a copy of a copy
+        QVERIFY(doc.animations().at(3).frames.isEmpty());
+        QCOMPARE(doc.problems().size(), qsizetype(1));
+        QCOMPARE(doc.problems().first().line, 11);
+        QVERIFY(doc.problems().first().message.contains(QStringLiteral("no action 7")));
+
+        const QStringList before = lines;
+        AirFrame moved = copy.frames.at(0);
+        moved.x = 30;
+        AirEdits::setFrame(lines, 1, 0, moved);
+        AirEdits::deleteFrame(lines, 1, 0);
+        AirEdits::setLoopStart(lines, 1, 1, true);
+        AirEdits::align(lines, {1}, AirEdits::AlignOperation::OffsetAxis, 5, 5);
+        QCOMPARE(lines, before);
+        AirFrame first = doc.animations().at(0).frames.at(0);
+        first.x = 3;
+        AirEdits::setFrame(lines, 0, 0, first);
+        QCOMPARE(lines.at(1), QStringLiteral("20,0, 3,0, 5, , SS0D256"));
     }
 
     void headerAndFrameEdits()
@@ -359,6 +408,37 @@ private Q_SLOTS:
                  "[Begin Action 2]", "0,0, 0,0, 5"};
         QCOMPARE(AirEdits::optimize(lines), 5);
         QCOMPARE(lines, (QStringList{"[Begin Action 1]", "0,0, 0,0, 5", "", "[Begin Action 2]", "0,0, 0,0, 5"}));
+
+        lines = {"[Begin Action 1]",
+                 "Clsn1: 1",
+                 "  Clsn1[0] = 0, 0, 5, 5",
+                 "0,0, 0,0, 5",
+                 "Clsn1: 1",
+                 "  Clsn1[0] = 0, 0, 5, 5",
+                 "0,1, 0,0, 5",
+                 "",
+                 "; Old",
+                 ";[Begin Action 44]",
+                 ";0,0, 0,0, 3",
+                 ""};
+        const QList<AirEdits::OptimizeChange> changes = AirEdits::optimizeChanges(lines);
+        QCOMPARE(changes.size(), 2);
+        QCOMPARE(changes[0].kind, AirEdits::OptimizeChange::Kind::CommentedAnimation);
+        QCOMPARE(changes[0].animation, 44);
+        QCOMPARE(changes[0].removed, (QList<int>{8, 9, 10, 11}));
+        QCOMPARE(changes[1].kind, AirEdits::OptimizeChange::Kind::DefaultBoxes);
+        QCOMPARE(changes[1].animation, 1);
+        QCOMPARE(changes[1].boxType, 1);
+        QCOMPARE(changes[1].lastFrame, 1);
+        QCOMPARE(changes[1].firstLine(), 1);
+        QCOMPARE(changes[1].lastLine(), 5);
+        QStringList some = lines;
+        QCOMPARE(AirEdits::applyOptimize(some, {changes[1]}), 2);
+        QCOMPARE(some.at(1), QStringLiteral("Clsn1Default: 1"));
+        QVERIFY(some.contains(";[Begin Action 44]"));
+        QStringList all = lines;
+        QCOMPARE(AirEdits::applyOptimize(all, changes), AirEdits::optimize(lines));
+        QCOMPARE(all, lines);
     }
 
     void gif()

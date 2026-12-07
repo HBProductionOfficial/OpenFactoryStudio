@@ -50,6 +50,9 @@ Blend blendOf(const AirTransparency& frame, const QString& trans = QStringLitera
     case AirTransparency::Mode::Subtraction:
         b = {Blend::Kind::Sub, 256, 256};
         break;
+    case AirTransparency::Mode::SubAdd: // Ikemen GO's, shown as its added part
+        b = {Blend::Kind::Add, frame.source, frame.dest};
+        break;
     case AirTransparency::Mode::None:
         break;
     }

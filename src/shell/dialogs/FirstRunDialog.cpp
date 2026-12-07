@@ -71,6 +71,7 @@ QList<FirstRunDialog::Theme> FirstRunDialog::themes()
          QStringLiteral("Ultimate")},
         {tr("Classic"), QStringLiteral("Classic"), QStringLiteral("Classic"), QStringLiteral("Classic"),
          QStringLiteral("Classic")},
+        {tr("Aero"), QStringLiteral("Neo"), QStringLiteral("Nuvola"), QStringLiteral("Aero"), QStringLiteral("Aero")},
     };
 }
 
@@ -100,7 +101,7 @@ FirstRunDialog::FirstRunDialog(AppContext& context, QWidget* parent)
         button->setText(list[i].name);
         button->setAutoRaise(true);
         m_group->addButton(button, i);
-        grid->addWidget(button, i / 3, i % 3);
+        grid->addWidget(button, i / 4, i % 4);
     }
     m_group->setExclusive(true);
     selectTheme(0);

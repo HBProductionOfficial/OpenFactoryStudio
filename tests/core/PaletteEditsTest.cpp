@@ -129,9 +129,40 @@ private Q_SLOTS:
         QCOMPARE(doc.palettes().size(), 3);
         QCOMPARE(doc.findPalette(600, 1), -1);
         QCOMPARE(doc.sprites()[2].palette, doc.palettes()[0]);
+        // A palette the code switches to by its number stays.
+        doc = document();
+        const auto named600 = [](int group, int number) {
+            return group == 600 && number == 1;
+        };
+        QCOMPARE(PaletteEdits::removeDuplicates(doc, named600), 0);
+        QVERIFY(doc.findPalette(600, 1) >= 0);
+        // Sprites never move to a palette the code names, but a copy that no sprite uses can go.
+        doc = document();
+        doc.palettes() << SpriteDocument::makePalette(600, 3, ramp()) << SpriteDocument::makePalette(600, 4, ramp());
+        {
+            SpriteEntry user = doc.sprites()[2];
+            user.header.number = 1;
+            user.palette = doc.palettes()[5];
+            doc.sprites() << user;
+        }
+        const auto namedBoth = [](int group, int number) {
+            return group == 1 || (group == 600 && number == 1);
+        };
+        QCOMPARE(PaletteEdits::removeDuplicates(doc, namedBoth), 1);
+        QCOMPARE(doc.findPalette(600, 3), -1);
+        QVERIFY(doc.findPalette(600, 4) >= 0);
+        QCOMPARE(doc.sprites()[3].palette, doc.palettes()[doc.findPalette(600, 4)]);
 
         doc = document();
         doc.palettes() << SpriteDocument::makePalette(600, 3, ramp(3)) << SpriteDocument::makePalette(600, 4, ramp(4));
+        {
+            SpriteDocument named = doc;
+            QCOMPARE(
+                PaletteEdits::removeUnused(named, [](int group, int number) { return group == 600 && number == 4; }),
+                2);
+            QVERIFY(named.findPalette(600, 4) >= 0);
+            QCOMPARE(named.findPalette(600, 3), -1);
+        }
         QCOMPARE(PaletteEdits::removeUnused(doc), 3);
         QCOMPARE(doc.palettes().size(), 3);
         QCOMPARE(doc.findPalette(1, 2), 1);

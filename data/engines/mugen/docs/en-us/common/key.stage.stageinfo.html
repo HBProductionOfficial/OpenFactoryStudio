@@ -1,0 +1,21 @@
+<h2>[StageInfo]</h2>
+<p>The [StageInfo] section sets the floor level and the stage's coordinate space. It also has switches for turning the players around and for resetting the background between rounds.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-zoffset"></a><b>zoffset</b></td><td>integer</td><td>The floor level: how far down from the top of the screen the players stand. It's measured in the stage's units with the camera at its starting position, and a bigger number puts the floor lower. The name is a leftover from old versions and has nothing to do with z. The stock 320x240 stages use 190 or 200. Default 190 in the stage's units, whatever the localcoord, so a bigger stage needs its own value.</td></tr>
+<tr><td><a name="param-zoffsetlink"></a><b>zoffsetlink</b></td><td>integer</td><td>Makes the floor level follow the y position of the background element with this id. For example, link it to a dummy element that has sin.y, and the players bob up and down.</td></tr>
+<tr><td><a name="param-autoturn"></a><b>autoturn</b></td><td>integer</td><td>Leave it at 1 so the players turn to face each other. Other values cause problems. Keep the line in the file, because left out it counts as 0.</td></tr>
+<tr><td><a name="param-resetbg"></a><b>resetBG</b></td><td>integer, 0 or 1</td><td>1 resets the background between rounds. Its animations and background controllers start over each round. With 0 they keep going from where they were.</td></tr>
+<tr><td><a name="param-localcoord"></a><b>localcoord</b></td><td>2 integers <i>(1.0 and later)</i></td><td>The width and height of the stage's coordinate space. Positions in the stage are given in these units, so it also sets the resolution your sprites need. Common values are 320,240, 640,480, 1280,720 and 1920,1080. Default 320,240.</td></tr>
+<tr><td><a name="param-xscale"></a><b>xscale</b></td><td>float <i>(1.0 and later)</i></td><td>Horizontal scale for drawing the stage. It changes the size of sprites and animations, and it also scales positions and speeds. 1 is normal size. Default 1.</td></tr>
+<tr><td><a name="param-yscale"></a><b>yscale</b></td><td>float <i>(1.0 and later)</i></td><td>Vertical scale for drawing the stage. It works like xscale. Default 1.</td></tr>
+<tr><td><a name="param-hires"></a><b>hires</b></td><td>integer <i>(deprecated since 1.0)</i></td><td>An old unofficial switch for stages made with double-size sprites. 1.0 still reads hires = 1, but don't use it in new stages. Replace it with xscale = .5 and yscale = .5, then check your other values.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[StageInfo]
+zoffset = 200
+autoturn = 1
+resetBG = 1
+localcoord = 320, 240
+xscale = 1
+yscale = 1</pre>

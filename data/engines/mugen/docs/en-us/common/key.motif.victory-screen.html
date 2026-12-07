@@ -1,0 +1,61 @@
+<h2>[Victory Screen]</h2>
+<p>The [Victory Screen] section of system.def sets up the screen shown after the player wins a match in arcade mode. It shows the winner's portrait and name with a win quote, and it doesn't show after the last match. The background is made in [VictoryBGdef] and the [VictoryBG] sections after it.</p>
+<p><i>Available from M.U.G.E.N 1.0.</i></p>
+<p>The keys starting with p1 are always for the winner. The quote comes from the winner's [Quotes] section, either the one a VictoryQuote controller picked or one at random. Font numbers count the fonts in the [Files] section of system.def.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 shows the victory screen and 0 skips it. Before 1.1, a bug kept screenpacks from turning it off.</td></tr>
+<tr><td><a name="param-time"></a><b>time</b></td><td>integer</td><td>How long the victory screen stays up, in ticks. 60 ticks make a second.</td></tr>
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the screen takes to fade in.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the screen takes to fade out at the end.</td></tr>
+<tr><td><a name="param-pn.anim"></a><b>p1.anim</b></td><td>integer</td><td>An animation number for the winner's portrait element. Stock screenpacks leave it out and use p1.spr.</td></tr>
+<tr><td><a name="param-pn.spr"></a><b>p1.spr</b></td><td>sprite: group, number</td><td>Which of the winner's own sprites is used as the portrait, as group, number. Stock screenpacks use 9000,2, a sprite characters can add for this screen.</td></tr>
+<tr><td><a name="param-pn.font"></a><b>p1.font</b></td><td>font: number, bank, alignment</td><td>A font for the portrait element. Stock screenpacks leave it out, since the portrait is a sprite.</td></tr>
+<tr><td><a name="param-pn.text"></a><b>p1.text</b></td><td>text</td><td>Text for the portrait element. Stock screenpacks leave it out.</td></tr>
+<tr><td><a name="param-pn.offset"></a><b>p1.offset</b></td><td>2 numbers</td><td>Where the winner's portrait is drawn, as x, y on the screen.</td></tr>
+<tr><td><a name="param-pn.displaytime"></a><b>p1.displaytime</b></td><td>integer</td><td>How many ticks the winner's portrait stays on screen.</td></tr>
+<tr><td><a name="param-pn.facing"></a><b>p1.facing</b></td><td>1 or -1</td><td>-1 flips the portrait left to right, and 1 leaves it as it is.</td></tr>
+<tr><td><a name="param-pn.vfacing"></a><b>p1.vfacing</b></td><td>1 or -1</td><td>-1 flips the portrait upside down, and 1 leaves it as it is.</td></tr>
+<tr><td><a name="param-pn.layerno"></a><b>p1.layerno</b></td><td>integer</td><td>The layer the winner's portrait is drawn on.</td></tr>
+<tr><td><a name="param-pn.scale"></a><b>p1.scale</b></td><td>2 numbers</td><td>Scales the winner's portrait, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.window"></a><b>p1.window</b></td><td>4 integers</td><td>Only the part of the portrait inside this box is drawn, as x1, y1, x2, y2 on the screen.</td></tr>
+<tr><td><a name="param-pn.name.anim"></a><b>p1.name.anim</b></td><td>integer</td><td>An animation number for the name element. Stock screenpacks draw the name with p1.name.font.</td></tr>
+<tr><td><a name="param-pn.name.spr"></a><b>p1.name.spr</b></td><td>sprite: group, number</td><td>A sprite for the name element, as group, number. Stock screenpacks draw the name with p1.name.font.</td></tr>
+<tr><td><a name="param-pn.name.font"></a><b>p1.name.font</b></td><td>font: number, bank, alignment</td><td>The font for the winner's name, as font number, color bank, alignment.</td></tr>
+<tr><td><a name="param-pn.name.text"></a><b>p1.name.text</b></td><td>text</td><td>Text for the name element. The name comes from the character, so stock screenpacks leave it out.</td></tr>
+<tr><td><a name="param-pn.name.offset"></a><b>p1.name.offset</b></td><td>2 numbers</td><td>Where the winner's name is drawn, as x, y on the screen.</td></tr>
+<tr><td><a name="param-pn.name.displaytime"></a><b>p1.name.displaytime</b></td><td>integer</td><td>How many ticks the winner's name stays on screen.</td></tr>
+<tr><td><a name="param-pn.name.facing"></a><b>p1.name.facing</b></td><td>1 or -1</td><td>-1 flips the name element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-pn.name.vfacing"></a><b>p1.name.vfacing</b></td><td>1 or -1</td><td>-1 flips the name element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-pn.name.layerno"></a><b>p1.name.layerno</b></td><td>integer</td><td>The layer the winner's name is drawn on.</td></tr>
+<tr><td><a name="param-pn.name.scale"></a><b>p1.name.scale</b></td><td>2 numbers</td><td>Scales the winner's name, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-winquote.anim"></a><b>winquote.anim</b></td><td>integer</td><td>An animation for the win quote element, by its action number in system.def. Stock screenpacks draw the quote with winquote.font.</td></tr>
+<tr><td><a name="param-winquote.spr"></a><b>winquote.spr</b></td><td>sprite: group, number</td><td>A sprite for the win quote element, as group, number. Stock screenpacks draw the quote with winquote.font.</td></tr>
+<tr><td><a name="param-winquote.font"></a><b>winquote.font</b></td><td>font: number, bank, alignment</td><td>The font for the win quote, as font number, color bank, alignment. Quotes with letters outside ASCII need a TrueType font.</td></tr>
+<tr><td><a name="param-winquote.text"></a><b>winquote.text</b></td><td>text in double quotes</td><td>The quote shown when the winner doesn't have one, like "Winner!".</td></tr>
+<tr><td><a name="param-winquote.offset"></a><b>winquote.offset</b></td><td>2 numbers</td><td>Where the win quote starts, as x, y on the screen.</td></tr>
+<tr><td><a name="param-winquote.displaytime"></a><b>winquote.displaytime</b></td><td>integer</td><td>How many ticks the win quote element stays on screen.</td></tr>
+<tr><td><a name="param-winquote.facing"></a><b>winquote.facing</b></td><td>1 or -1</td><td>-1 flips the win quote element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-winquote.vfacing"></a><b>winquote.vfacing</b></td><td>1 or -1</td><td>-1 flips the win quote element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-winquote.layerno"></a><b>winquote.layerno</b></td><td>integer</td><td>The layer the win quote element is drawn on.</td></tr>
+<tr><td><a name="param-winquote.scale"></a><b>winquote.scale</b></td><td>2 numbers</td><td>Scales the win quote element, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-winquote.window"></a><b>winquote.window</b></td><td>4 integers</td><td>The area of the screen the win quote is drawn in, as x1, y1, x2, y2.</td></tr>
+<tr><td><a name="param-winquote.textwrap"></a><b>winquote.textwrap</b></td><td>one of: w, c, n</td><td>How the win quote breaks into lines when it's too long for winquote.window. Stock screenpacks use w, which wraps at the ends of words.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Victory Screen]
+enabled = 1
+time = 300
+fadein.time = 10
+fadeout.time = 20
+p1.spr = 9000,2
+p1.offset = 96,16
+p1.facing = 1
+p1.window = 0,0, 319,158
+p1.name.offset = 24,178
+p1.name.font = 3,0,1
+winquote.text = "Winner!"
+winquote.offset = 24,194
+winquote.font = 2,0,1
+winquote.window = 20,170, 300,228
+winquote.textwrap = w</pre>

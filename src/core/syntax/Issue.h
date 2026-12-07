@@ -21,6 +21,7 @@ struct Issue
     int column = 0;
     int length = 0; // 0 = to the end of the line
     QString message;
+    QString fix;  // the text that most likely belongs in place of the issue's text ("Time" for "Tiem")
     QString file; // absolute path, set when issues of several files are collected
 
     bool isError() const { return severity == Severity::Error; }

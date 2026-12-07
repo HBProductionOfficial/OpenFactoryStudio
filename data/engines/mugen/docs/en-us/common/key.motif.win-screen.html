@@ -1,0 +1,30 @@
+<h2>[Win Screen]</h2>
+<p>The [Win Screen] section of system.def sets up the screen shown when the player beats arcade mode, with the winner in a win pose and a line of text over it. It's skipped when the winning character has an ending of its own. The default ending and the end credits come after it, if they're turned on.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-enabled"></a><b>enabled</b></td><td>0 or 1</td><td>1 shows the win screen and 0 skips it.</td></tr>
+<tr><td><a name="param-fadein.time"></a><b>fadein.time</b></td><td>integer</td><td>How many ticks the win screen takes to fade in.</td></tr>
+<tr><td><a name="param-pose.time"></a><b>pose.time</b></td><td>integer</td><td>How long the winner's pose is shown, in ticks.</td></tr>
+<tr><td><a name="param-fadeout.time"></a><b>fadeout.time</b></td><td>integer</td><td>How many ticks the win screen takes to fade out.</td></tr>
+<tr><td><a name="param-wintext.anim"></a><b>wintext.anim</b></td><td>integer</td><td>An animation for the win text element, by its action number in system.def.</td></tr>
+<tr><td><a name="param-wintext.spr"></a><b>wintext.spr</b></td><td>sprite: group, number</td><td>A sprite for the win text element, as group, number in the screenpack's sprite file.</td></tr>
+<tr><td><a name="param-wintext.font"></a><b>wintext.font</b></td><td>font: number, bank, alignment</td><td>The font for the win text, as font number, color bank, alignment.</td></tr>
+<tr><td><a name="param-wintext.text"></a><b>wintext.text</b></td><td>text in double quotes</td><td>The text shown, like "Congratulations!".</td></tr>
+<tr><td><a name="param-wintext.offset"></a><b>wintext.offset</b></td><td>2 numbers</td><td>Where the win text element is drawn, as x, y on the screen.</td></tr>
+<tr><td><a name="param-wintext.displaytime"></a><b>wintext.displaytime</b></td><td>integer</td><td>How many ticks the win text stays on screen. Stock screenpacks use -1, which keeps it up for the whole screen.</td></tr>
+<tr><td><a name="param-wintext.facing"></a><b>wintext.facing</b></td><td>1 or -1</td><td>-1 flips the win text element left to right, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-wintext.vfacing"></a><b>wintext.vfacing</b></td><td>1 or -1</td><td>-1 flips the win text element upside down, and 1 leaves it as it is. Text doesn't flip.</td></tr>
+<tr><td><a name="param-wintext.layerno"></a><b>wintext.layerno</b></td><td>integer</td><td>The layer the win text is drawn on. Stock screenpacks use 2, which puts it in front of the stage's foreground.</td></tr>
+<tr><td><a name="param-wintext.scale"></a><b>wintext.scale</b></td><td>2 numbers</td><td>Scales the win text element, as x, y. Default 1,1.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Win Screen]
+enabled = 1
+wintext.text = "Congratulations!"
+wintext.font = 2,0,0
+wintext.offset = 160,72
+wintext.displaytime = -1
+wintext.layerno = 2
+fadein.time = 30
+pose.time = 360
+fadeout.time = 60</pre>

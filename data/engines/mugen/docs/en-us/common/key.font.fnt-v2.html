@@ -1,0 +1,23 @@
+<h2>[FNT v2]</h2>
+<p>The [FNT v2] section starts a font definition file, the .def file that describes a font in 1.0 and later. It holds the format version and the font's name, and the [Def] section after it sets up the font itself.</p>
+<p><i>Available from M.U.G.E.N 1.0.</i></p>
+<p>Versions before 1.0 use fonts made of a single .fnt file, and 1.0 still reads those too.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-fntversion"></a><b>fntversion</b></td><td>version number</td><td>The version of the font format. Always 2,00.</td></tr>
+<tr><td><a name="param-name"></a><b>name</b></td><td>text in double quotes</td><td>The font's name, in double quotes.</td></tr>
+<tr><td><a name="param-author"></a><b>author</b></td><td>text in double quotes</td><td>Who made the font, in double quotes. The stock TrueType fonts set it and the bitmap ones leave it out.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[FNT v2]
+fntversion = 2,00
+name = "Verdana Small"
+author = "Microsoft"
+
+[Def]
+type = truetype
+size = 8,16
+spacing = 1,2
+offset = 0,0
+file = verdana.ttf
+blend = 1</pre>

@@ -59,7 +59,8 @@ void BusyWindow::step()
 namespace {
 
 // Adds the (?) help button to each dialog when it is polished. The flag goes on the widget and on its native window,
-// which may already exist but is still hidden.
+// which may already exist but is still hidden. A dialog that can be maximized keeps that button instead, since Windows
+// never shows both.
 class HelpButtons final : public QObject
 {
 public:
@@ -71,7 +72,8 @@ protected:
         if (event->type() == QEvent::Polish) {
             auto* dialog = qobject_cast<QDialog*>(watched);
             if (dialog && dialog->isWindow() && !qobject_cast<QMessageBox*>(dialog) &&
-                !dialog->windowFlags().testFlag(Qt::WindowContextHelpButtonHint)) {
+                !dialog->windowFlags().testFlag(Qt::WindowContextHelpButtonHint) &&
+                !dialog->windowFlags().testFlag(Qt::WindowMaximizeButtonHint)) {
                 const Qt::WindowFlags flags = dialog->windowFlags() | Qt::WindowContextHelpButtonHint;
                 dialog->overrideWindowFlags(flags);
                 if (QWindow* window = dialog->windowHandle())

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-Memory maps for Debug > Start on Engine, one per engine version. "imports" names a library the
-engine's program loads, which tells which run configurations start that version.
+Memory maps for Debug > Start on Engine, one per engine version. "imports" names the libraries the
+engine's program loads, which tells which run configurations start that version. "stamp" is the link
+time in the program's header, for a map that only fits one build.
 Values are decimal. "player_*" names are offsets in a player's structure, the others offsets from
 game_base unless absolute="true". An empty value means unknown for that version (shown as N/A).
-type: int (32 bits, default), float, byte, string or pointer. count: length of an array, pointer
-table or string. enum: coded values, as "1:S,2:C". Checked against a running WinMUGEN.
+type: int (32 bits, default), float, double, byte, string or pointer. count: length of an array,
+pointer table or string. enum: coded values, as "1:S,2:C". via: the value is read past the pointer
+at this offset of the player's structure. A number is shown as (stored - minus + add) / divide, so
+positions and speeds read as the triggers give them. Checked against running copies of WinMUGEN,
+M.U.G.E.N 1.0 and 1.1 beta 1.
 -->
 <debug>
     <mugen version="winbeta" imports="alleg40.dll">
@@ -39,7 +43,7 @@ table or string. enum: coded values, as "1:S,2:C". Checked against a running Win
         <address name="player_damage" value=""/>
         <address name="player_fall_damage" value="4212"/>
         <address name="player_palette_no" value="5060"/>
-        <address name="player_pos_x" value="412" type="float"/>
+        <address name="player_pos_x" value="412" type="float" minus="screen_x" add="-160"/>
         <address name="player_pos_y" value="416" type="float"/>
         <address name="player_pos_freeze" value=""/>
         <address name="player_vel_x" value="436" type="float"/>
@@ -74,5 +78,141 @@ table or string. enum: coded values, as "1:S,2:C". Checked against a running Win
         <address name="player_fvar" value="3888" type="float" count="40"/>
         <address name="player_isys_var" value="4048" count="5"/>
         <address name="player_sys_fvar" value="4068" type="float" count="5"/>
+    </mugen>
+    <mugen version="1.0" imports="sdl.dll" stamp="1295346964">
+        <address name="game_base" value="5418692" absolute="true" type="pointer"/>
+        <address name="game_time" value="61356"/>
+        <address name="pause" value="5421392" absolute="true" type="byte"/>
+        <address name="frame_paused" value="61376" type="byte"/>
+        <address name="debug_target" value=""/>
+        <address name="debug_mode" value=""/>
+        <address name="cmd_buffer" value="" absolute="true"/>
+        <address name="cmd_current" value="" absolute="true"/>
+        <address name="cmd_last" value="" absolute="true"/>
+        <address name="screen_x" value="61436" type="float"/>
+        <address name="screen_y" value="61440" type="float"/>
+        <address name="players" value="62264" type="pointer" count="64"/>
+        <address name="player_active" value="432"/>
+        <address name="player_id" value="4"/>
+        <address name="player_helper_id" value="5236"/>
+        <address name="player_team" value="12"/>
+        <address name="player_parent" value="5240"/>
+        <address name="player_root" value="5248" type="pointer"/>
+        <address name="player_name" value="32" type="string" count="48"/>
+        <address name="player_scale" value="164" type="float" via="0"/>
+        <address name="player_alive" value="3712"/>
+        <address name="player_visible" value=""/>
+        <address name="player_unhitable_time" value="4192"/>
+        <address name="player_life" value="440"/>
+        <address name="player_power" value="464"/>
+        <address name="player_power_level" value="476"/>
+        <address name="player_facing" value="488"/>
+        <address name="player_spr_priority" value=""/>
+        <address name="player_damage" value=""/>
+        <address name="player_fall_damage" value="4300"/>
+        <address name="player_palette_no" value="5152"/>
+        <address name="player_pos_x" value="500" type="float" minus="screen_x" divide="player_scale"/>
+        <address name="player_pos_y" value="504" type="float" divide="player_scale"/>
+        <address name="player_pos_freeze" value=""/>
+        <address name="player_vel_x" value="516" type="float" divide="player_scale"/>
+        <address name="player_vel_y" value="520" type="float" divide="player_scale"/>
+        <address name="player_state_redit_to" value=""/>
+        <address name="player_state_no" value="3148"/>
+        <address name="player_prev_state_no" value="3152"/>
+        <address name="player_state_type" value="3672" enum="1:S,2:C,3:A,4:L"/>
+        <address name="player_move_type" value="3676" enum="0:I,1:A,2:H"/>
+        <address name="player_physics" value="3680" enum="0:N,1:S,2:C,3:A"/>
+        <address name="player_state_time" value="3668"/>
+        <address name="player_ctrl" value="3684"/>
+        <address name="player_guard" value=""/>
+        <address name="player_hit_pause_time" value=""/>
+        <address name="player_pause_move_time" value=""/>
+        <address name="player_spause_move_time" value=""/>
+        <address name="player_attack_mul" value="480" type="float"/>
+        <address name="player_defence_mul" value="484" type="float"/>
+        <address name="player_constrain" value=""/>
+        <address name="player_camera_follows_x" value=""/>
+        <address name="player_camera_follows_y" value=""/>
+        <address name="player_push_checking" value=""/>
+        <address name="player_edge_front" value=""/>
+        <address name="player_edge_back" value=""/>
+        <address name="player_player_front" value=""/>
+        <address name="player_player_back" value=""/>
+        <address name="player_move_hit" value="3724"/>
+        <address name="player_enemy_hit" value="3728"/>
+        <address name="player_hit_attr1" value=""/>
+        <address name="player_hit_attr2" value=""/>
+        <address name="player_var" value="3740" count="60"/>
+        <address name="player_fvar" value="3980" type="float" count="40"/>
+        <address name="player_isys_var" value="4140" count="5"/>
+        <address name="player_sys_fvar" value="4160" type="float" count="5"/>
+    </mugen>
+    <mugen version="1.1" imports="sdl.dll" stamp="1376234581">
+        <address name="game_base" value="5256072" absolute="true" type="pointer"/>
+        <address name="game_time" value="64700"/>
+        <address name="pause" value="64724" type="byte"/>
+        <address name="frame_paused" value=""/>
+        <address name="debug_target" value=""/>
+        <address name="debug_mode" value=""/>
+        <address name="cmd_buffer" value="" absolute="true"/>
+        <address name="cmd_current" value="" absolute="true"/>
+        <address name="cmd_last" value="" absolute="true"/>
+        <address name="screen_x" value="64804" type="float"/>
+        <address name="screen_y" value="64808" type="float"/>
+        <address name="players" value="65692" type="pointer" count="64"/>
+        <address name="player_active" value="432"/>
+        <address name="player_id" value="4"/>
+        <address name="player_helper_id" value="5700"/>
+        <address name="player_team" value="12"/>
+        <address name="player_parent" value="5704"/>
+        <address name="player_root" value="5712" type="pointer"/>
+        <address name="player_name" value="32" type="string" count="48"/>
+        <address name="player_scale" value="5180" type="float"/>
+        <address name="player_alive" value="3840"/>
+        <address name="player_visible" value=""/>
+        <address name="player_unhitable_time" value="4320"/>
+        <address name="player_life" value="440"/>
+        <address name="player_power" value="464"/>
+        <address name="player_power_level" value="476"/>
+        <address name="player_facing" value="488"/>
+        <address name="player_spr_priority" value=""/>
+        <address name="player_damage" value=""/>
+        <address name="player_fall_damage" value="4428"/>
+        <address name="player_palette_no" value="5436"/>
+        <address name="player_pos_x" value="504" type="double" minus="screen_x" divide="player_scale"/>
+        <address name="player_pos_y" value="512" type="double" divide="player_scale"/>
+        <address name="player_pos_freeze" value=""/>
+        <address name="player_vel_x" value="584" type="double" divide="player_scale"/>
+        <address name="player_vel_y" value="592" type="double" divide="player_scale"/>
+        <address name="player_state_redit_to" value=""/>
+        <address name="player_state_no" value="3276"/>
+        <address name="player_prev_state_no" value="3280"/>
+        <address name="player_state_type" value="3800" enum="1:S,2:C,3:A,4:L"/>
+        <address name="player_move_type" value="3804" enum="0:I,1:A,2:H"/>
+        <address name="player_physics" value="3808" enum="0:N,1:S,2:C,3:A"/>
+        <address name="player_state_time" value="3796"/>
+        <address name="player_ctrl" value="3812"/>
+        <address name="player_guard" value=""/>
+        <address name="player_hit_pause_time" value=""/>
+        <address name="player_pause_move_time" value=""/>
+        <address name="player_spause_move_time" value=""/>
+        <address name="player_attack_mul" value="480" type="float"/>
+        <address name="player_defence_mul" value="484" type="float"/>
+        <address name="player_constrain" value=""/>
+        <address name="player_camera_follows_x" value=""/>
+        <address name="player_camera_follows_y" value=""/>
+        <address name="player_push_checking" value=""/>
+        <address name="player_edge_front" value=""/>
+        <address name="player_edge_back" value=""/>
+        <address name="player_player_front" value=""/>
+        <address name="player_player_back" value=""/>
+        <address name="player_move_hit" value="3852"/>
+        <address name="player_enemy_hit" value="3856"/>
+        <address name="player_hit_attr1" value=""/>
+        <address name="player_hit_attr2" value=""/>
+        <address name="player_var" value="3868" count="60"/>
+        <address name="player_fvar" value="4108" type="float" count="40"/>
+        <address name="player_isys_var" value="4268" count="5"/>
+        <address name="player_sys_fvar" value="4288" type="float" count="5"/>
     </mugen>
 </debug>

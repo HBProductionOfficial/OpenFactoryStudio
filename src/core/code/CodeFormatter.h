@@ -33,6 +33,9 @@ OFS_CORE_EXPORT QStringList process(const QStringList& lines, int first, int las
 
 OFS_CORE_EXPORT QString formatExpression(const QString& value);
 
+// Indents first..last with one tab per open "{". Braces in strings and # comments don't count.
+OFS_CORE_EXPORT QStringList processZss(const QStringList& lines, int first, int last);
+
 OFS_CORE_EXPORT ReformatPredicate syntaxPredicate(const SyntaxDatabase* syntax, const QString& fileType);
 
 } // namespace CodeFormatter

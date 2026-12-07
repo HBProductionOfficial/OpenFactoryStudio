@@ -1,6 +1,7 @@
 #include "shell/dialogs/AboutDialog.h"
 
 #include "core/Version.h"
+#include "shell/AppIcon.h"
 
 #include <QCoreApplication>
 #include <QDialogButtonBox>
@@ -62,17 +63,10 @@ AboutDialog::AboutDialog(QWidget* parent)
     setObjectName(QStringLiteral("AboutDlg"));
     setWindowTitle(tr("About..."));
 
-    auto* icon = new QLabel(this);
+    auto* icon = new AppIcon::Logo(64, this);
     icon->setObjectName(QStringLiteral("icon"));
     icon->setFixedSize(75, 66);
     icon->setAlignment(Qt::AlignCenter);
-    QPixmap pixmap(QStringLiteral(":/ofs/data/icons/ofs.png"));
-    if (!pixmap.isNull()) {
-        const qreal ratio = devicePixelRatioF();
-        pixmap = pixmap.scaled(QSize(64, 64) * ratio, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        pixmap.setDevicePixelRatio(ratio);
-        icon->setPixmap(pixmap);
-    }
 
     auto* name = new QLabel(QStringLiteral(OFS_DISPLAY_NAME), this);
     name->setObjectName(QStringLiteral("name"));

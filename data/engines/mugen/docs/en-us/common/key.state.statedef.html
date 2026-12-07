@@ -1,0 +1,39 @@
+<h2>[Statedef]</h2>
+<p>A [Statedef] line starts a new state, and the number after the word is the state number, as in [Statedef 200]. The keys right below it set up the state, and the [State] controllers that follow are its code, up to the next [Statedef]. Each state needs at least one controller.</p>
+<p>When the player changes into the state, MUGEN applies these keys once and the state time starts again at 0. From then on, the controllers run from top to bottom every tick until the player goes to another state.</p>
+<p>Every key can be left out. A missing type counts as S and a missing movetype as I, and when physics is missing MUGEN uses N, which means no built-in physics at all. Leaving out anim, ctrl, velset or sprpriority keeps what the player had in the previous state, while facep2 and the three persist keys default to 0.</p>
+<p>States 0 to 199 and 5000 to 5999 are the built-in states from common1.cns, such as standing and getting hit, so pick other numbers for new moves unless you mean to replace one of them. The special states -1, -2 and -3 run every tick before the current state. State -1 usually sits in the CMD file and holds the moves started by commands.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-type"></a><b>type</b></td><td>one of: S, C, A, L, U</td><td>The state type: S standing, C crouching, A in the air, L lying down. U keeps the type from the previous state, and a missing type counts as S. It mostly decides how the player reacts to getting hit, and the StateType trigger reads it.</td></tr>
+<tr><td><a name="param-movetype"></a><b>movetype</b></td><td>one of: A, I, H, U</td><td>What the player is doing: A attacking, I idle, H getting hit. U keeps the previous value, and a missing movetype counts as I. Use A in attack states, because an opponent holding back only starts guarding while the attacker's movetype is A.</td></tr>
+<tr><td><a name="param-physics"></a><b>physics</b></td><td>one of: S, C, A, N, U</td><td>Picks the built-in physics for the state: S standing friction, C crouching friction, A gravity and landing, N none. S and C slow the player down with stand.friction or crouch.friction from [Movement]. A pulls the player down with yaccel and goes to the landing state 52 on reaching the ground. N is used when the key is missing, and U keeps the previous value. It usually matches type, but an air move can use N and handle its own falling with controllers.</td></tr>
+<tr><td><a name="param-anim"></a><b>anim</b></td><td>integer expression</td><td>Animation to play when the state starts, by its action number in the AIR file. Without it, the current animation keeps playing.</td></tr>
+<tr><td><a name="param-velset"></a><b>velset</b></td><td>2 float expressions</td><td>Sets the x and y velocity when the state starts. Without it, the velocity stays as it was. Positive x is forward and negative y is up, so velset = 3, -6 sends the player up and forward. Hitting an opponent in the corner still pushes the player back, even with velset = 0, 0. Characters made before 1.0 may have a third (z) number here; remove it when updating them.</td></tr>
+<tr><td><a name="param-ctrl"></a><b>ctrl</b></td><td>expression, 0 or 1</td><td>Sets the control flag when the state starts. 1 gives the player control, so walking and starting moves work again, and 0 takes it away. Without it, the flag stays as it was.</td></tr>
+<tr><td><a name="param-poweradd"></a><b>poweradd</b></td><td>integer expression</td><td>Power added to the power bar when the state starts. A negative value takes power away. Attack states often add a little, so the player builds power just by attacking.</td></tr>
+<tr><td><a name="param-juggle"></a><b>juggle</b></td><td>integer expression</td><td>Juggle points the attack needs to hit an opponent who is falling or lying down. The hit that knocks the opponent into a fall, and every hit after that, takes this many points from what the opponent has (airjuggle in [Data], usually 15). An attack that needs more points than are left misses. Set it only in the first state of each attack. If an attack leaves it out, it can juggle only when the attack state before it did.</td></tr>
+<tr><td><a name="param-facep2"></a><b>facep2</b></td><td>expression, 0 or 1</td><td>1 turns the player to face the opponent when the state starts, if the player is facing away. The default is 0.</td></tr>
+<tr><td><a name="param-hitdefpersist"></a><b>hitdefpersist</b></td><td>expression, 0 or 1</td><td>1 keeps a HitDef from the previous state active in this state. The default 0 turns such HitDefs off when the state changes.</td></tr>
+<tr><td><a name="param-movehitpersist"></a><b>movehitpersist</b></td><td>expression, 0 or 1</td><td>1 keeps the hit information of the last attack, so MoveHit, MoveGuarded and MoveContact read the same as in the previous state. The default 0 clears it on entering the state.</td></tr>
+<tr><td><a name="param-hitcountpersist"></a><b>hitcountpersist</b></td><td>expression, 0 or 1</td><td>1 carries the hit counter of the current attack over from the previous state. The default 0 resets it, so HitCount and UniqHitCount start again at 0. The combo counter on screen isn't affected either way.</td></tr>
+<tr><td><a name="param-sprpriority"></a><b>sprpriority</b></td><td>integer expression</td><td>Drawing layer of the player, set when the state starts; higher numbers are drawn in front. Without it, the layer doesn't change. The built-in states use 0 for standing and crouching and 1 for jumping, so attack states often set 2 to bring the attacker to the front.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Statedef 230]
+type = C
+movetype = A
+physics = C
+anim = 230
+ctrl = 0
+velset = 0, 0
+juggle = 3
+poweradd = 25
+facep2 = 1
+sprpriority = 2
+
+[State 230, Back to crouching]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1</pre>

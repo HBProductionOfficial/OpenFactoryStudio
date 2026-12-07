@@ -71,19 +71,42 @@ void LuaHighlighter::setColorSet(const ColorSet& colors)
 
 void LuaHighlighter::highlightBlock(const QString& text)
 {
+    const int state = highlightLuaLine(text, previousBlockState(), [this](int start, int length, LuaPart part) {
+        switch (part) {
+        case LuaPart::Keyword:
+            setFormat(start, length, m_keyword);
+            break;
+        case LuaPart::Number:
+            setFormat(start, length, m_number);
+            break;
+        case LuaPart::String:
+            setFormat(start, length, m_string);
+            break;
+        case LuaPart::Comment:
+            setFormat(start, length, m_comment);
+            break;
+        case LuaPart::Api:
+            setFormat(start, length, m_api);
+            break;
+        }
+    });
+    setCurrentBlockState(state);
+}
+
+int highlightLuaLine(const QString& text, int previousState,
+                     const std::function<void(int start, int length, LuaPart part)>& paint)
+{
     int i = 0;
-    const int previous = previousBlockState() < 0 ? 0 : previousBlockState();
-    setCurrentBlockState(0);
+    const int previous = previousState < 0 ? 0 : previousState;
     if (previous & (InLongComment | InLongString)) {
         const int level = previous & 0xFF;
         const int end = closeOf(text, 0, level);
-        const QTextCharFormat& format = (previous & InLongComment) ? m_comment : m_string;
+        const LuaPart format = (previous & InLongComment) ? LuaPart::Comment : LuaPart::String;
         if (end < 0) {
-            setFormat(0, int(text.size()), format);
-            setCurrentBlockState(previous);
-            return;
+            paint(0, int(text.size()), format);
+            return previous;
         }
-        setFormat(0, end, format);
+        paint(0, end, format);
         i = end;
     }
     while (i < text.size()) {
@@ -93,23 +116,22 @@ void LuaHighlighter::highlightBlock(const QString& text)
             if (level >= 0) {
                 const int end = closeOf(text, i + 2, level);
                 if (end < 0) {
-                    setFormat(i, int(text.size()) - i, m_comment);
-                    setCurrentBlockState(InLongComment | level);
-                    return;
+                    paint(i, int(text.size()) - i, LuaPart::Comment);
+                    return InLongComment | level;
                 }
-                setFormat(i, end - i, m_comment);
+                paint(i, end - i, LuaPart::Comment);
                 i = end;
                 continue;
             }
-            setFormat(i, int(text.size()) - i, m_comment);
-            return;
+            paint(i, int(text.size()) - i, LuaPart::Comment);
+            return 0;
         }
         if (c == QLatin1Char('"') || c == QLatin1Char('\'')) {
             int j = i + 1;
             while (j < text.size() && text.at(j) != c)
                 j += text.at(j) == QLatin1Char('\\') ? 2 : 1;
             j = std::min(int(text.size()), j + 1);
-            setFormat(i, j - i, m_string);
+            paint(i, j - i, LuaPart::String);
             i = j;
             continue;
         }
@@ -118,11 +140,10 @@ void LuaHighlighter::highlightBlock(const QString& text)
             if (level >= 0) {
                 const int end = closeOf(text, i, level);
                 if (end < 0) {
-                    setFormat(i, int(text.size()) - i, m_string);
-                    setCurrentBlockState(InLongString | level);
-                    return;
+                    paint(i, int(text.size()) - i, LuaPart::String);
+                    return InLongString | level;
                 }
-                setFormat(i, end - i, m_string);
+                paint(i, end - i, LuaPart::String);
                 i = end;
                 continue;
             }
@@ -131,7 +152,7 @@ void LuaHighlighter::highlightBlock(const QString& text)
             int j = i + 1;
             while (j < text.size() && (text.at(j).isLetterOrNumber() || text.at(j) == QLatin1Char('.')))
                 ++j;
-            setFormat(i, j - i, m_number);
+            paint(i, j - i, LuaPart::Number);
             i = j;
             continue;
         }
@@ -141,14 +162,15 @@ void LuaHighlighter::highlightBlock(const QString& text)
                 ++j;
             const QString word = text.mid(i, j - i);
             if (keywords().contains(word))
-                setFormat(i, j - i, m_keyword);
+                paint(i, j - i, LuaPart::Keyword);
             else if (apiNames().contains(word))
-                setFormat(i, j - i, m_api);
+                paint(i, j - i, LuaPart::Api);
             i = j;
             continue;
         }
         ++i;
     }
+    return 0;
 }
 
 } // namespace OFS

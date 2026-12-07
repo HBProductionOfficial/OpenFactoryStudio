@@ -97,6 +97,10 @@ ofs_add_test(NAME core_image_canvas GUI
 ofs_add_test(NAME core_graphics_view GUI
     SOURCES core/GraphicsViewTest.cpp
     LIBS OFS::core)
+ofs_add_test(NAME core_line_diff GUI
+    SOURCES core/LineDiffTest.cpp
+    LIBS OFS::core)
+
 ofs_add_test(NAME core_sprite_edits
     SOURCES core/SpriteEditsTest.cpp ${OFS_FORMATS_FIXTURES}
     LIBS OFS::core)
@@ -209,11 +213,20 @@ ofs_add_test(NAME core_breakpoints
     SOURCES core/BreakpointsTest.cpp
     LIBS OFS::core)
 
+ofs_add_test(NAME core_gltf_model
+    SOURCES core/GltfModelTest.cpp
+    LIBS OFS::core)
+
 ofs_add_test(NAME mugen_external_debugger
     SOURCES mugen/ExternalDebuggerTest.cpp stubs/FakeEngineMemory.h
     LIBS OFS::mugen)
 target_include_directories(test_mugen_external_debugger PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(test_mugen_external_debugger PRIVATE OFS_SOURCE_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
+ofs_add_test(NAME mugen_ikemen_debugger
+    SOURCES mugen/IkemenDebuggerTest.cpp
+    LIBS OFS::mugen OFS::lua)
+target_compile_definitions(test_mugen_ikemen_debugger PRIVATE OFS_SOURCE_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
 ofs_add_test(NAME core_script_folders
     SOURCES core/ScriptFoldersTest.cpp
@@ -227,6 +240,10 @@ ofs_add_test(NAME core_tools GUI
     SOURCES core/ToolsTest.cpp
     LIBS OFS::core)
 
+ofs_add_test(NAME core_documentation GUI
+    SOURCES core/DocumentationTest.cpp
+    LIBS OFS::core)
+
 # A debug MSVC build needs about nine minutes for this one.
 ofs_add_test(NAME gui_mainwindow GUI LABELS gui TIMEOUT 1200
     SOURCES gui/MainWindowTest.cpp stubs/FakeEngineMemory.h
@@ -236,8 +253,20 @@ target_include_directories(test_gui_mainwindow PRIVATE ${CMAKE_CURRENT_SOURCE_DI
 ofs_add_test(NAME gui_code_editor_parity GUI LABELS gui
     SOURCES gui/CodeEditorParityTest.cpp
     LIBS OFS::shell OFS::mugen)
+ofs_add_test(NAME gui_code_navigation GUI LABELS gui
+    SOURCES gui/CodeNavigationTest.cpp
+    LIBS OFS::shell OFS::mugen)
+ofs_add_test(NAME gui_zss_editor GUI LABELS gui
+    SOURCES gui/ZssEditorTest.cpp
+    LIBS OFS::shell OFS::mugen)
+ofs_add_test(NAME shell_updater
+    SOURCES gui/UpdaterTest.cpp
+    LIBS OFS::shell)
 ofs_add_test(NAME gui_run_tools_parity GUI LABELS gui
     SOURCES gui/RunToolsParityTest.cpp
+    LIBS OFS::shell)
+ofs_add_test(NAME gui_cleanup_tools GUI LABELS gui
+    SOURCES gui/CleanupToolsTest.cpp
     LIBS OFS::shell)
 ofs_add_test(NAME gui_project_parity GUI LABELS gui
     SOURCES gui/ProjectParityTest.cpp
@@ -284,7 +313,7 @@ ofs_add_test(NAME gui_script_editor GUI LABELS gui
 
 ofs_add_test(NAME gui_dialogs GUI LABELS gui
     SOURCES gui/DialogsTest.cpp
-    LIBS OFS::shell)
+    LIBS OFS::shell Qt6::OpenGL Qt6::OpenGLWidgets)
 
 ofs_add_test(NAME gui_image_editor GUI LABELS gui
     SOURCES gui/ImageEditorTest.cpp
@@ -299,7 +328,10 @@ get_property(_ofs_plugins GLOBAL PROPERTY OFS_ENGINE_PLUGINS)
 add_dependencies(test_core_engines ofs_data ${_ofs_plugins})
 add_dependencies(test_gui_mainwindow ofs_data ${_ofs_plugins})
 add_dependencies(test_gui_code_editor_parity ofs_data ${_ofs_plugins})
+add_dependencies(test_gui_code_navigation ofs_data ${_ofs_plugins})
+add_dependencies(test_gui_zss_editor ofs_data ${_ofs_plugins})
 add_dependencies(test_gui_run_tools_parity ofs_data fake_mugen ${_ofs_plugins})
+add_dependencies(test_gui_cleanup_tools ofs_data ${_ofs_plugins})
 add_dependencies(test_gui_project_parity ofs_data ${_ofs_plugins})
 add_dependencies(test_gui_shell_options_parity ofs_data ${_ofs_plugins})
 add_dependencies(test_gui_animations_parity ofs_data ${_ofs_plugins})
@@ -332,6 +364,32 @@ ofs_add_test(NAME mugen_run GUI
 ofs_add_test(NAME mugen_tools GUI
     SOURCES mugen/MugenToolsTest.cpp
     LIBS OFS::mugen)
+
+ofs_add_test(NAME mugen_elecbyte_docs GUI
+    SOURCES mugen/ElecbyteDocsTest.cpp
+    LIBS OFS::mugen)
+
+ofs_add_test(NAME mugen_run_plan GUI
+    SOURCES mugen/MugenRunPlanTest.cpp
+    LIBS OFS::mugen)
+
+ofs_add_test(NAME mugen_reference_docs GUI
+    SOURCES mugen/ReferenceDocsTest.cpp
+    LIBS OFS::mugen)
+add_dependencies(test_mugen_reference_docs ofs_data)
+
+ofs_add_test(NAME mugen_references GUI
+    SOURCES mugen/MugenReferencesTest.cpp
+    LIBS OFS::mugen)
+
+ofs_add_test(NAME mugen_optimize_report GUI
+    SOURCES mugen/OptimizeReportTest.cpp
+    LIBS OFS::mugen)
+
+ofs_add_test(NAME mugen_zss GUI
+    SOURCES mugen/ZssTest.cpp
+    LIBS OFS::mugen)
+target_compile_definitions(test_mugen_zss PRIVATE OFS_SOURCE_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
 add_executable(fake_mugen stubs/fake_mugen.cpp)
 ofs_target_defaults(fake_mugen)
@@ -394,6 +452,10 @@ ofs_add_test(NAME mugen_runtime_states GUI
     SOURCES mugen/RuntimeStateTest.cpp
     LIBS OFS::mugen_runtime)
 
+ofs_add_test(NAME mugen_runtime_zss
+    SOURCES mugen/RuntimeZssTest.cpp
+    LIBS OFS::mugen_runtime)
+
 ofs_add_test(NAME mugen_runtime_commands
     SOURCES mugen/RuntimeCommandTest.cpp
     LIBS OFS::mugen_runtime)
@@ -439,6 +501,7 @@ foreach(name IN ITEMS gui_mainwindow gui_options gui_breakpoint_dialog gui_scrip
                       gui_image_editor gui_first_run)
     add_test(NAME ${name}_hidpi COMMAND test_${name} WORKING_DIRECTORY "${OFS_OUTPUT_DIR}")
     set(_ofs_env "OFS_CONFIG_DIR=${CMAKE_BINARY_DIR}/test-config/${name}_hidpi" "QT_FORCE_STDERR_LOGGING=1"
+        "OFS_NO_UPDATE_CHECK=1"
         "QT_QPA_PLATFORM=offscreen:configfile=${_ofs_hidpi_config}" "OFS_EXPECT_DPR=1.5")
     set_tests_properties(${name}_hidpi PROPERTIES LABELS "gui;hidpi" ENVIRONMENT "${_ofs_env}")
     get_test_property(${name} ENVIRONMENT_MODIFICATION _ofs_envmod)

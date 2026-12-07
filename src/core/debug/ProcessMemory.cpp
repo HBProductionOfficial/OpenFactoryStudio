@@ -288,4 +288,21 @@ QStringList importedLibraries(const QString& executable)
     return out;
 }
 
+std::optional<std::uint32_t> linkTime(const QString& executable)
+{
+    QFile file(executable);
+    if (!file.open(QIODevice::ReadOnly))
+        return std::nullopt;
+    const QByteArray dos = file.read(64);
+    if (dos.size() < 64 || !dos.startsWith("MZ"))
+        return std::nullopt;
+    const std::uint32_t pe = qFromLittleEndian<std::uint32_t>(dos.constData() + 0x3C);
+    if (!file.seek(pe))
+        return std::nullopt;
+    const QByteArray header = file.read(12);
+    if (header.size() < 12 || !header.startsWith(QByteArray("PE\0\0", 4)))
+        return std::nullopt;
+    return qFromLittleEndian<std::uint32_t>(header.constData() + 8);
+}
+
 } // namespace OFS::Debug

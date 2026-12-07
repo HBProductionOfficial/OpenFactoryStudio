@@ -422,6 +422,7 @@ private Q_SLOTS:
                                                                       "Alignment Tool Ctrl+Alt+A",
                                                                       "Image editor Alt+I [ ]",
                                                                       "Split channels",
+                                                                      "Link identical sprites",
                                                                       "<Layers>",
                                                                       "<Image>",
                                                                       "<Select>",

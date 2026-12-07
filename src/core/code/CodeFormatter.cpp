@@ -81,6 +81,34 @@ struct Aligned
 
 } // namespace
 
+QStringList processZss(const QStringList& lines, int first, int last)
+{
+    QStringList out;
+    int depth = 0;
+    for (int n = 0; n <= last && n < lines.size(); ++n) {
+        const QString& line = lines.at(n);
+        const QString trimmed = line.trimmed();
+        if (n >= first) {
+            const int level = trimmed.startsWith(QLatin1Char('}')) ? std::max(0, depth - 1) : depth;
+            out << (trimmed.isEmpty() ? QString() : QString(level, QLatin1Char('\t')) + trimmed);
+        }
+        bool quoted = false;
+        for (QChar c : line) {
+            if (c == QLatin1Char('"'))
+                quoted = !quoted;
+            else if (quoted)
+                continue;
+            else if (c == QLatin1Char('#'))
+                break;
+            else if (c == QLatin1Char('{'))
+                ++depth;
+            else if (c == QLatin1Char('}'))
+                depth = std::max(0, depth - 1);
+        }
+    }
+    return out;
+}
+
 QString formatExpression(const QString& value)
 {
     enum class Kind

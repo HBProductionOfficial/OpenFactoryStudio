@@ -1,0 +1,40 @@
+<h2>[Music]</h2>
+<p>The [Music] section of system.def picks the music for the title, select, versus and victory screens. Each screen has a key for the file and four more for its volume and looping. When the next screen uses the same file and both are set to loop, the music keeps going across them without starting over.</p>
+<p>Music usually goes in the sound folder, written like sound/title.mp3. Leave a file key blank for no music. A file that can't be found plays nothing too. The volume and loop point keys and the victory screen came with 1.0. Loop points work with MP3 files.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-title.bgm"></a><b>title.bgm</b></td><td>file name</td><td>The music for the title screen and its menu. WinMUGEN can also play a CD track, written as the track number followed by .da, like 3.da.</td></tr>
+<tr><td><a name="param-title.bgm.volume"></a><b>title.bgm.volume</b></td><td>integer <i>(1.0 and later)</i></td><td>The volume of the title music in percent. 100 plays it at normal volume and 50 at half.</td></tr>
+<tr><td><a name="param-title.bgm.loop"></a><b>title.bgm.loop</b></td><td>0 or 1</td><td>1 plays the title music over and over, and 0 plays it once.</td></tr>
+<tr><td><a name="param-title.bgm.loopstart"></a><b>title.bgm.loopstart</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the title music starts, as a sample number. The music plays from the beginning to loopend, then repeats the part from loopstart to loopend.</td></tr>
+<tr><td><a name="param-title.bgm.loopend"></a><b>title.bgm.loopend</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the title music ends, as a sample number. When the music gets there it jumps back to loopstart. -1 is the end of the file.</td></tr>
+<tr><td><a name="param-select.bgm"></a><b>select.bgm</b></td><td>file name</td><td>The music for the character select screen.</td></tr>
+<tr><td><a name="param-select.bgm.volume"></a><b>select.bgm.volume</b></td><td>integer <i>(1.0 and later)</i></td><td>The volume of the select screen music in percent. 100 is normal volume.</td></tr>
+<tr><td><a name="param-select.bgm.loop"></a><b>select.bgm.loop</b></td><td>0 or 1</td><td>1 plays the select screen music over and over, and 0 plays it once.</td></tr>
+<tr><td><a name="param-select.bgm.loopstart"></a><b>select.bgm.loopstart</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the select screen music starts, as a sample number.</td></tr>
+<tr><td><a name="param-select.bgm.loopend"></a><b>select.bgm.loopend</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the select screen music ends, as a sample number. -1 is the end of the file.</td></tr>
+<tr><td><a name="param-vs.bgm"></a><b>vs.bgm</b></td><td>file name</td><td>The music for the versus screen, the one that shows both sides before a fight.</td></tr>
+<tr><td><a name="param-vs.bgm.volume"></a><b>vs.bgm.volume</b></td><td>integer <i>(1.0 and later)</i></td><td>The volume of the versus screen music in percent. 100 is normal volume.</td></tr>
+<tr><td><a name="param-vs.bgm.loop"></a><b>vs.bgm.loop</b></td><td>0 or 1</td><td>1 plays the versus screen music over and over, and 0 plays it once.</td></tr>
+<tr><td><a name="param-vs.bgm.loopstart"></a><b>vs.bgm.loopstart</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the versus screen music starts, as a sample number.</td></tr>
+<tr><td><a name="param-vs.bgm.loopend"></a><b>vs.bgm.loopend</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the versus screen music ends, as a sample number. -1 is the end of the file.</td></tr>
+<tr><td><a name="param-victory.bgm"></a><b>victory.bgm</b></td><td>file name <i>(1.0 and later)</i></td><td>The music for the victory screen, which shows the winner and a win quote after a match in arcade mode.</td></tr>
+<tr><td><a name="param-victory.bgm.volume"></a><b>victory.bgm.volume</b></td><td>integer <i>(1.0 and later)</i></td><td>The volume of the victory screen music in percent. 100 is normal volume.</td></tr>
+<tr><td><a name="param-victory.bgm.loop"></a><b>victory.bgm.loop</b></td><td>0 or 1 <i>(1.0 and later)</i></td><td>1 plays the victory screen music over and over, and 0 plays it once.</td></tr>
+<tr><td><a name="param-victory.bgm.loopstart"></a><b>victory.bgm.loopstart</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the victory screen music starts, as a sample number.</td></tr>
+<tr><td><a name="param-victory.bgm.loopend"></a><b>victory.bgm.loopend</b></td><td>integer <i>(1.0 and later)</i></td><td>Where the loop of the victory screen music ends, as a sample number. -1 is the end of the file.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Music]
+title.bgm = sound/title.mp3
+title.bgm.volume = 90
+title.bgm.loop = 1
+title.bgm.loopstart = 88200
+title.bgm.loopend = -1
+select.bgm = sound/select.mp3
+select.bgm.loop = 1
+vs.bgm = sound/select.mp3
+vs.bgm.loop = 1
+victory.bgm = sound/victory.mp3
+victory.bgm.volume = 80
+victory.bgm.loop = 0</pre>

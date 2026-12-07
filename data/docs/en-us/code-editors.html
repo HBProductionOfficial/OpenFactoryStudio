@@ -9,42 +9,68 @@
 <nav class="top"><a href="index.html">Contents</a></nav>
 <h1>Definitions, Commands and States</h1>
 
+<p>These three editors show code files as text. The Definitions editor has the <code>.def</code> file,
+the Commands editor the <code>.cmd</code> file, and the States editor the state files. To jump around the
+code, look up a controller or rename a state, see <a href="navigation.html">Finding your way in the
+code</a>.</p>
+
 <h2>The code editor</h2>
 <ul>
-  <li>Syntax coloring by meaning (sections, parameters, values, triggers, comments), using the colors of the
-  color set you picked.</li>
-  <li>Line numbers, the current line, matching brackets and section folding.</li>
-  <li>Parameters, controllers and triggers are completed as you type. The code toolbar has code
-  snippets.</li>
-  <li><b>Ctrl+click</b> a controller or trigger to see its documentation.</li>
-  <li>Ctrl+wheel zooms in and out. The status bar shows the encoding, and you can click it to change it.</li>
-  <li><b>Edit &gt; Code</b>: go to line, comment and uncomment, fold and unfold all, auto indent and auto
-  format, and jump to the previous or next error or deprecation.</li>
+  <li>The code is colored by meaning: sections, parameters, values, triggers and comments each get the
+  colors of the color set you picked.</li>
+  <li>You get line numbers, a highlight on the current line, matching brackets and folding for each
+  section.</li>
+  <li>Parameters, controllers and triggers are completed as you type. On a new line, from the second letter on, the list shows the parameters the section can still take.
+  The first sentence of the picked one's description shows next to the list.</li>
+  <li>The code toolbar has code snippets, ready-made pieces of code you can insert and make your own.</li>
+  <li>Ctrl+wheel zooms in and out. The status bar shows the file's encoding, and you can click it to change
+  it.</li>
+  <li><b>Edit &gt; Code</b> has Go to line, comment and uncomment, fold and unfold all, Auto-indent and
+  Auto-format, and jumps to the previous or next error or deprecation.</li>
 </ul>
 
-<h2>The code tree</h2>
-<p>The left panel lists the sections in the file and their parameters. Click one to move the cursor there.
-In the States editor, the tree groups the controllers under their states and can show where each variable
-is used. In the Commands editor, the organizer lists the commands.</p>
+<h2>Color swatches</h2>
+<p>A line that holds a color, like EnvColor, the add and mul of PalFX, or a stage's shadow color, shows a
+little swatch of it at the end. Click the swatch to pick another color, and the program writes the new
+numbers for you. Options &gt; Code &gt; Color swatches turns them off.</p>
 
-<h2>Issues</h2>
-<p>Every file is checked as you type. The check looks for unknown sections, parameters or triggers, wrong
-values, missing files, and things the project's engine version doesn't have. Mistakes are underlined and
-listed in the Issues panel. Double-click one to go to its line.</p>
+<h2>The code tree</h2>
+<p>The left panel lists the sections of the file and their parameters. Click one to move the cursor
+there.</p>
+<p>In the States editor, the tree groups the controllers under their states. Turn on <b>States &gt; View variable usage list</b>, and the tree also shows which states set each variable.</p>
+<p><b>Insert variable usage log</b> writes that list into the file at the cursor, after asking what to
+include.</p>
+<p>In the Commands editor, the organizer lists the commands.</p>
+
+<h2>The checker</h2>
+<p>Every file is checked while you type. The checker looks for unknown sections, parameters and triggers,
+wrong values, missing files, and things the project's engine version doesn't have. Mistakes get
+underlined and listed in the Issues panel, and a double-click there takes you to the line.</p>
+<p>It also warns you when the code uses a state, animation, sound, sprite or command that the project
+doesn't have. A controller whose triggers check for the animation first, with SelfAnimExist for example,
+doesn't get that warning.</p>
+<p>When you mistype a name, the checker suggests the right one, like "Did you mean Time?". Right-click the
+word in the editor, or the line in the Issues panel, to put the suggestion in.</p>
 
 <h2>Search</h2>
 <ul>
-  <li><b>Quick search</b> (Ctrl+F): find and replace in the current file. The options are regular expression
-  (put <code>%1</code>, <code>%2</code>... in the replacement for the captures), case sensitive, backward
-  search and circular search. In the Sprites and Sounds editors it finds <code>group,number</code>. In the
-  Animations editor it finds an action's number or name.</li>
-  <li><b>Advanced Search</b>: find and replace in the file, the open files, the project, all projects or a
-  folder, with file patterns. Lazy syntax fix corrects common mistakes.</li>
+  <li><b>Edit &gt; Find/Replace</b> (Ctrl+F) finds and replaces in the current file. You can turn on regular
+  expressions (put <code>%1</code>, <code>%2</code> and so on in the replacement for the captures), case
+  sensitive, backward and circular search. In the Sprites and Sounds editors it finds
+  <code>group,number</code>, and in the Animations editor an action's number or name.</li>
+  <li><b>Advanced Search</b> finds and replaces in the file, the open files, the project, all projects or a
+  folder, with file patterns. One of its search types, Lazy syntax fix,
+  finds keywords written short, like <code>animtype = Med</code>, and offers the full word to put in.</li>
 </ul>
 
 <h2>States tools</h2>
-<p>The State controller window inserts or edits a controller and its parameters. The Controllers panel
-lists templates. The PalFX editor previews palette effects. The Throw creator writes the states for a
-throw.</p>
+<p>The Controllers panel on the right lists state controller templates. Double-click one to put it in the
+code at the cursor.</p>
+<p>You can make your own templates too, with the buttons at the top of the panel. <b>New State
+controller</b> opens the State controller window, where you pick a controller and fill in its parameters,
+and then saves it as a template. <b>Edit selected</b> and <b>Delete selected</b> work on the template
+picked in the list.</p>
+<p>The States menu also has the PalFX editor, the Offset viewer and the Throw creator. The
+<a href="tools.html">Tools</a> page says what each one does.</p>
 </body>
 </html>

@@ -51,6 +51,7 @@ public:
     void setContext(Context context) { m_context = std::move(context); }
 
     void search(bool replaceMode);
+    void showHits(const QString& scope, const QString& caption, const QList<SearchHit>& hits);
     int replaceChecked();
     void clear();
 

@@ -112,6 +112,10 @@ void CodePage::setIssues(const IssueList& issues, const IconSet& icons)
         m.length = issue.length;
         m.error = issue.severity == Issue::Severity::Error;
         m.message = issue.message;
+        if (!issue.fix.isEmpty()) {
+            m.message += QLatin1Char('\n') + tr("Did you mean %1?").arg(issue.fix);
+            m.fix = issue.fix;
+        }
         markers << m;
     }
     m_editor->setMarkers(markers);

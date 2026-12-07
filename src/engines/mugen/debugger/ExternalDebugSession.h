@@ -3,6 +3,7 @@
 #include "core/engine/EngineDebugSession.h"
 #include "engines/mugen/debugger/DebugAddressMap.h"
 #include "engines/mugen/debugger/ExternalDebugger.h"
+#include "engines/mugen/debugger/ProjectStates.h"
 
 #include <QDateTime>
 #include <QHash>
@@ -33,7 +34,7 @@ public:
     ~ExternalDebugSession() override;
 
     bool canDebug(const RunConfiguration& run) const override;
-    bool start(Prepare prepare, QString* error) override;
+    bool start(const RunConfiguration& run, Prepare prepare, QString* error) override;
     EngineLaunch launch() const override { return m_launch; }
     QDateTime startTime() const override { return m_started; }
     QString output() const override { return m_output; }
@@ -56,9 +57,8 @@ private:
     void engineEnded();
     void setState(Debug::SessionState state);
     void interrupted(const std::optional<ExternalDebugger::Location>& where);
-    const QList<StatePlace>& statedefsOf(const QString& file);
 
-    Project& m_project;
+    ProjectStates m_states;
     QList<DebugAddressMap> m_maps;
     Prepare m_prepare;
     EngineLaunch m_launch;
@@ -73,13 +73,6 @@ private:
     int m_looks = 0;
     std::optional<std::int32_t> m_shownTime;
     bool m_restarting = false;
-    struct FileStates
-    {
-        int revision = -1;
-        QDateTime modified;
-        QList<StatePlace> statedefs;
-    };
-    QHash<QString, FileStates> m_files;
 };
 
 } // namespace OFS::Mugen

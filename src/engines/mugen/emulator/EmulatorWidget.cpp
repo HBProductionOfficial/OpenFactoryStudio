@@ -2,18 +2,21 @@
 
 #include "core/GameTime.h"
 #include "core/app/AppContext.h"
+#include "core/engine/RunConfiguration.h"
 #include "core/project/Project.h"
 #include "core/settings/Config.h"
 #include "core/sprites/SpriteFile.h"
 #include "core/widgets/RenderSurface.h"
 #include "engines/mugen/MugenEngine.h"
 #include "engines/mugen/MugenTypes.h"
+#include "engines/mugen/debugger/IkemenDebugSession.h"
 
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
 #include <QEventLoop>
+#include <QFileInfo>
 #include <QGroupBox>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -57,6 +60,16 @@ EmulatorWidget::EmulatorWidget(Project& project, AppContext& context, QWidget* p
     m_timer.setInterval(1000 / TicksPerSecond / 2);
     connect(&m_timer, &QTimer::timeout, this, &EmulatorWidget::advance);
     m_engineDir = EmulatorSession::engineFolderOf(project.filePath());
+    // An Ikemen GO character needs Ikemen GO's common states, from the first Ikemen GO run configuration.
+    if (m_engineDir.isEmpty() && project.versionId() == QLatin1String("ikemen")) {
+        for (const RunConfiguration& run : RunConfiguration::load(m_context.engineConfig(MugenEngine::Id))) {
+            if (IkemenDebugSession::isIkemen(run.executable) &&
+                EmulatorSession::isEngineFolder(QFileInfo(run.executable).absolutePath())) {
+                m_engineDir = QDir::cleanPath(QFileInfo(run.executable).absolutePath());
+                break;
+            }
+        }
+    }
     if (m_engineDir.isEmpty())
         m_engineDir = m_context.engineConfig(MugenEngine::Id).value(QLatin1String(EngineKey));
     connect(&project, &Project::fileAdded, this, [this](ProjectFile* file) {

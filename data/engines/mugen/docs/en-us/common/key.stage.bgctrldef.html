@@ -1,0 +1,21 @@
+<h2>[BGCtrlDef name]</h2>
+<p>A [BGCtrlDef name] section starts a group of background controllers. The [BGCtrl] sections after it belong to it and run on its timer, which starts at 0 when the round begins and goes up by one each tick. A stage can have several groups, placed anywhere after [BGdef].</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-looptime"></a><b>looptime</b></td><td>integer</td><td>After this many ticks, the group's timer and the timers of all its controllers go back to 0. Use it for effects that repeat. Set it to -1 or leave it out to never reset.</td></tr>
+<tr><td><a name="param-ctrlid"></a><b>ctrlID</b></td><td>up to 10 integers</td><td>The ids of the background elements this group's controllers act on when they don't list their own ctrlID. Left out, they act on every background element.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[BGCtrlDef Boat]
+looptime = 800
+ctrlID = 10
+
+[BGCtrl Drift right]
+type = VelSet
+time = 0
+x = .5
+
+[BGCtrl Drift left]
+type = VelSet
+time = 400
+x = -.5</pre>

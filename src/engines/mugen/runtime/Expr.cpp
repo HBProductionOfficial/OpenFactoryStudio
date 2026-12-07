@@ -178,6 +178,9 @@ struct Node
         Math,
         Redirect,
         Assign,
+        Local,       // $name, its number in constant
+        AssignLocal, // $name := value
+        AssignMap,   // map(name) := value, the name in keyword
     };
     enum class Op : std::uint8_t
     {
@@ -272,6 +275,10 @@ Value math(const Node& node, Context& context)
         if (std::isnan(r))
             return Value::undefined();
         return Value::integer(static_cast<std::int32_t>(r));
+    }
+    case Trigger::Float: {
+        const Value v = arg(0);
+        return v.isUndefined() ? v : Value::real(v.toFloat());
     }
     case Trigger::E:
         return Value::real(static_cast<float>(std::numbers::e));
@@ -436,6 +443,12 @@ Value evaluateNode(const Node& node, Context& context)
         const Value value = evaluateNode(*node.kids[1], context);
         return context.assign(node.trigger, index.toInt(), value);
     }
+    case Node::Kind::Local:
+        return context.local(node.constant.i);
+    case Node::Kind::AssignLocal:
+        return context.assignLocal(node.constant.i, evaluateNode(*node.kids[0], context));
+    case Node::Kind::AssignMap:
+        return context.assignMap(node.keyword, evaluateNode(*node.kids[0], context));
     }
     return Value::undefined();
 }
@@ -449,6 +462,7 @@ struct Token
         Number,
         String,
         Name,
+        Local,
         Op,
         Comma,
         Open,
@@ -501,6 +515,13 @@ QList<Token> tokenize(const QString& s, QString* error)
                 ++j;
             t.kind = Token::Kind::Name;
             t.text = s.mid(i, j - i);
+            i = j;
+        } else if (c == QLatin1Char('$')) {
+            int j = i + 1;
+            while (j < n && (s.at(j).isLetterOrNumber() || s.at(j) == QLatin1Char('_')))
+                ++j;
+            t.kind = Token::Kind::Local;
+            t.text = s.mid(i + 1, j - i - 1).toLower();
             i = j;
         } else if (c == QLatin1Char(',')) {
             t.kind = Token::Kind::Comma;
@@ -588,6 +609,7 @@ const QHash<QString, TriggerInfo>& triggerTable()
         add("e", Trigger::E, Shape::None, true);
         add("exp", Trigger::Exp, Shape::Arg, true);
         add("floor", Trigger::Floor, Shape::Arg, true);
+        add("float", Trigger::Float, Shape::Arg, true);
         add("ln", Trigger::Ln, Shape::Arg, true);
         add("log", Trigger::Log, Shape::Args2, true);
         add("pi", Trigger::Pi, Shape::None, true);
@@ -596,6 +618,7 @@ const QHash<QString, TriggerInfo>& triggerTable()
         add("ifelse", Trigger::IfElse, Shape::Args3, true);
         add("cond", Trigger::Cond, Shape::Args3, true);
         add("ailevel", Trigger::AILevel, Shape::None);
+        add("ailevelf", Trigger::AILevelF, Shape::None);
         add("alive", Trigger::Alive, Shape::None);
         add("anim", Trigger::Anim, Shape::None);
         add("animelem", Trigger::AnimElem, Shape::AnimElem);
@@ -651,6 +674,8 @@ const QHash<QString, TriggerInfo>& triggerTable()
         add("movehit", Trigger::MoveHit, Shape::None);
         add("movereversed", Trigger::MoveReversed, Shape::None);
         add("movetype", Trigger::MoveType, Shape::Letters);
+        add("mugenversion", Trigger::MugenVersion, Shape::Keyword);
+        add("map", Trigger::Map, Shape::Keyword);
         add("name", Trigger::Name, Shape::String);
         add("numenemy", Trigger::NumEnemy, Shape::None);
         add("numexplod", Trigger::NumExplod, Shape::OptArg);
@@ -723,8 +748,9 @@ const QHash<QString, TriggerInfo>& triggerTable()
 class Parser
 {
 public:
-    explicit Parser(QList<Token> tokens)
+    explicit Parser(QList<Token> tokens, const LocalNames* locals = nullptr)
         : m_tokens(std::move(tokens))
+        , m_locals(locals)
     {}
 
     NodePtr parseAll()
@@ -828,6 +854,26 @@ private:
             if ((op == QLatin1String("=") || op == QLatin1String("!=")) &&
                 (peek().kind == Token::Kind::OpenBracket || peek().kind == Token::Kind::Open) && intervalAhead()) {
                 left = parseInterval(left, op == QLatin1String("!="));
+                continue;
+            }
+            if (op == QLatin1String(":=") && left->kind == Node::Kind::Local) {
+                NodePtr value = parse(prec);
+                if (!value)
+                    return nullptr;
+                auto node = make(Node::Kind::AssignLocal);
+                node->constant = left->constant;
+                node->kids = {value};
+                left = node;
+                continue;
+            }
+            if (op == QLatin1String(":=") && left->kind == Node::Kind::Trigger && left->trigger == Trigger::Map) {
+                NodePtr value = parse(prec);
+                if (!value)
+                    return nullptr;
+                auto node = make(Node::Kind::AssignMap);
+                node->keyword = left->keyword;
+                node->kids = {value};
+                left = node;
                 continue;
             }
             if (op == QLatin1String(":=")) {
@@ -964,6 +1010,13 @@ private:
         }
         case Token::Kind::Name:
             return parseName(t.text);
+        case Token::Kind::Local: {
+            if (!m_locals || !m_locals->contains(t.text))
+                return fail(QStringLiteral("unknown variable $%1").arg(t.text));
+            auto node = make(Node::Kind::Local);
+            node->constant = Value::integer(m_locals->value(t.text));
+            return node;
+        }
         default:
             return fail(QStringLiteral("unexpected '%1'").arg(t.text));
         }
@@ -1196,6 +1249,7 @@ private:
     }
 
     QList<Token> m_tokens;
+    const LocalNames* m_locals = nullptr;
     int m_pos = 0;
     QString m_error;
 };
@@ -1209,13 +1263,13 @@ Expr::~Expr() = default;
 Expr::Expr(const Expr&) = default;
 Expr& Expr::operator=(const Expr&) = default;
 
-Expr Expr::compile(const QString& text, QString* error)
+Expr Expr::compile(const QString& text, QString* error, const LocalNames* locals)
 {
     Expr expr;
     QString message;
     const QList<Token> tokens = tokenize(text, &message);
     if (message.isEmpty()) {
-        Parser parser(tokens);
+        Parser parser(tokens, locals);
         expr.m_root = parser.parseAll();
         message = parser.error();
     }
@@ -1224,13 +1278,13 @@ Expr Expr::compile(const QString& text, QString* error)
     return expr;
 }
 
-std::vector<Expr> Expr::compileList(const QString& text, QString* error)
+std::vector<Expr> Expr::compileList(const QString& text, QString* error, const LocalNames* locals)
 {
     std::vector<Expr> list;
     QString message;
     const QList<Token> tokens = tokenize(text, &message);
     if (message.isEmpty()) {
-        Parser parser(tokens);
+        Parser parser(tokens, locals);
         for (const NodePtr& node : parser.parseList()) {
             Expr expr;
             expr.m_root = node;

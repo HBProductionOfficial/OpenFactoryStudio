@@ -14,6 +14,7 @@ public:
     QString header;
     bool isHeader = false;
     bool folded = false;
+    bool bookmark = false;
 
     static CodeBlockData* get(const QTextBlock& block) { return static_cast<CodeBlockData*>(block.userData()); }
     static CodeBlockData* ensure(QTextBlock block);

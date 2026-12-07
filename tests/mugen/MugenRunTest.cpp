@@ -161,6 +161,101 @@ private Q_SLOTS:
         QVERIFY(!QFileInfo::exists(engine + "/stages/ofs_0.def"));
     }
 
+    void storyboard()
+    {
+        QTemporaryDir work;
+        const QString engine = work.filePath("mugen");
+        const QString project = work.filePath("project");
+        writeFile(project + "/intro.def", "[SceneDef]\r\nspr = intro.sff\r\nsnd = intro.snd\r\nfont0 = intro.fnt\r\n"
+                                          "[Scene 0]\r\nend.time = 60\r\nbgm = music\\intro.mp3\r\n");
+        writeFile(project + "/intro.sff", "sprites");
+        writeFile(project + "/intro.snd", "sounds");
+        writeFile(project + "/intro.fnt", "font");
+        writeFile(project + "/music/intro.mp3", "music");
+        QDir().mkpath(engine + "/data");
+
+        Mugen::MugenEngine mugen;
+        QString error;
+        std::unique_ptr<Project> p(mugen.openProject(project + "/intro.def", &error));
+        QVERIFY2(p, qPrintable(error));
+        QCOMPARE(p->typeId(), QStringLiteral("storyboard"));
+        RunCopy copy = mugen.prepareRun(*p, engine);
+        QVERIFY2(copy.isValid(), qPrintable(copy.error));
+        QCOMPARE(copy.name, QStringLiteral("data/ofs_0/intro.def"));
+        QCOMPARE(readFile(engine + "/data/ofs_0/intro.def"), readFile(project + "/intro.def"));
+        QCOMPARE(readFile(engine + "/data/ofs_0/intro.sff"), QByteArray("sprites"));
+        QCOMPARE(readFile(engine + "/data/ofs_0/intro.snd"), QByteArray("sounds"));
+        QCOMPARE(readFile(engine + "/data/ofs_0/intro.fnt"), QByteArray("font"));
+        QCOMPARE(readFile(engine + "/data/ofs_0/music/intro.mp3"), QByteArray("music"));
+        const RunPlan plan = mugen.planRun(*p, copy, engine + "/mugen.exe", "-nosound %0 kfm");
+        QCOMPARE(plan.arguments, (QStringList{"-nosound", "-storyboard", "data/ofs_0/intro.def"}));
+        QVERIFY(plan.players.isEmpty());
+        QVERIFY2(plan.problems.isEmpty(), qPrintable(plan.problems.join('\n')));
+        copy.remove();
+        QVERIFY(!QFileInfo::exists(engine + "/data/ofs_0"));
+
+        writeFile(engine + "/chars/hero/ending.def",
+                  "[SceneDef]\r\nspr = missing.sff\r\nfont0 = gone.fnt\r\nfont1 = f-4x6.fnt\r\n"
+                  "[Scene 0]\r\nend.time = 60\r\n");
+        writeFile(engine + "/font/f-4x6.fnt", "font");
+        std::unique_ptr<Project> inside(mugen.openProject(engine + "/chars/hero/ending.def", &error));
+        QVERIFY2(inside, qPrintable(error));
+        copy = mugen.prepareRun(*inside, engine);
+        QVERIFY(copy.inPlace);
+        QCOMPARE(copy.name, QStringLiteral("chars/hero/ending.def"));
+        // Fonts also come from the engine's font folder. font0 counts.
+        const QStringList problems = mugen.planRun(*inside, copy, engine + "/mugen.exe", "%0").problems;
+        QCOMPARE(problems.size(), 2);
+        QVERIFY2(problems.at(0).startsWith("spr = missing.sff"), qPrintable(problems.at(0)));
+        QVERIFY2(problems.at(1).startsWith("font0 = gone.fnt"), qPrintable(problems.at(1)));
+    }
+
+    void motif()
+    {
+        QTemporaryDir work;
+        const QString engine = work.filePath("mugen");
+        const QString project = work.filePath("project");
+        writeFile(project + "/system.def",
+                  "[Files]\nspr = system.sff\nsnd = system.snd\nfight = fight.def\nlogo.storyboard = logo.def\n"
+                  "font1 = own.fnt\nfont2 = f-4x6.fnt\n[Music]\ntitle.bgm = sound/title.mp3\n[Title Info]\n");
+        writeFile(project + "/system.sff", "sprites");
+        writeFile(project + "/system.snd", "sounds");
+        writeFile(project + "/own.fnt", "font");
+        writeFile(project + "/sound/title.mp3", "music");
+        writeFile(project + "/fight.def", "[Files]\nsff = fight.sff\nfightfx.air = fightfx.air\n");
+        writeFile(project + "/fight.sff", "fight");
+        writeFile(project + "/logo.def", "[SceneDef]\nspr = logo.sff\n[Scene 0]\nend.time = 60\n");
+        writeFile(project + "/logo.sff", "logo");
+        writeFile(engine + "/data/fightfx.air", "");
+        writeFile(engine + "/font/f-4x6.fnt", "");
+
+        Mugen::MugenEngine mugen;
+        QString error;
+        std::unique_ptr<Project> p(mugen.openProject(project + "/system.def", &error));
+        QVERIFY2(p, qPrintable(error));
+        QCOMPARE(p->typeId(), QStringLiteral("motif"));
+        RunCopy copy = mugen.prepareRun(*p, engine);
+        QVERIFY2(copy.isValid(), qPrintable(copy.error));
+        QCOMPARE(copy.name, QStringLiteral("ofs_0"));
+        const QString dir = engine + "/data/ofs_0/";
+        for (const char* file : {"system.def", "system.sff", "system.snd", "own.fnt", "sound/title.mp3", "fight.def",
+                                 "fight.sff", "logo.def", "logo.sff"})
+            QVERIFY2(QFileInfo::exists(dir + file), file);
+        QVERIFY(!QFileInfo::exists(dir + "f-4x6.fnt"));
+        QStringList problems = mugen.planRun(*p, copy, engine + "/mugen.exe", "-r %0").problems;
+        QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
+        copy.remove();
+        QVERIFY(!QFileInfo::exists(engine + "/data/ofs_0"));
+
+        writeFile(project + "/fight.def", "[Files]\nsff = fight.sff\nsnd = gone.snd\n");
+        copy = mugen.prepareRun(*p, engine);
+        QVERIFY2(copy.isValid(), qPrintable(copy.error));
+        problems = mugen.planRun(*p, copy, engine + "/mugen.exe", "-r %0").problems;
+        QCOMPARE(problems.size(), 1);
+        QVERIFY2(problems.first().startsWith("snd = gone.snd in [Files] of fight.def"), qPrintable(problems.first()));
+        copy.remove();
+    }
+
     // A downloaded stage can't use Run in engine to put a library next to the engine, or files outside it.
     void stageCopiesOnlySpritesAndMusic()
     {

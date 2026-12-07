@@ -29,18 +29,18 @@ attr = S, SP                    ; state type, attack class
 ;pausemovetime = 0              ; ticks unfrozen in a Pause
 ;ownpal = 0                     ; 1 = own palette (1.1+)
 ;remappal = -1, 0               ; group, item of the palette to use (1.1+)
-;afterimage.time = 1            ; duration in ticks
-;afterimage.length = 20         ; frames kept (max 60)
-;afterimage.palcolor = 256      ; 0 gray .. 256 normal
-;afterimage.palinvertall = 0    ; 1 = negative
-;afterimage.palbright = 30, 30, 30 ; r, g, b added
-;afterimage.palcontrast = 120, 120, 220 ; r, g, b multiplier
-;afterimage.palpostbright = 0, 0, 0 ; r, g, b added last
-;afterimage.paladd = 10, 10, 25 ; r, g, b added per frame
-;afterimage.palmul = .65, .65, .75 ; r, g, b multiplier per frame
-;afterimage.timegap = 1         ; save every n-th frame
-;afterimage.framegap = 4        ; draw every n-th saved frame
-;afterimage.trans = None        ; blending: None, Add, Add1, Sub
+;afterimage.time = 1            ; duration in ticks (WinMUGEN+)
+;afterimage.length = 20         ; frames kept (max 60) (WinMUGEN+)
+;afterimage.palcolor = 256      ; 0 gray .. 256 normal (WinMUGEN+)
+;afterimage.palinvertall = 0    ; 1 = negative (WinMUGEN+)
+;afterimage.palbright = 30, 30, 30 ; r, g, b added (WinMUGEN+)
+;afterimage.palcontrast = 120, 120, 220 ; r, g, b multiplier (WinMUGEN+)
+;afterimage.palpostbright = 0, 0, 0 ; r, g, b added last (WinMUGEN+)
+;afterimage.paladd = 10, 10, 25 ; r, g, b added per frame (WinMUGEN+)
+;afterimage.palmul = .65, .65, .75 ; r, g, b multiplier per frame (WinMUGEN+)
+;afterimage.timegap = 1         ; save every n-th frame (WinMUGEN+)
+;afterimage.framegap = 4        ; draw every n-th saved frame (WinMUGEN+)
+;afterimage.trans = None        ; blending: None, Add, Add1, Sub (WinMUGEN+)
 ;hitflag = MAF                  ; H L A F D + -
 ;guardflag = MA                 ; H L A
 ;affectteam = E                 ; E enemy, B both, F friend
@@ -97,7 +97,7 @@ attr = S, SP                    ; state type, attack class
 ;fall.recovertime = 0           ; ticks before recovery
 ;fall.damage = 0                ; damage on landing
 ;air.fall = 0                   ; fall when hit in the air
-;forcenofall = 0                ; 1 = stop P2 falling
+;forcenofall = 0                ; 1 = stop P2 falling (1.0+)
 ;down.velocity = 0, 0           ; x, y velocity on a downed P2
 ;down.hittime = 0               ; slide time on a downed P2
 ;down.bounce = 0                ; 1 = downed P2 bounces

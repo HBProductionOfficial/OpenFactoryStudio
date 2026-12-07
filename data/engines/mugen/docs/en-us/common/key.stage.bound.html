@@ -1,0 +1,11 @@
+<h2>[Bound]</h2>
+<p>The [Bound] section sets how close the players can get to the left and right edges of the screen. Both values are distances in the stage's units and must be positive. M.U.G.E.N won't load a stage without both of them. It stops with the error "Can't read bound info".</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-screenleft"></a><b>screenleft</b></td><td>integer, <b>required</b></td><td>How close a player can get to the left edge of the screen. Use a positive number. The stock 320x240 stages use 15.</td></tr>
+<tr><td><a name="param-screenright"></a><b>screenright</b></td><td>integer, <b>required</b></td><td>How close a player can get to the right edge of the screen. Use a positive number, usually the same as screenleft.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Bound]
+screenleft = 15
+screenright = 15</pre>

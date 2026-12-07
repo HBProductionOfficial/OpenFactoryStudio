@@ -10,52 +10,78 @@
 <h1>Emulator</h1>
 
 <p>The Emulator runs your project inside the program, in an engine that follows M.U.G.E.N's rules. It
-needs a M.U.G.E.N engine folder for the common states, the fight screen, fonts and stages. It uses the
-folder your project is in, or the one you type in <b>Engine directory</b> on the panel. It runs what is in
-the editors right now, unsaved changes included.</p>
+plays what's in the editors right now, unsaved changes included, so you can try a change without saving
+or starting the real game.</p>
+<p>It needs a game folder for the common states, the fight screen, fonts and stages. It uses the folder
+your project is in, or the one you type in <b>Engine directory</b> on the panel.</p>
+<p>Ikemen GO characters run too, ZSS states included, and in an Ikemen GO folder the Emulator uses Ikemen
+GO's common states. Of Ikemen GO's own controllers and triggers it only knows maps and a few triggers, and
+it skips the others.</p>
 
 <h2>What it plays</h2>
 <ul>
-  <li><b>Characters</b> fight a copy of themselves (Enemy: Self) or a random character from the engine
-  folder. The fight is on the engine's first stage, with the engine folder's fight screen, sounds and
-  announcer, and the stage's music.</li>
-  <li><b>Stages</b> and <b>fight screens</b> are shown with the engine's character.</li>
+  <li><b>Characters</b> fight a copy of themselves (Enemy: Self) or a random character from the game
+  folder. The fight is on <code>stages/stage0.def</code>, or the first stage by name when there's no stage0,
+  with the folder's fight screen, sounds and announcer, and the stage's music.</li>
+  <li><b>Stages</b> and <b>fight screens</b> are shown with the engine's own character.</li>
   <li><b>Storyboards</b> play their scenes with their music.</li>
-  <li><b>System screens</b> (motifs): pick a screen with <b>Screen</b> on the panel. It can be the title
-  menu, versus, continue, victory, win or survival results screen. The title, versus and victory screens play
+  <li><b>System screens</b> (motifs) show the screen you pick with <b>Screen</b> on the panel: the title
+  menu, versus, continue, victory, win or survival results. The title, versus and victory screens play
   their music.</li>
 </ul>
-<p>Music files (WAV, OGG and MP3) are loaded from the engine folder. MIDI music doesn't play.</p>
+<p>Music (WAV, OGG and MP3) is loaded from the game folder. MIDI music doesn't play.</p>
 
 <h2>Playing</h2>
-<p>Click the workspace and play with the player 1 and player 2 keys set in Options &gt; MUGENext. The mouse
-wheel zooms in and out. <b>View &gt; Attack box</b> and <b>Collision box</b> draw the contact boxes on top
-of the game. On the panel you set the mode (Versus or Training), the rounds, the round time and the explod
-rules (M.U.G.E.N 1.0, 1.1, or each character's own version). You can also choose whether debug text is
-drawn under the players.</p>
+<p>Click the workspace and play with the player 1 and player 2 keys from Options &gt; MUGENext. The mouse
+wheel zooms in and out. <b>View &gt; Attack Box</b> and <b>Collision Box</b> draw the contact boxes over
+the game.</p>
+<p>On the panel you set the mode (Versus or Training), the rounds, the round time and the explod mode. That's the engine's default, the rules of M.U.G.E.N 1.0, 1.1 or MUGENext,
+or each character's own version. You can also have debug text drawn under the
+players.</p>
 
 <h2>Training</h2>
-<p>In Training mode, life and power come back and nobody gets knocked out. There is no time limit. The
-dummy (player 2) can be <b>Cooperative</b>: it stands, crouches or jumps, guards by itself, keeps a distance
-and mashes a button, depending on your settings. It can also be <b>AI</b>, which is the computer at the
-level you pick, or <b>Manual</b>, which uses player 2's keys. Your changes take effect while the match is
-running.</p>
+<p>In Training mode, life and power fill back up, nobody gets knocked out and there's no time limit. The
+dummy (player 2) can be <b>Cooperative</b>, which means it stands, crouches or jumps, guards by itself,
+keeps a distance and mashes a button, all as you set it.</p>
+<p>It can also be <b>AI</b>, the computer at the level you pick, or <b>Manual</b>, which uses player 2's
+keys. Changes to these settings take effect while the match runs.</p>
 
 <h2>Debugging</h2>
 <p>Every match is also a debug session (<b>Debug &gt; Start emulator</b>).</p>
 <ul>
-  <li><b>Breakpoints</b> on <code>[State]</code> lines and trigger lines in the code files stop the match
-  when a character gets to them. A breakpoint can have a condition (a M.U.G.E.N expression) and an ignore
-  count, and it can be one-shot. Frame breakpoints stop before a frame. Data breakpoints stop after a value
-  changes.</li>
-  <li><b>Interrupt</b> stops before the next frame. <b>Step into</b> goes to the next line, and
-  <b>Step over</b> goes to the next line of the same character. <b>Step out</b> leaves the current state.
-  <b>Step frame</b> goes to the next frame. <b>Continue</b> keeps the match running.</li>
-  <li>When the match stops, the place where it stopped opens in its editor with the current line marked. The
-  <b>Debug panel</b> shows the values of the match and of every character (life, power, position, states,
-  variables and so on). Right-click a value to watch it or to add a data breakpoint. The <b>Debugger</b>
-  panel shows the call stack and the breakpoints. The <b>Watch</b> panel shows the values you are
-  watching.</li>
+  <li>A <b>breakpoint</b> on a <code>[State]</code> line or a trigger line stops the match when a character
+  gets there. Set one with <b>Debug &gt; Toggle breakpoint</b> or a click left of the line numbers.</li>
+  <li>A breakpoint can have a condition (a M.U.G.E.N expression) and an ignore count, and it can be
+  one-shot. <b>Debug &gt; Add breakpoint</b> also makes frame breakpoints, which stop before a frame, and
+  data breakpoints, which stop after a value changes.</li>
+  <li><b>Interrupt</b> stops before the next frame. <b>Step into</b> goes to the next line, and <b>Step
+  over</b> goes to the next line of the same character. <b>Step out</b> leaves the current state.</li>
+  <li><b>Step frame</b> runs one frame, and <b>Continue</b> lets the match run again.</li>
+  <li>When the match stops, the line it stopped on opens in its editor with a marker. The <b>Debug
+  panel</b> shows the values of the match and of every character, like life, power, position, states and
+  variables. Right-click a value to watch it or to add a data breakpoint.</li>
+  <li>The <b>Debugger</b> panel lists the call stack and the breakpoints, and the <b>Watch</b> panel shows
+  the values you're watching.</li>
 </ul>
+
+<h2>Debugging in the real engine</h2>
+<p><b>Debug &gt; Start on Engine</b> runs your project in the real game, the same way Run in engine does,
+and the debugger follows along. It works with WinMUGEN, M.U.G.E.N 1.0 and 1.1 beta 1 on Windows, and
+with Ikemen GO on Windows and Linux. For M.U.G.E.N it reads the game's memory, so it needs Elecbyte's own
+program of those versions. A rebuilt or patched program keeps its values in other places.</p>
+<ul>
+  <li>The Debug panel shows the game's values and every player's and helper's values and variables.
+  Positions and speeds are in the character's own units, as Pos and Vel give them.</li>
+  <li>A breakpoint inside a state stops the game when one of your project's players or helpers goes into
+  that state. Frame and data breakpoints, conditions, ignore counts and one-shot work like in the
+  Emulator.</li>
+  <li><b>Interrupt</b>, <b>Continue</b> and <b>Step frame</b> work as usual. Step into, over and out need
+  the Emulator.</li>
+  <li><b>Stop</b> closes the game and removes its copy of your project, and <b>Restart</b> starts it
+  again.</li>
+</ul>
+<p>With Ikemen GO, the program puts a small Lua mod in the engine's <code>external/mods</code> folder for
+the session and removes it when the game closes. Esc doesn't open Ikemen GO's pause menu during the
+session, the same as in a quick match started without the debugger.</p>
 </body>
 </html>

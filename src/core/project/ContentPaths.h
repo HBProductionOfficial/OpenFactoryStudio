@@ -32,4 +32,7 @@ OFS_CORE_EXPORT bool isInsideFolder(const QString& path, const QString& folder);
 // are refused.
 OFS_CORE_EXPORT QString findInFolders(const QString& name, const QStringList& folders);
 
+// Without shortcuts: asking Qt whether a shortcut is a folder follows it, so only names are read.
+OFS_CORE_EXPORT QStringList foldersIn(const QString& folder);
+
 } // namespace OFS

@@ -2,16 +2,11 @@
 
 #include "core/GameTime.h"
 #include "core/debug/ProcessMemory.h"
-#include "core/editors/EditorInfo.h"
 #include "core/engine/RunConfiguration.h"
-#include "core/project/Project.h"
-#include "core/project/ProjectFile.h"
 
 #include <QCoreApplication>
-#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
-#include <QTextDocument>
 
 namespace OFS::Mugen {
 
@@ -30,7 +25,7 @@ constexpr int LooksPerRefresh = TicksPerSecond * 2 / 10;
 
 ExternalDebugSession::ExternalDebugSession(Project& project, QList<DebugAddressMap> maps, QObject* parent)
     : EngineDebugSession(parent)
-    , m_project(project)
+    , m_states(project)
     , m_maps(std::move(maps))
 {
     m_timer.setTimerType(Qt::PreciseTimer);
@@ -62,8 +57,9 @@ bool ExternalDebugSession::canDebug(const RunConfiguration& run) const
     return QFileInfo(run.executable).isFile() && mapFor(run.executable).has_value();
 }
 
-bool ExternalDebugSession::start(Prepare prepare, QString* error)
+bool ExternalDebugSession::start(const RunConfiguration& run, Prepare prepare, QString* error)
 {
+    Q_UNUSED(run)
     if (m_process)
         return false;
     m_prepare = std::move(prepare);
@@ -117,24 +113,8 @@ bool ExternalDebugSession::launchEngine(QString* error)
     m_debugger->setMemory(m_memory.get());
     m_debugger->setBreakpoints(m_breakpoints);
     m_debugger->setProjectSlots(playerSlotsOf(launch.arguments, launch.copy.name));
-    m_debugger->setResolvers(
-        [this](const QString& file, int line) {
-            std::optional<StatePlace> place = stateOfLine(statedefsOf(file), line);
-            if (place)
-                place->file = file;
-            return place;
-        },
-        [this](int state) -> std::optional<StatePlace> {
-            for (ProjectFile* file : m_project.files()) {
-                if (file->editorId() != EditorId::States)
-                    continue;
-                for (const StatePlace& place : statedefsOf(file->path())) {
-                    if (place.state == state)
-                        return StatePlace{state, file->path(), place.line};
-                }
-            }
-            return std::nullopt;
-        });
+    m_debugger->setResolvers([this](const QString& file, int line) { return m_states.atLine(file, line); },
+                             [this](int state) { return m_states.find(state); });
     m_looks = 0;
     m_shownTime.reset();
     m_timer.start();
@@ -280,33 +260,6 @@ bool ExternalDebugSession::perform(const QString& actionId)
         return false;
     }
     return true;
-}
-
-const QList<StatePlace>& ExternalDebugSession::statedefsOf(const QString& file)
-{
-    FileStates& cached = m_files[file];
-    if (auto* code = qobject_cast<CodeFile*>(m_project.file(file))) {
-        const int revision = code->document()->revision();
-        if (cached.revision != revision) {
-            cached.revision = revision;
-            cached.statedefs = statedefs(code->document()->toPlainText());
-        }
-        return cached.statedefs;
-    }
-    const QDateTime modified = QFileInfo(file).lastModified();
-    if (cached.revision != -2 || cached.modified != modified) {
-        cached.revision = -2;
-        cached.modified = modified;
-        QFile f(file);
-        QString text;
-        if (f.open(QIODevice::ReadOnly)) {
-            QString encoding;
-            QByteArray bom;
-            text = CodeFile::decode(f.readAll(), &encoding, &bom);
-        }
-        cached.statedefs = statedefs(text);
-    }
-    return cached.statedefs;
 }
 
 } // namespace OFS::Mugen

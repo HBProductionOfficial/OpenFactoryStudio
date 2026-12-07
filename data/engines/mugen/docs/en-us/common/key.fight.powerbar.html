@@ -1,0 +1,74 @@
+<h2>[Powerbar]</h2>
+<p>The [Powerbar] section draws the power bars, which fill as a character gains power for super moves. Keys that start with p1 are for player 1's bar and keys that start with p2 for player 2's, so in the key names N stands for 1 or 2.</p>
+<p>The pieces work like those of [Lifebar]: bg0, bg1 and bg2 at the back, then mid, then front, with mid and front cut to fit inside range.x as the power changes. Each bar also has a counter, a number that shows the power level, and the level sounds play when a character reaches a new level.</p>
+<h3>Parameters</h3>
+<table cellspacing="0" cellpadding="3">
+<tr><td><a name="param-pn.pos"></a><b>pN.pos</b></td><td>2 floats</td><td>Where player N's power bar goes on the screen, as x, y from the top left corner. The offset of every piece and both range.x values count from this point.</td></tr>
+<tr><td><a name="param-pn.range.x"></a><b>pN.range.x</b></td><td>2 integers</td><td>The part of the screen that mid and front fill, as two x positions counted from pN.pos. The bar fills the space between them and gets shorter as power drops. For player 1 the second value is usually negative, so the bar runs to the left, and for player 2 it's positive.</td></tr>
+<tr><td><a name="param-pn.bgn.anim"></a><b>pN.bg0.anim, pN.bg1.anim, pN.bg2.anim</b></td><td>integer</td><td>An animation for a background piece of player N's power bar, by its [Begin Action] number in fight.def. The bg pieces are drawn first, bg0 at the back, then bg1 and bg2, and they always show at full size. The stock bars use bg0 for a dark backdrop, an animation drawn with subtractive blending.</td></tr>
+<tr><td><a name="param-pn.bgn.spr"></a><b>pN.bg0.spr, pN.bg1.spr, pN.bg2.spr</b></td><td>2 integers</td><td>A sprite for a background piece of player N's power bar, as group, number in the sff file from [Files]. A piece uses only one of spr, anim and font.</td></tr>
+<tr><td><a name="param-pn.bgn.font"></a><b>pN.bg0.font, pN.bg1.font, pN.bg2.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for text on a background piece of player N's power bar, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.bgn.text"></a><b>pN.bg0.text, pN.bg1.text, pN.bg2.text</b></td><td>text</td><td>The text a background piece of player N's power bar shows, drawn with the font from its font key.</td></tr>
+<tr><td><a name="param-pn.bgn.offset"></a><b>pN.bg0.offset, pN.bg1.offset, pN.bg2.offset</b></td><td>2 floats</td><td>Moves a background piece of player N's power bar away from pN.pos, as x, y. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.bgn.displaytime"></a><b>pN.bg0.displaytime, pN.bg1.displaytime, pN.bg2.displaytime</b></td><td>integer</td><td>How long a background piece of player N's power bar shows, in ticks. The bars stay up the whole round, and the stock files never set it on them.</td></tr>
+<tr><td><a name="param-pn.bgn.facing"></a><b>pN.bg0.facing, pN.bg1.facing, pN.bg2.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip a background piece of player N's power bar left to right. The default, 1, leaves it as drawn. Player 2's pieces usually get -1 so the bar mirrors the one on the other side. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.bgn.vfacing"></a><b>pN.bg0.vfacing, pN.bg1.vfacing, pN.bg2.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip a background piece of player N's power bar upside down. The default, 1, leaves it as drawn. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.bgn.layerno"></a><b>pN.bg0.layerno, pN.bg1.layerno, pN.bg2.layerno</b></td><td>integer, 0 to 2</td><td>The layer a background piece of player N's power bar is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.bgn.scale"></a><b>pN.bg0.scale, pN.bg1.scale, pN.bg2.scale</b></td><td>2 floats</td><td>Scales a background piece of player N's power bar, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.mid.anim"></a><b>pN.mid.anim</b></td><td>integer</td><td>An animation for the mid piece of player N's power bar, by its [Begin Action] number in fight.def. mid is drawn between the bg pieces and front, and range.x cuts it to length. The stock fight.def has a mid line for the power bar but leaves it commented out.</td></tr>
+<tr><td><a name="param-pn.mid.spr"></a><b>pN.mid.spr</b></td><td>2 integers</td><td>A sprite for the mid piece of player N's power bar, as group, number in the sff file from [Files]. mid is drawn between the bg pieces and front, and range.x cuts it to length. The stock fight.def has p1.mid.spr = 42,0 here, commented out.</td></tr>
+<tr><td><a name="param-pn.mid.font"></a><b>pN.mid.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for text on the mid piece of player N's power bar, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.mid.text"></a><b>pN.mid.text</b></td><td>text</td><td>The text the mid piece of player N's power bar shows, drawn with the font from its font key.</td></tr>
+<tr><td><a name="param-pn.mid.offset"></a><b>pN.mid.offset</b></td><td>2 floats</td><td>Moves the mid piece of player N's power bar away from pN.pos, as x, y. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.mid.displaytime"></a><b>pN.mid.displaytime</b></td><td>integer</td><td>How long the mid piece of player N's power bar shows, in ticks. The bars stay up the whole round, and the stock files never set it on them.</td></tr>
+<tr><td><a name="param-pn.mid.facing"></a><b>pN.mid.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the mid piece of player N's power bar left to right. The default, 1, leaves it as drawn. Player 2's pieces usually get -1 so the bar mirrors the one on the other side. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.mid.vfacing"></a><b>pN.mid.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the mid piece of player N's power bar upside down. The default, 1, leaves it as drawn. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.mid.layerno"></a><b>pN.mid.layerno</b></td><td>integer, 0 to 2</td><td>The layer the mid piece of player N's power bar is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.mid.scale"></a><b>pN.mid.scale</b></td><td>2 floats</td><td>Scales the mid piece of player N's power bar, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.front.anim"></a><b>pN.front.anim</b></td><td>integer</td><td>An animation for the front of player N's power bar, by its [Begin Action] number in fight.def. front shows the character's power and is drawn over the other pieces. range.x cuts it to length as the power goes up and down. The 1280x720 motif that comes with 1.0 uses a flashing animation here.</td></tr>
+<tr><td><a name="param-pn.front.spr"></a><b>pN.front.spr</b></td><td>2 integers</td><td>A sprite for the front of player N's power bar, as group, number in the sff file from [Files]. front shows the character's power, and range.x cuts it to length. A piece uses only one of spr, anim and font.</td></tr>
+<tr><td><a name="param-pn.front.font"></a><b>pN.front.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for text on the front of player N's power bar, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.front.text"></a><b>pN.front.text</b></td><td>text</td><td>The text the front of player N's power bar shows, drawn with the font from its font key.</td></tr>
+<tr><td><a name="param-pn.front.offset"></a><b>pN.front.offset</b></td><td>2 floats</td><td>Moves the front of player N's power bar away from pN.pos, as x, y. Default 0,0.</td></tr>
+<tr><td><a name="param-pn.front.displaytime"></a><b>pN.front.displaytime</b></td><td>integer</td><td>How long the front of player N's power bar shows, in ticks. The bars stay up the whole round, and the stock files never set it on them.</td></tr>
+<tr><td><a name="param-pn.front.facing"></a><b>pN.front.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the front of player N's power bar left to right. The default, 1, leaves it as drawn. Player 2's pieces usually get -1 so the bar mirrors the one on the other side. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.front.vfacing"></a><b>pN.front.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip the front of player N's power bar upside down. The default, 1, leaves it as drawn. Text isn't flipped.</td></tr>
+<tr><td><a name="param-pn.front.layerno"></a><b>pN.front.layerno</b></td><td>integer, 0 to 2</td><td>The layer the front of player N's power bar is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.front.scale"></a><b>pN.front.scale</b></td><td>2 floats</td><td>Scales the front of player N's power bar, as x, y. Default 1,1.</td></tr>
+<tr><td><a name="param-pn.counter.anim"></a><b>pN.counter.anim</b></td><td>integer</td><td>An animation for player N's power level counter. The counter is a number, which only a font can draw, so give it pN.counter.font in place of an animation.</td></tr>
+<tr><td><a name="param-pn.counter.spr"></a><b>pN.counter.spr</b></td><td>2 integers</td><td>A sprite for player N's power level counter. The counter is a number, which only a font can draw, so give it pN.counter.font in place of a sprite.</td></tr>
+<tr><td><a name="param-pn.counter.font"></a><b>pN.counter.font</b></td><td>font: number, bank, alignment; R, G, B <i>(1.0 and later)</i></td><td>The font for player N's power level counter, the number that shows how many power levels the character has stored, as font number, color bank, alignment. The number picks a fontN file from [Files], and alignment is 1 for left, 0 for center and -1 for right. In 1.0 and later three more values can follow, as red, green, blue, to tint the text. 256,256,256 leaves the colors as they are.</td></tr>
+<tr><td><a name="param-pn.counter.text"></a><b>pN.counter.text</b></td><td>text</td><td>Text for player N's power level counter. The stock files don't set it and only give the counter a font.</td></tr>
+<tr><td><a name="param-pn.counter.offset"></a><b>pN.counter.offset</b></td><td>2 floats</td><td>Where player N's power level counter goes, as x, y from pN.pos. Default 0,0. The stock fight.def puts it just past the outer end of the bar.</td></tr>
+<tr><td><a name="param-pn.counter.displaytime"></a><b>pN.counter.displaytime</b></td><td>integer</td><td>How long player N's power level counter shows, in ticks. The stock files don't set it.</td></tr>
+<tr><td><a name="param-pn.counter.facing"></a><b>pN.counter.facing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip player N's power level counter left to right. Text isn't flipped, so a counter drawn with a font looks the same either way.</td></tr>
+<tr><td><a name="param-pn.counter.vfacing"></a><b>pN.counter.vfacing</b></td><td>integer, 1 or -1</td><td>Set to -1 to flip player N's power level counter upside down. Text isn't flipped, so a counter drawn with a font looks the same either way.</td></tr>
+<tr><td><a name="param-pn.counter.layerno"></a><b>pN.counter.layerno</b></td><td>integer, 0 to 2</td><td>The layer player N's power level counter is drawn on. 0 is behind the characters, 1 is in front of them but behind the stage's foreground, and 2 is over the foreground too. Giving every piece of the bars layerno = 2 keeps them on top of everything.</td></tr>
+<tr><td><a name="param-pn.counter.scale"></a><b>pN.counter.scale</b></td><td>2 floats</td><td>Scales player N's power level counter, as x, y. Default 1,1. WinMUGEN leaves text at its normal size, while 1.0 and later scale it too.</td></tr>
+<tr><td><a name="param-leveln.snd"></a><b>level1.snd, level2.snd, ...</b></td><td>sound: group, number</td><td>The sound played when a character's power reaches a new level, as group, number in the snd file from [Files]. level1.snd is for level 1, level2.snd for level 2, and so on. The stock fight.def plays 21,0 for all three levels.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>[Powerbar]
+p1.pos = 140,22
+p1.bg0.anim = 40
+p1.bg1.spr = 41,0
+p1.front.spr = 43,0
+p1.range.x = 0,-107
+p1.counter.offset = -108,6
+p1.counter.font = 1,0,0
+p2.pos = 178,22
+p2.bg0.anim = 40
+p2.bg0.facing = -1
+p2.bg1.spr = 41,0
+p2.bg1.facing = -1
+p2.front.spr = 43,0
+p2.front.facing = -1
+p2.range.x = 0,107
+p2.counter.offset = 109,6
+p2.counter.font = 1,0,0
+level1.snd = 21,0
+level2.snd = 21,0
+level3.snd = 21,0
+
+[Begin Action 40]
+40,0, 0,0, 1, , S</pre>

@@ -9,17 +9,44 @@
 <nav class="top"><a href="index.html">Contents</a></nav>
 <h1>Sounds</h1>
 
-<p>The Sounds editor shows the sounds in an SND file. For the current sound you see its waveform with a
-time ruler in ticks, its group and number, its format and its length.</p>
+<p>The Sounds editor shows the sounds in an SND file. For the current sound you see its waveform, one band
+per channel, with a time ruler in ticks. The panel shows its group and number, its format and length, the
+volume, the sample under the cursor and the selection.</p>
+
+<h2>Listening and moving around</h2>
 <ul>
-  <li>Select a range with the mouse or in the panel. Then you can remove it, fill it with silence, fade it in
-  or out, cut, copy and paste. These edits wait until you click <b>Save changes</b> or
-  <b>Discard changes</b>.</li>
-  <li><b>Play</b>, play looping, pause and stop. Playback starts from the cursor.</li>
-  <li>Add sounds from WAV, OGG, FLAC and MP3 files. Save a sound as WAV, OGG or FLAC. Resample sounds to a
-  different number of channels, sample rate or bit depth.</li>
-  <li>You can rename or delete groups. You can also export sound lists for SndMaker and import them
-  back.</li>
+  <li><b>Play</b>, <b>Play with loop</b>, <b>Pause</b> and <b>Stop</b> are in the Sounds menu, and the
+  preset puts buttons for them on the panel or a toolbar. Playback starts from the cursor.</li>
+  <li>The mouse wheel, <b>Increase zoom</b> and <b>Decrease zoom</b> zoom in and out. <b>Fit screen
+  size</b> fits the whole sound in the window, and <b>Actual size</b> goes back to one sample per
+  pixel.</li>
+  <li>Left and Right move the cursor. Shift+Left and Shift+Right move the end of the selection.</li>
 </ul>
+
+<h2>Editing the waveform</h2>
+<p>The six tools are Move view offset, Zoom, Free selection, Move selection, and the Horizontal and
+Vertical resizers. Select a range with the mouse, or type it in the panel.</p>
+<ul>
+  <li>With a range selected, you can remove it, fill it with silence, fade it in or out, cut, copy and
+  paste.</li>
+  <li>The Horizontal resizer stretches or squeezes the selection in time. The Vertical resizer makes it
+  louder when you drag up and quieter when you drag down.</li>
+  <li>These edits aren't kept until you click <b>Save changes</b>. <b>Discard changes</b> throws them
+  away.</li>
+</ul>
+
+<h2>Sounds and groups</h2>
+<ul>
+  <li><b>Add</b> brings in WAV, OGG, FLAC and MP3 files. It numbers them from their file names, or counts
+  up.</li>
+  <li><b>Change sound</b> swaps the current sound for another file, and <b>Save sound as</b> writes it out
+  as WAV, OGG or FLAC.</li>
+  <li><b>Resample</b> changes the channels, sample rate and bit depth of the sounds you pick.</li>
+  <li><b>Rename group</b> and <b>Delete group</b> work on a whole group.</li>
+  <li><b>Export</b> writes the sounds as WAV files with a list for SndMaker or Fighter Factory, and
+  <b>Import</b> reads a Fighter Factory list back. <b>Import from another project</b> copies sounds from
+  another open project.</li>
+</ul>
+<p>To find a sound fast, press Ctrl+F and type its <code>group,number</code>.</p>
 </body>
 </html>

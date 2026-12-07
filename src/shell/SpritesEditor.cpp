@@ -23,6 +23,7 @@
 #include "shell/SaveChecks.h"
 #include "shell/SpriteExplorer.h"
 #include "shell/SpritePage.h"
+#include "shell/dialogs/LinkIdenticalDialog.h"
 #include "shell/dialogs/PaletteDialogs.h"
 #include "shell/dialogs/SpriteDialogs.h"
 
@@ -465,6 +466,7 @@ const QStringList& SpritesEditor::actionIds()
                                     QStringLiteral("spr_saveimgas"),
                                     QStringLiteral("spr_saveimg_aligned"),
                                     QStringLiteral("spr_split_channels"),
+                                    QStringLiteral("spr_link_identical"),
                                     QStringLiteral("spr_add"),
                                     QStringLiteral("spr_export"),
                                     QStringLiteral("spr_import"),
@@ -565,6 +567,20 @@ bool SpritesEditor::perform(const QString& id)
         SpriteDocument edited = doc;
         SpriteEdits::remove(edited, {current});
         file->apply(tr("Delete sprite"), edited);
+    } else if (id == QLatin1String("spr_link_identical")) {
+        if (!confirmLeave())
+            return true;
+        const QList<QList<int>> groups = SpriteEdits::identicalGroups(doc);
+        if (groups.isEmpty()) {
+            QMessageBox::information(m_page, tr("Link identical sprites"), tr("Every picture is stored once already."));
+            return true;
+        }
+        LinkIdenticalDialog dialog(doc, groups, m_page);
+        if (dialog.exec() != QDialog::Accepted)
+            return true;
+        SpriteDocument edited = doc;
+        if (SpriteEdits::linkGroups(edited, dialog.checkedGroups()) > 0)
+            file->apply(tr("Link identical sprites"), edited);
     } else if (id == QLatin1String("spr_duplicate")) {
         if (current >= count)
             return true;

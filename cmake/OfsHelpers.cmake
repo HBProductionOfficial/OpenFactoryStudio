@@ -73,8 +73,8 @@ function(ofs_add_test)
 
     set(env "OFS_CONFIG_DIR=${CMAKE_BINARY_DIR}/test-config/${ARG_NAME}")
     if(NOT ARG_CATCH2)
-        # Without a console, QtTest on Windows logs to the debugger. Keep it in the test output.
-        list(APPEND env "QT_FORCE_STDERR_LOGGING=1")
+        # Without a console, QtTest on Windows logs to the debugger.
+        list(APPEND env "QT_FORCE_STDERR_LOGGING=1" "OFS_NO_UPDATE_CHECK=1")
     endif()
     set(envmod "")
     foreach(dir IN LISTS OFS_RUNTIME_DIRS)

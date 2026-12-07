@@ -46,6 +46,8 @@ public:
     virtual void saveAsync(std::function<void(bool ok, const QString& error)> done);
     virtual bool isModified() const = 0;
     virtual bool writeCopy(const QString& path, QString* error) const;
+    // Changes with every change to the content. No two contents of any file share a number.
+    quint64 revision() const { return m_revision; }
 
 Q_SIGNALS:
     void modifiedChanged(bool modified);
@@ -56,6 +58,7 @@ protected:
     void setPath(const QString& path);
     void setUntitled(bool untitled) { m_untitled = untitled; }
     void setSaving(bool saving) { m_saving = saving; }
+    void changeRevision();
 
 private:
     QString m_path;
@@ -64,6 +67,7 @@ private:
     bool m_nameless = false;
     bool m_copy = false;
     bool m_saving = false;
+    quint64 m_revision = 0;
 };
 
 // A text file (definitions, commands, states, animations...). The text lives in a QTextDocument
